@@ -1,0 +1,254 @@
+using System.Reflection;
+using Cultivation.Sim.Minigames;
+using System.Text.Json;
+using Godot;
+using Cultivation.Sim;
+using Cultivation.Sim.Arts;
+using Cultivation.Sim.Bodies;
+using Cultivation.Sim.Characters;
+using Cultivation.Sim.Combat;
+using Cultivation.Sim.Core;
+using Cultivation.Sim.Cultivation;
+using Cultivation.Sim.Events;
+using Cultivation.Sim.Factions;
+using Cultivation.Sim.Items;
+using Cultivation.Sim.Professions;
+using Cultivation.Sim.Social;
+using Cultivation.Sim.Systems;
+using Cultivation.Sim.Worlds;
+using Cultivation.Sim.Persistence;
+using File=System.IO.File;
+using Attr=Cultivation.Sim.Characters.Attributes;
+namespace AscensionMenu;
+public sealed partial class Editor {
+ static void TestFour(Control game,Control menu,World world,Character c){
+  void Assert(bool yes,string name){GD.Print(yes?"PASS ":"FAIL ",name);}
+  T Find<T>(string id) where T:Control=>(T)menu.FindChild(id,true,false);
+  var buttons=menu.FindChildren("*","Button",true,false).OfType<Button>().ToList();
+  var tabs=menu.FindChildren("*","TabContainer",true,false).OfType<TabContainer>().First();
+  void Press(string key){
+   var button=buttons.FirstOrDefault(b=>GodotObject.IsInstanceValid(b)&&b.Text.Trim(' ','›')==key);
+   if(button==null){GD.PrintErr("FAIL missing ",key);return;}
+   button.EmitSignal(BaseButton.SignalName.Pressed);
+  }
+  void Tick(string text,bool value=true)=>buttons.OfType<CheckBox>().First(x=>x.Text.StartsWith(text)).ButtonPressed=value;
+  void Set(string id,double value)=>Find<SpinBox>(id).Value=value;
+  void Group(string group,string section){
+   Press(group);Press(section);Assert(tabs.GetTabTitle(tabs.CurrentTab)==section,"page "+section);
+  }
+  var filter=menu.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().First(x=>x.PlaceholderText.StartsWith("Search powers"));
+  filter.Text="One Hit Kill";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Combat","power search");
+  Group("Player","Identity");Set("Karma",132);Set("Fame",354);Set("Infamy",56);Press("Apply Identity");
+  Assert(c.Karma==132&&c.Fame==354&&c.Infamy==56,"identity and reputation");
+  c.Turbidity=38;Press("Full Restoration");Assert(c.Turbidity==0&&c.DaoHeart==100,"restoration");
+  Group("Player","Spirit Roots");Set("AffFire",73);Press("Apply Roots");
+  Assert(c.Root.Affinities.Any(x=>x.Element==Element.Fire&&x.Purity==73),"root editing");
+  Press("Dao");Press("Max All Daos");Assert(Enum.GetValues<DaoPath>().All(x=>c.DaoLevel(x)>=99),"maximum Dao levels");
+  Set("Concept0",87);Press("Apply Concepts");Assert(c.ConceptsOf(DaoPath.Metal).Levels[0]==87,"concept editing");
+  Tick(DaoFusion.All[0].Name+"   /");Press("Apply Fusions");Assert(c.Fusions.Contains(DaoFusion.All[0].Id),"fusion");
+  Press("Golden Core");Set("CoreQuality",88);Press("Apply Golden Core");Assert(c.CoreQuality==0.88,"core");Press("Perfect Core Quality");Assert(c.CoreQuality==1,"perfect core");
+  Press("Paths");Tick("No stage");Tick("Guaranteed tribulation");Press("Apply Breakthrough Rules");
+  foreach(var path in new[]{"Qi","Body","Soul"})Press("Apply & Focus "+path);
+  Assert(c.AllPaths.Count()>=3,"three cultivation paths");
+  Assert(CultivationSystem.TribulationChance(c,Realms.Get(MajorRealm.NascentSoul))==1&&CultivationSystem.BreakthroughChance(world,c)==1,"breakthrough rules");
+  Press("Combat");Set("Damage",3);Set("Defense",2);Set("Speed",4);
+  var a=new Combatant{C=c,MaxQi=100,MaxSense=110,Sense=1,SoulCooldown=3,NatalCooldown=4};
+  var opponent=CharacterFactory.RollCultivator(world.Rng,world.Date,MajorRealm.QiCondensation);world.Add(opponent);opponent.LocationId=c.LocationId;
+  var b=new Combatant{C=opponent,MaxQi=100};
+  double speed=CombatSystem.Speed(world,a),def=CombatSystem.DefensePower(world,a);
+  Tick("No Soul");Tick("Always Dodge");Tick("Infinite combat");Tick("Always Critical");Press("Apply Combat Rules");
+  Assert(Math.Abs(CombatSystem.Speed(world,a)-4*speed)<0.001&&Math.Abs(CombatSystem.DefensePower(world,a)-2*def)<0.001,"combat speed and defense");
+  Assert(CombatSystem.HitChance(world,b,a,null)==0&&a.SoulCooldown==0&&a.NatalCooldown==0&&a.Sense==110,"dodge resources and cooldowns");
+  Assert(Stacks.Harm(1,world,a,b)==6,"critical damage factor");
+  Tick("One Hit");Tick("Instant Win");Press("Apply Combat Rules");
+  var duel=new CombatSession(world,c,opponent,spar:true);
+  Assert(CombatSystem.Damage(world,world.Rng,duel.A,duel.B,null)==100000000,"one hit");
+  duel.PlayRound();Assert(duel.Over&&duel.WinnerSide==duel.A.Side,"instant win");duel.Unmark();
+  Group("Inventory","Equipment");
+  var count=c.Inventory.Count;Press("Create Equipment");Assert(c.Inventory.Count==count+1&&c.Inventory.Last().Kind==ItemKind.Weapon,"custom equipment");
+  Press("Crafting");Press("Learn All World Designs");Press("Unlock Material Recipes");
+  Assert(world.Designs.Keys.All(c.KnownDesigns.Contains)&&c.KnownRecipes.Count>0,"designs and recipes");
+  long next=world.NextItemId;Press("Free Craft   /   Guaranteed Success");Assert(world.NextItemId>next,"free craft");
+  next=world.NextItemId;Press("Spawn Heavenly Treasure");Assert(world.NextItemId>next,"heavenly treasure");
+  next=world.NextItemId;Press("Spawn Primordial Material");Assert(world.NextItemId>next,"primordial material");
+  Press("Technique Forge");var arts=world.Techniques.Count;int artId=world.NextTechniqueId;Set("ForgePower",432);Set("ForgeCost",0);Press("Create Technique");
+  var t=world.Techniques[artId];GD.Print("Forge ",t.Id," power ",t.Power," cost ",t.QiCost," known ",c.Knows(t.Id)!=null," manual ",c.Inventory.Any(i=>i.TechniqueId==t.Id));Assert(world.Techniques.Count==arts+1&&t.Power==432&&t.QiCost==0&&c.Knows(t.Id)!=null&&c.Inventory.Any(i=>i.TechniqueId==t.Id),"forge with manual");
+  Group("World","Teleport");var id=c.LocationId;Press("Teleport to Location");Assert(c.LocationId!=id,"location teleport");Press("Return to Previous Location");Assert(c.LocationId==id,"return teleport");
+  Press("Unlock Known Gates");Assert(world.Map.Locations.Where(x=>x.WorldGate).All(x=>c.KnownGates.Contains(x.Id)),"gate reveal");
+  Press("Reveal Map");Assert(world.Inheritances.All(x=>c.DiscoveredInheritances.Contains(x.Id)),"map reveal");
+  Group("People","Relationships");Press("Make Friend");Press("Summon NPC");Set("Link",3);Press("Set Causality");Assert(c.Mediums.Any(x=>x.Strength==3),"causality");
+  Press("Sects");Press("Become Sect Leader");Assert(world.FactionOf(c)?.LeaderId==c.Id,"sect leadership");
+  Set("Treasury",345678);Press("Apply Sect Resources");Assert(world.FactionOf(c)?.SpiritStones==345678,"sect treasury");
+  Press("Learn Sect Techniques");Press("Add 100 Materials");
+  Press("Beasts");var total=world.Characters.Count;Press("Spawn Beast");Assert(world.Characters.Count==total+1,"spawn beast");
+  var pets=c.CompanionIds.Count;Press("Add Beast Companion");Assert(c.CompanionIds.Count>pets,"beast companion");
+  Press("Spawn Beast Egg");Assert(c.Inventory.Any(x=>x.Egg!=null),"beast egg");
+  Group("World","Inner World");Press("Create / Rename Inner World");Press("Max World Development");Assert(c.InnerWorld?.Lands.Count>0&&c.InnerWorld.Growth>=9000,"world creation and growth");
+  buttons=menu.FindChildren("*","Button",true,false).OfType<Button>().ToList();
+  Set("Population",1234);Press("Apply Land");Press("Add World Law");Press("Add Resources");
+  Assert(c.InnerWorld.Lands[0].People==1234&&c.InnerWorld.Daos.Count>0&&c.InnerWorld.Stores.Count>0,"land law and resource edits");
+  Press("Enter Inner World");Assert(InnerWorld.Inside(world,c),"enter inner world");Press("Leave Inner World");Assert(!InnerWorld.Inside(world,c),"leave inner world");
+  Press("Events");Tick("Freeze NPC");Tick("Pause random");Press("Apply World Rules");
+  var start=opponent.BirthDate;Stacks.Calendar(world,world.Date.AddMonths(1));Assert(start.AddMonths(1)==opponent.BirthDate&&Stacks.Quiet(c),"world freeze");opponent.BirthDate=start;
+  total=world.Characters.Count;Press("Spawn Ancient Cultivator");Press("Spawn World Boss");Assert(world.Characters.Count==total+2,"spawn world encounters");
+  var saved=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+  Assert(saved.Player.ModNoLimit&&saved.Player.ModSurvive&&saved.Player.ModCrit&&saved.Player.ModDamage==3&&saved.Player.InnerWorld?.Lands[0].People==1234&&saved.Player.AllPaths.Count()>=3,"v0.4 world round trip");
+  Group("System","Settings");Group("Favorites","Character");Group("Player","Combat");
+  var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
+  if(which!=null){
+   Press("World");
+   if(which=="forms"){
+    Group("More","Other Lives");world.PendingEvent=null;Press("Play as Ghost");Press("Play as Ghost");
+    Assert(world.Player.IsGhost&&world.Player.Deeds.GetValueOrDefault("menu_return")==c.Id,"ghost life");
+   }
+   if(which=="seven"){
+    Group("Powers","Custom Dao");Press("All Concepts");Press("Forge Custom Dao");Assert(c.ForgedDao?.Concepts.Count>5,"forge all concepts");Press("Perfect Domain");
+    Group("Player","Advanced Path");Tick("Infinite Immortal Qi");Press("Perfect Foundations & Consolidate");
+    Group("Powers","Art Workshop");Press("Create Custom Method");
+    Group("Player","Anatomy");Press("Regenerate Body");Press("Apply Body Changes");
+    Group("More","Other Lives");Tick("Infinite Ghost Qi");
+    Group("World","Heaven & Abyss");Tick("No Heavenly Jealousy");Press("Restore Heavenly Favour");
+    Group("People","Immortal Sects");Group("People","Sect Empire");Press("Toggle Unlimited Peaks");
+    Group("Powers","Martial Arts");Tick("All Martial Stances");Press("Found Martial Style");
+    Group("People","NPC Studio");Press("Save NPC Template");Group("World","Simulation");Tick("No New Sect Wars");Press("Apply Birth Cutoff");
+    Group("System","Interface");Press("Export Character");Press("Check Installation");
+    Assert(SaveSystem.Deserialize(SaveSystem.Serialize(world)).Player.Id==c.Id,"round trip seven");Group("Player","Overview");
+   }
+   if(which is "six" or "storm6" or "market6" or "origin"){
+    void Confirm(string name){Press(name);Press(name);}
+    Group("Powers","Spirit Flames");Press("All Flame Natures");Press("Create or Update Flame");
+    Assert(c.Flame?.Natures.Count==11&&c.Flame.Grade==7,"all flame natures");
+    int flames=world.SpiritFlames.Count;Press("Spawn Wild Flame");Assert(world.SpiritFlames.Count>flames,"wild flame");
+    Press("Refine or Devour");Assert(world.SpiritFlames.Count==flames,"devour wild flame");
+    Group("Powers","Dao Authority");Press("Perfect All Daos & Fusions");
+    Assert(DaoFusion.All.All(f=>DaoPerfection.Reached(c,f)),"all perfected fusions");Tick("Max Dao Authority");Tick("Unrestricted Dao Seats");
+    Confirm("Claim Dao Seat");Assert(c.SeatsHeld>=1&&DaoSeats.Boost(c,DaoPath.Soul)>=1.5,"seat and authority");
+    Confirm("Release Current Holder");Assert(DaoSeats.Holder(world,DaoSeats.Keys().First())==null,"seat released");
+    Group("Powers","Formations");Tick("Unlimited Formations");Press("Place or Update Formation");Assert(world.AbsoluteFormations.Any(f=>f.OwnerId==c.Id)&&AbsoluteFormations.MaxHeld(c)>100,"free formation");
+    Set("RateFormationtime",3);Set("RateFormationQi",2);Press("Apply Formation time Settings");
+    Assert(AbsoluteFormations.TimeFactor(world,c)>=3&&AbsoluteFormations.QiFactor(world,c.LocationId)>=2,"formation multipliers");
+    Press("Remove Formation");Assert(!world.AbsoluteFormations.Any(f=>f.OwnerId==c.Id),"removed formation");
+    Group("Powers","Souls");Tick("Guaranteed Possession");Tick("No Soul Search");Tick("Soul Ward");
+    Assert(Possession.LivingChance(world,c,opponent)==1&&SoulSearch.BacklashChance(c,opponent)==0&&Possession.CannotDestroySoul(world,opponent,c)=="This soul is protected.","soul overrides");
+    Group("World","Crossings");Tick("Free Companion");Tick("Unlimited Ascension");Press("Include Everyone");
+    Assert(AscendTogether.Slots(c)>1000&&AscendTogether.Total(world,c)==0,"ascension crew");
+    if(world.Map.Locations.Any(x=>x.Type==LocationType.SecretRealm)){
+     Press("Enter Secret Realm");Set("RateSecrettime",5);Press("Apply Secret time Settings");Assert(SecretRealms.Inside(world,c)&&SecretRealms.TimeFactor(world,c)==5,"secret realm");Press("Free Exit");Assert(!SecretRealms.Inside(world,c),"exit secret realm");
+    }
+    Group("Inventory","Storage Rings");Press("Create Storage Ring");Press("Add Item to Ring");
+    Assert(c.Inventory.Any(i=>i.Sealed?.Within.Count==2),"ring contents");Tick("Guaranteed heavenly");Press("Unseal & Take All");Assert(!c.Inventory.Any(i=>i.Name=="Celestial Vault"),"instant unseal");
+    Tick("Guaranteed Treasure Drops");Tick("Max Spoils Quality");var beforeLoot=c.Inventory.Count;var reward=CombatSystem.Loot(world,c,opponent,true);Assert(reward.Contains("Found ")&&c.Inventory.Count>beforeLoot,"bonus loot");
+    Group("People","Justice");Tick("Never Wanted");Tick("No Karma Loss");Tick("No Reputation Loss");
+    var rep=c.Fame;var karma=c.Karma;c.Fame--;c.Karma--;Assert(c.Fame==rep&&c.Karma==karma,"reputation protection");
+    var warrants=world.WantedNotices.Count;Wanted.Post(world,c,null,opponent,9000,"test");Assert(world.WantedNotices.Count==warrants,"wanted protection");
+    Group("Inventory","Economy");Tick("Free Shopping");Tick("Free Black Market");Tick("Unlock Black Market");Tick("Always Win Bids");Tick("Infinite Merchant");
+    Assert(Auctions.Relents(opponent,c)&&BlackMarket.CannotEnter(world,c)==null,"bid and black market overrides");
+    var stones=c.SpiritStones;Press("Instant Condensation");Assert(c.SpiritStones>stones,"condensation");
+    Group("System","Profiles");Press("Export Preset");var st=c.Attributes.Strength;c.Attributes.Strength++;Confirm("Import Preset");Assert(c.Attributes.Strength==st,"portable preset");
+    Group("World","Calamities");Tick("Disaster Protection");Afflictions.Inflict(world,c,AfflictionKind.Plague,50,"test");Assert(!Plagues.Sick(c),"plague protection");Tick("Disable New Calamities");Assert(Calamities.Begin(world,CalamityTier.Minor,CalamityKind.BeastKing)==null,"disable calamities");Tick("Disable New Calamities",false);
+    if(which=="storm6"){
+     foreach(var k in Enum.GetValues<CalamityKind>()){var clone=SaveSystem.Deserialize(SaveSystem.Serialize(world));var threat=Calamities.Begin(clone,CalamityTier.Minor,k);if(threat==null){GD.Print("UNAVAILABLE ",k);continue;}Calamities.End(clone,threat,clone.Player,"test");Assert(!threat.Active,"calamity "+k);}
+     Confirm("Claim All Dao Seats");Assert(c.SeatsHeld==DaoSeats.Keys().Count(),"claim every seat");
+    }
+    if(which=="market6"){
+     var shop=world.NpcShops.FirstOrDefault(x=>x.KeeperId!=c.Id);if(shop!=null){
+      c.LocationId=shop.LocationId;var good=GameData.Materials.First().CreateItem(1,1);shop.Wares.Add(good);long funds=c.SpiritStones;
+      Shops.Buy(world,c,shop,good,1);Assert(!shop.Wares.Contains(good)&&funds==c.SpiritStones,"free NPC shop purchase");
+      Press("Max Trade Profit");Assert(Shops.Price(world,shop,good,c)>0&&Shops.Offer(world,shop,good,c)>=0,"quotes");
+     }
+     Group("System","Active Cheats");Press("Backup");Group("System","Archives");Press("Verify Snapshot");
+    }
+    var archive=SaveSystem.Deserialize(SaveSystem.Serialize(world));Assert(archive.Player.Flame?.Natures.Count==11&&Stacks.Has(archive.Player,"Guaranteed Possession"),"v0.6 world round trip");
+    if(which=="six")Group("Powers","Spirit Flames");else Group("Player","Overview");
+   }
+   if(which is "five" or "tools" or "duo" or "reborn"){
+    Group("Powers","Avatars");Tick("Unlimited Avatars");Tick("Avatar Immortality");Press("Create Free Avatar Instantly");Press("Apply Avatar Realm & Qi");
+    Assert(Avatars.Max(c)==9999&&c.Avatars.Count>0&&Avatars.Fall(world,c,c.Avatars.Last().Id,"test").Contains("survives"),"avatar hooks");
+    Group("Powers","Natal Treasures");Press("Bind Selected Item");Assert(c.NatalItemId!=null,"natal bind");
+    Group("More","Gu");Tick("Guaranteed Breeding");Tick("Guaranteed Refinement");Tick("Max Harmony");Tick("Infinite Gu Food");Press("Spawn Gu");Press("Max Gu Quality & Integrity");
+    var gu=c.Inventory.First(i=>i.Kind==ItemKind.Gu);
+    Assert(GuRearing.PotChance(c,new[]{gu,gu,gu})==1&&GuRearing.SuccessChance(c,7)==1,"gu rolls");
+    GuRearing.Yearly(world);Assert(gu.Integrity==100,"annual feeding");
+    Group("More","Puppets");Tick("No Maintenance");Tick("Unlimited Control");Press("Spawn Puppet");Press("Unlock All Templates");
+    var machine=c.Inventory.First(i=>i.Kind==ItemKind.Puppet);Assert(PuppetWorks.Upkeep(world,c,machine)==0&&PuppetBodies.ControlCap(world,c,machine)>10000,"puppet rules");
+    Group("World","Abodes");Tick("Unlimited Rooms");Press("Build Free Abode");Assert(world.Abodes.Values.Any(x=>x.OwnerId==c.Id&&AbodeRooms.Space(world,x)==999),"estate");
+    Group("More","Rebirth");Tick("Unlimited Reincarnation");Assert(Cultivation.Sim.Dynasty.Reincarnation.Budget(world,c)>100000,"reincarnation");
+    Group("People","Dynasty");Group("World","World Editor");var old=world.Inheritances.Count;Press("Spawn Inheritance");Press("Spawn Mystic Site");Press("Create Custom NPC");Assert(world.Inheritances.Count>old,"legacy spawned");
+    Group("World","Kingdoms");Press("Max Stability & Dragon Luck");Press("Instant Academy");Assert(world.Kingdoms.Any(k=>k.Stability==100&&k.Academy),"kingdom");
+    Group("More","Minigames");Tick("Auto Complete Minigames");
+    Group("System","Builds");Press("Save Build");Group("System","Active Cheats");Press("God Mode");Assert(c.ModSlay&&c.AscensionImmortal,"god mode");
+    var loaded=SaveSystem.Deserialize(SaveSystem.Serialize(world));Assert(loaded.Player.ModFive?.Length>5&&loaded.Player.Avatars.Count>0,"v0.5 round trip");
+    Press("Repair & Max Quality");Press("Apply Role & Guard Chance");Assert(PuppetWorks.GuardChance(machine)==1,"puppet guard");
+    Press("Unlock Rooms & Max All Facilities");Assert(world.Abodes.Values.Any(a=>a.OwnerId==c.Id&&a.Level(AbodeFacility.ProtectiveFormation)==5),"max facilities");
+    if(which=="duo"){
+     Tick("Unlimited Gu Capacity");var place=menu.FindChildren("*","OptionButton",true,false).OfType<OptionButton>().First(x=>x.ItemCount==4&&x.GetItemText(1)=="Heart / physical");place.Selected=1;Press("Apply Gu Effects");Assert(GuPlaces.AttackFactor(c,true)>1,"extra gu bond");
+     Tick("Max Formation Defense");Assert(Cultivation.Sim.Dynasty.DynastySystem.FormationDefense(world,world.Abodes.Values.First(a=>a.OwnerId==c.Id))>=1000,"formation defense");
+     c.ModRecharge=false;c.ModUnlimited=false;c.AscensionQi=false;
+     var armor=Inventory.Add(world,c.Inventory,new Item{Name="Test A",Kind=ItemKind.Armor,Grade=3,Quality=1,NatalBond=100});
+     var gem=Inventory.Add(world,c.Inventory,new Item{Name="Test B",Kind=ItemKind.Accessory,Grade=3,Quality=1,NatalBond=100});
+     c.ArmorId=armor.Id;c.AccessoryId=gem.Id;c.NatalItemId=gem.Id;Tick("Multiple Natal Treasures");
+     var battle=new CombatSession(world,c,opponent);var shield=battle.A.Shield;battle.A.Qi=battle.A.MaxQi;
+     Stacks.InvokeTreasures(battle,battle.A,battle.B);
+     Assert(battle.A.Shield>shield&&c.NatalItemId==gem.Id&&battle.A.NatalCooldown==4,"two natal abilities");
+     var mini=new Cultivation.Sim.Minigames.FormationGame(world.Rng,3,9);
+     game.GetType().GetMethod("StartMinigame",Flags|BindingFlags.Public).Invoke(game,new object[]{mini,"Test",new Action<Cultivation.Sim.Minigames.Minigame>(g=>Assert(g.Succeeded&&g.Score==1,"minigame callback")),true,null});
+     Assert(mini.Finished,"formation auto settle");
+     var rng=world.Rng;
+     Minigame[] games={new AlchemyGame(rng,4,30,20,0),new ForgingGame(rng,20,20),new FishingGame(rng,5,60,60),new CookingGame(rng,2,40),new TalismanGame(rng,2,20,20,0),new TamingGame(rng,2,30,50),new HexagramGame(rng,40,.5,"Test"),new GuRearingGame(rng,"Moon-Edge Gu",2,40,Array.Empty<string>()),new GoGame(rng,.5,"Elder"),new TribulationGame(rng,6,1.1,80,2,1,.3,.1)};
+     Tick("Auto Complete Minigames",false);
+     foreach(var challenge in games){
+      var tag="Auto "+challenge.GetType().Name.Replace("Game","");
+      c.ModFive=c.ModFive.Append(tag).ToArray();
+      game.GetType().GetMethod("StartMinigame",Flags|BindingFlags.Public).Invoke(game,new object[]{challenge,"Test",new Action<Minigame>(g=>Assert(g.Succeeded&&g.Score==1&&g.Finished&&(g is not FishingGame fish||fish.Catches.Count==5),tag+" completed")),true,null});
+     }
+     Press("Apply Capital Resources");Press("Take Over Kingdom");Press("Take Over Kingdom");Assert(world.Kingdoms.Any(x=>x.OverlordId==c.Id),"kingdom takeover");
+     Press("Become Emperor");Press("Become Emperor");Assert(world.Empires.Any(x=>x.EmperorId==c.Id),"emperor");
+     Set("RespawnFive",4);Press("Apply Gathering Yield");Assert(Stacks.YieldFive(10,world,c)==40,"gather bonus");
+     Press("Backup");Assert(Directory.GetFiles(Path.Combine(folder,"Test","v05","Snapshots")).Length>0,"isolated backup");
+    }
+    if(which=="reborn"){
+     Tick("Keep Roots");Tick("Keep Memories");Tick("Keep All Techniques");Tick("Keep Bloodlines");var copy=SaveSystem.Deserialize(SaveSystem.Serialize(world));var oldHero=copy.Player;oldHero.Alive=false;
+     var rebirth=Cultivation.Sim.Dynasty.Reincarnation.Reincarnate(copy,oldHero);
+     Assert(rebirth.Techniques.Count>=oldHero.Techniques.Count&&rebirth.PhysiqueId==oldHero.PhysiqueId&&rebirth.Dao.Count>=oldHero.Dao.Count,"rebirth transfer");
+     Press("Reincarnate as Beast Next Life");Press("Reincarnate as Beast Next Life");var copy2=SaveSystem.Deserialize(SaveSystem.Serialize(world));var who=copy2.Player;who.Alive=false;
+     var beastNext=Cultivation.Sim.Dynasty.Reincarnation.Reincarnate(copy2,who);Assert(beastNext.IsBeast,"beast reincarnation");
+    }
+    if(which=="tools"){var talent=c.BattleTalent;c.BattleTalent=talent==0?1:0;Press("Load Build");Press("Load Build");Assert(c.BattleTalent==talent,"build restored");}
+    else Group("Powers","Avatars");
+   }
+   if(which=="extra"){
+    Group("People","Relationships");Press("Make Enemy");Press("Make Friend");
+    Press("Apply NPC Gifts");Press("Apply NPC Roots");Press("Give Item Copy");
+    var living=world.Living.Count();Press("Revive NPC");GD.Print("Revival delta ",world.Living.Count()-living);
+    Press("Sects");Press("Recruit Member");Press("Start Sect War");GD.Print("War count ",world.FactionOf(c)?.AtWarWith.Count);Press("End Sect War");Press("Leave Current Sect");Assert(c.FactionId==null,"leave sect");
+    Press("Beasts");Press("Apply Beast");Press("Edit Genes");Press("Force Evolution");Press("Tame Beast");Press("Max Loyalty");
+    Group("Inventory","Equipment");Press("Apply Item Changes");Press("Duplicate Item");
+    Group("World","Teleport");Press("Teleport to NPC");Press("Teleport to Sect");
+    Group("Player","Golden Core");Press("Set Breakthrough Quality");Press("Apply Traits");
+    var again=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+    Assert(again.Player.Alive,"extra operations save");
+   }
+   if(which=="upper"){Press("Teleport");Press("Teleport to Upper Realm");Assert(c.InUpperRealm,"upper realm");}
+   if(which=="ascend"){Press("Inner World");Press("Unlock Ascension");Press("Ascend to Upper Realm");Assert(c.InUpperRealm,"ascension");}
+   if(which=="bank"){Press("System");Press("Save Manager");Press("Create World Snapshot");}
+   if(which=="auction"||which=="storm"||which=="horde"||which=="fight"||which=="mystic"||which=="legacy"){
+    if(which=="auction"||which=="mystic"||which=="legacy")world.PendingEvent=null;
+    Press("Events");
+    Press(which switch{"auction"=>"Trigger Auction","storm"=>"Trigger Tribulation","horde"=>"Trigger Beast Horde","fight"=>"Start Custom Battle","mystic"=>"Visit Mystic Realm",_=>"Reveal & Visit Inheritance"});
+    game.GetTree().CreateTimer(.4).Timeout+=()=>{var current=game.GetType().GetField("overlay",Flags).GetValue(game);GD.Print("EVENT ",which," => ",current?.GetType().Name," location ",world.LocationOf(c).Name);};
+   }
+  }
+ }
+}
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,181 @@
+# Ascension Menu 0.7.0
+
+Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
+
+## Install or update
+
+1. Close the game. Verify the downloaded archive against the SHA-256 published separately by the author. Review the source and scan the extracted files before running anything.
+2. Install Microsoft's .NET 10 Runtime for Windows x64 if missing. The installer runs through dotnet. No administrator access is requested.
+3. Extract the Mod folder beside AscensionSandbox.exe. Keep the folder name. For an upgrade, run the previous Restore.cmd first, keep a copy of the old Mod folder and merge the new files. Never overwrite or remove Mod/Original.
+4. Run Mod/Install.cmd. A successful install prints Installed followed by a hash. Start the game normally.
+5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
+
+The helper accepts only the two known original assemblies or a previously recorded installation. It backs up SandboxCultivation.dll and Cultivation.Sim.dll from the local game, applies changes locally using Mono.Cecil, and loads Mod/AscensionMenu.dll during play. It makes no network requests. If a build is rejected, do not bypass the checks. Restore the correct build using your own game distribution. Restoring DLLs does not undo saved edits.
+
+## Version 0.7
+
+Press **Insert** while playing. Search by page or control name. Pin a page from the sidebar or right-click an action for Overview. The colored bars show the current stage within each realm. Red actions require two presses within six seconds.
+
+| Menu | New pages | What to try |
+| --- | --- | --- |
+| Player | Advanced Path, Anatomy | Hidden stages, foundation, refinement, organ and bone changes, regeneration and beast parts |
+| Powers | Custom Dao, Art Workshop, Martial Arts | Forge and merge concepts into the single active Dao, edit or copy arts, create methods and teach students |
+| World | Simulation, Heaven & Abyss | Pause event processing, control births and wars, reveal sites, negotiate deals and claim the demon throne |
+| People | NPC Studio, Sect Empire, Immortal Sects | Save templates, clone a character, manage peaks, rank, merit and commissions |
+| More | Other Lives | Enter a separate ghost, jiangshi, beast or artifact spirit |
+| System | Interface | Four accent colors, function keys, settings reset, character exchange and a simulation extension check |
+
+**Experimental features**. Other Lives leaves your original in the simulation. Return requires a living original. Some bodies have restricted menus. Birth cutoff limits new births and does not remove characters. Pausing world events does not stop the calendar. Editing a shared technique affects every user of it. Only import trusted character.json files from the same build with compatible game data. Use an independent save before changing lives, factions, builds or world rules.
+
+### Building from source
+
+Place the source Mod folder beside your own game executable. With .NET 10 SDK and the .NET 9 targeting pack available, run these commands from the game directory on a clean supported installation.
+
+```powershell
+dotnet build Mod/Patch -c Release -p:DebugType=None
+dotnet run --project Mod/Patch -c Release --no-build -- contract
+dotnet build Mod/Menu -c Release -p:DebugType=None
+```
+
+The contract is generated locally from the game. Keep game assemblies and personal saves private. The ZIP includes the compiled mod and patcher. See Cecil-LICENSE.txt for Mono.Cecil.
+
+## Version 0.6
+
+- **F1 / Journey** in point-buy creation. Enable the setup and press Apply. Set starting age, lifespan, stones, equipment, material, technique, avatars, beast, core, flame, Dao and paths. Pick a generated location or house and rank. Use Gifts for the starting realm. The five creation presets include Journey choices. New human journeys apply these choices after placement. Missing world names and blocked paths can be skipped. Zero keeps defaults.
+- **Insert / Player / Overview** displays the current character, shortcuts and recent actions. Right-click an action button to pin its location. Shortcuts focus the original action for review. Use Minimize for a compact return button. Settings adjusts menu width and control text size on next open. Scroll long lists. Use Esc to close.
+- **Powers / Spirit Flames** creates an active flame or edits its grade, quality, name and natures. Refine or Devour absorbs an unclaimed flame with no normal trial. Multiple flames merge effects into the single active slot. They do not have separate cooldowns.
+- **Powers / Dao Authority** can perfect all paths and fusions, assign or release seats, raise authority and open realm seals. Claims affect former holders and history. Some authority effects require the Upper Realm.
+- **Powers / Souls** includes search, possession, NPC control, soul capture, rebuilding and transfer into eligible hosts, puppets or vessels. These are experimental. Targeted destruction kills a living target. Switching characters can clear events. Soul Ward blocks targeted destruction. Scripted endings may still apply.
+- **Powers / Formations** places any of five absolute formations at a selected location for free. Reapply to update strength. Protection blocks removal. The game has no separate recurring absolute formation charge. Time affects cultivation and local Qi also affects other characters.
+- **World / Crossings** selects eligible companions, waives their cost, discovers gates, travels to gates, opens the native world chooser, and enters or exits secret realms. Cross-save travel retains the game's checks and confirmation. It affects saves. Use a test world.
+- **World / Calamities** starts and ends eight types of disasters, changes tier and prevents new outbreaks. Disaster Protection prevents plague infection. Use combat protections separately. The game may lack a valid target for a given event.
+- **Inventory / Storage Rings** previews and edits sealed contents. Free unsealing transfers items. Ring rewards and combat drops have separate controls. Combat quantity applies to recorded material spoils. Extra treasure is granted on eligible loot calls.
+- **People / Justice** edits bounties, clears notices, prevents karma or fame loss and manages prisons. Expand existing player prisons separately. Imprisonment uses normal eligibility. Prison release requires access to the journey screen.
+- **Inventory / Economy** edits NPC shop prices, tills, stock, black market access and personal shop finances. Market checkout prices can differ from displayed prices. Select a catalogue entry to stock it. Always Win Bids makes rivals yield but you still pay for the lot. Finish open events before requesting a new auction.
+- **System / Profiles** adds one of six profiles. Use Exchange slots for portable attribute and protection JSON files. World-specific builds stay separate. Archives can inspect JSON backups. For playable reloads use native slots. New action buttons with coral text require two presses within six seconds. Some lists refresh on reopening the menu.
+
+## Development
+
+Source is included in Menu and Patch. Build with the .NET 10 SDK, .NET 9 targeting pack and the exact supported local game. In the game root run the following after creating the local original backups with the installer.
+
+```
+dotnet build Mod/Patch -c Release
+mkdir Mod/Contract
+dotnet Mod/Patch/bin/Release/net10.0/Patch.dll contract
+dotnet build Mod/Menu -c Release
+```
+
+Tests use the game's development launch options on disposable worlds. Never distribute a used Mod folder. It will contain local game files, personal settings and potentially world snapshots. Share only the clean release ZIP. This mod is unsigned. A hash verifies file identity. No scan guarantees safety.
+
+## Earlier features
+
+Press **Insert** on the journey screen, **Esc** to close, or **F1** during point-buy character creation. Scroll the page list to see more sections. Gold text identifies favorites. Green checks on new pages apply immediately. Coral buttons require a second press within six seconds. Keep a separate native save before changing a world. Refresh the menu after a major change.
+
+### Player
+- **Avatars** creates a projection for free, raises capacity to 9,999, changes the shared realm and Qi contribution, and protects against the normal fall action. Recovery restores lost lifespan and checks control state. Realm crossings and direct control still use game checks.
+- **Natal Treasures** stores multiple bonds. Equip the primary and secondary items and raise each bond to at least 30%. With Multiple Natal Treasures enabled, using the primary ability triggers other equipped bonded items for the same Qi and cooldown. Chaining stops on target death. Protection restores integrity monthly. Selling, loss and scripted removal still apply.
+
+### More
+- **Gu** creates a chosen species and optional consumed effect. A second effect can be added to an existing stack. Unlimited Gu Capacity adds inventory bonds, one contribution per stack, for physical attacks, spiritual attacks or sense. Normal anatomical slots remain separate. Infinite Gu Food prevents annual starvation for inventory Gu. It does not protect against being consumed, sacrificed or host backlash. Max Harmony applies to pot success rolls.
+- **Puppets** creates standard frames. Choose a template and a compatible slot for direct grafting. Control capacity and upkeep affect the game calculations. Guard chance is per puppet.
+- **Minigames** intercepts challenges opened through the journey screen. Automatic success gives a perfect score, records mastery and returns control to the normal completion handler. Fishing adds a full-quality fish per cast. Bespoke outcomes, story rules, entry costs and independent checks can still vary. Gu rearing and pot refinement are separate.
+- **Rebirth** configures the next eligible life. Memories include Dao insight, designs, recipes and discoveries. Human gifts and traits require a human successor. Choosing a species redirects the next standard rebirth. Clear Beast Choice to undo the selection before rebirth. Normal eligibility and endings still apply.
+
+### World and People
+- **Abodes** builds a free home at a vacant site, improves facilities, adds plot growth and allows instant relocation within a plane. Formation defense is a separate override. Normal construction elsewhere still costs resources.
+- **Dynasty** uses eligible companions, skips the conception roll and can bring birth forward to next month. Children remain subject to normal pregnancy and survival rules. Select an adult descendant to switch control. This changes the player and clears pending events. Use a separate save.
+- **Kingdoms** edits capital stones and population, stability, luck, taxes, court actions and diplomacy. Become Emperor requires an independent kingdom, leadership of a house without an empire and 10,000 stones. The kingdom has no separate treasury field.
+- **World Editor** can change local or global Qi, convert a wilderness location to a vein, place an inheritance or mystic site, create NPCs and change current NPC rates. A mystic site is not a newly generated map. The gathering multiplier changes materials per find. Season travel advances simulation. Use World & Time for custom time skips and era changes.
+
+### System
+- **Active Cheats** lists current player overrides and offers God Mode, category boosts and quick toggles on F6–F9. The menu key wins conflicts. Clearing player cheats leaves persistent edits, retained bonds, NPC changes and world state in place.
+- **Builds** has five local slots per world seed. Save and load attributes, traits, roots, bloodlines, physiques, Dao and cultivation paths. This excludes relationships, inventory and world history. Undo covers selected character build actions in the current session. It cannot undo world changes.
+- **Backup** exports JSON under Mod/Snapshots. Optional automatic archiving runs once before the first menu action or new switch in a menu session. It does not intercept keyboard shortcuts. These archives are separate from playable save slots. Use the game's native save slots for reloads.
+
+## Existing menu features
+
+Press Insert on the journey screen after closing any open dialog. Select a category along the top, then a page on the left. Scroll within the right panel. Search powers filters the pages by their labels and controls. Pin a page to add it to Favorites. System / Settings lets you choose the opening page and an alternate key. Insert remains available. Settings and waypoints are local to this installation.
+
+Use a separate game save before editing progression, people or the map. Actions apply immediately when their button is pressed. Closing the menu does not undo them. Reopen after major changes to refresh lists and calculated values. Routine game saves include your changes. The menu is for living non-beast player characters on the main journey screen.
+
+### Player
+
+- Character includes the protection, resource and attribute controls from 0.3. Identity edits names, base races, gender, talent, lifespan, karma, fame, infamy and traits. Full Restoration clears afflictions including plague and heart demons, heals injuries, and regrows eligible parts. Changing race does not reconstruct anatomy or history.
+- Spirit Roots edits eight individual purities. Paths lets you activate Qi, Body and Soul, select their stages and set methods available in your world. The main path still determines some abilities. Earlier requirements can block a path.
+- No stage bottlenecks clears stage impediments and overrides the breakthrough chance. Scripted requirements remain. Guaranteed tribulation survival changes the success decision for normal cultivation breakthroughs. Special endings, ascension and independent story trials can follow separate rules.
+- Golden Core edits type, quality, fusion and breakthrough history. Select the same realm on the appropriate active path when editing history. Dao controls devotion, all 26 paths, five concepts per path and fusions. Max All Daos also enables the devotion limit override.
+- Combat changes initiative, damage, defense, hit chance, resources and the soul and natal cooldowns. Always Critical doubles direct damage. One Hit Kill sets extreme damage and forces the standard hit check. Independent shields or scripted attacks may bypass those formulas. Instant Win forces opposing fighters to concede on the next round. Disable it when finished.
+
+### Inventory
+
+Equipment edits carried items, duplicates eligible items and builds weapons or armor. Linked objects such as living eggs, sealed rings and bound souls cannot be duplicated. Only effects recognized for that item type take effect. Crafting includes heavenly treasures, primordial materials, design and processing unlocks. Free Craft creates a full-quality product directly using the chosen world design. It does not change the ordinary crafting minigame. Technique Forge registers a new art, teaches it and optionally makes a manual. Choose compatible forms. There is no per-art cooldown field in this game version.
+
+### World
+
+Teleport uses the current map and offers five favorite locations per world and character. Reveal Map discovers sites, stashes and inheritances. Portals are separate. Inner spaces and prison exits use game rules. The Upper Realm command can generate new regions. Direct travel does not complete the quests normally required to get there.
+
+Events can create beasts, advanced cultivators, powerful bosses and custom battles. Bosses are enhanced beasts. Ancient cultivators are generated NPCs. Mystic and inheritance actions require an existing site. Tribulation starts the game's normal trial sequence. Resolve any pending event before triggering another. Freeze NPC aging advances NPC birthdays with the monthly simulation. Pause random player events does not suspend quests or the whole world economy.
+
+Inner World creates your own pocket world. Development uses Space Dao and growth. Level 10 also requires immortality through realm progression. Edit populations, terrain, food chains, stored resources and laws. Unlock Ascension moves to the threshold. Ascend to Upper Realm invokes the game's transition, which may leave companions and faction ties behind.
+
+### People
+
+NPCs edits attributes and rank progression. Relationships includes age, gifts, roots, friendship, enmity, discipleship, marriage, summoning and causality links. Marriage uses the game's eligibility checks. Revival is experimental and needs a surviving deceased character record. It cannot reverse historical events, redistributed property or inheritance. Sects includes recruitment, leadership, treasury, learning and war. War declarations can be refused. Beasts includes creation, eggs, taming, stats, genes and evolution. Generating an egg creates parents in the world. Companion slots and species evolution chains are limited by the game.
+
+### System
+
+Live presets save the displayed stats and protection, combat and breakthrough options locally. They are separate from the five creation presets. Save Manager opens the native save slots or exports a standalone JSON world snapshot. A snapshot is an archive, not a native save slot. Use the game's own save slots for normal reloads. Ironman restrictions still apply.
+
+## Multiple active gifts
+
+In **Gifts**, choose your primary physique and bloodline. Open **Bloodlines** and **Physiques** to check additional gifts. Search by name or effect. Select All and Clear affect matching rows only. A checked, locked primary cannot be counted twice. Hover for the base game description. If no bloodline was chosen, a checked line becomes primary on Apply.
+
+When additional gifts are selected at creation, the seven entered stats are base values. The primary physique and primary bloodline affect them before additional bonuses. Single builds keep the old Exact Attributes behavior. Presets now store both extra lists.
+
+## In-game menu
+
+Press **Insert** from the main game screen with a living human or humanoid character. Close other overlays and wait for any save to finish. **Escape** or **Insert** closes the menu. Each action button commits its own section. Closing does not undo applied changes. The game autosaves as usual. Use a separate save before experimenting.
+
+| Section | What it changes |
+| --- | --- |
+| Character | Apply Protection sets God Mode, Infinite Qi and Immortality independently. Apply Resources sets age and spirit stones. Scroll down for healing and all seven attributes. |
+| Cultivation | Set monthly gain from 0.1× to 1000×, stage progress and Dao foundation. Set Realm & Stage edits the active path directly. Instant Breakthrough runs the next major realm success routine without the attempt or tribulation. |
+| Items | Search by name, type or grade. Spawn materials, products from available world designs and technique manuals. If a result is missing, try a shorter search or Next. |
+| Skills | Search for a technique. Learn it or edit its mastery, master all known arts, or set an individual profession level. Equipping and use restrictions still apply. |
+| NPCs | Search living non-beast characters by name or ID. Edit their opinion of you, trust, currency, realm, stage and attributes. Apply NPC Attributes is separate. |
+| World & Time | Apply a world Qi era or advance 1–120 months through the normal Rest or Cultivate action. Events may interrupt a time skip. |
+| Bonuses, Bloodlines, Physiques | View or change additional gifts. Apply commits both lists and closes the panel. |
+
+### Limits
+
+God Mode shields the current body from standard physical and spiritual damage. Immortality intercepts normal death and lifespan checks. Story-specific departures, possession or replacement of a body may use independent game rules. Infinite Qi maintains the combat reservoir at its maximum. It does not fill stage progress. Cultivation Speed multiplies existing monthly gain, so a missing method or blocked path can still produce zero.
+
+Direct realm edits reset stage progress when the stage or realm changes. They skip world-building and advancement events, so some late-game systems may require additional progression. Item creation uses the loaded world's data. Unique quest items and arbitrary artifacts without a design are outside this catalog. Up to 999 stackable units or 50 individual items can be added per batch.
+
+## During a journey
+
+Press **Insert** from the main game screen with no dialog open. Close other menus and let saving finish first. The panel is for living humanoid players. **Character** shows applied bonuses. **Bloodlines** and **Physiques** edit the extras. Apply changes the current player and closes the panel. Reopen it to view totals. Insert or Escape cancels pending changes. Regular saves persist changes. If a character has no bloodline, applying extra lines establishes a primary, with 100% purity if the value was zero. Clear removes extras and keeps the primary. Make a separate save before modifying an existing character.
+
+## How bonuses work
+
+- Extra lines share primary purity. Attribute bonuses are rounded per line. Healing, travel, lifespan, elemental art damage and Dao insight add their contributions. Frost Spider resistance and elemental blood wards observe the purity threshold. Matching wards multiply.
+- Extra bodies add positive attributes, lifespan, cultivation, affinity synergy, breakthrough, tribulation and elemental power. Shared tags count once. Extra bodies ignore path restrictions, upkeep and standalone penalties such as slow healing. Conditional effects still depend on gameplay and some have built-in tradeoffs.
+- The primary controls identity-specific mechanics such as inheritance, refinement, transformations, and original path restrictions. These features do not create several independent characters, beast forms or inherited lineages. The game can cap effective chances even if the panel lists a larger raw bonus.
+- Additional selections are stored in the modded save. Keep a separate backup before opening that save without the mod. Resaving in a vanilla or updated game may discard the additional data.
+
+## Character creation controls
+
+- **Attributes** accepts 1–9999 per stat. Max sets 100, Reset All sets 50. Enter a value beside Set All for any other total. Exact attributes sets the final roll after bonuses. It turns on automatically outside 20–100. Later gameplay can still change stats.
+- **Gifts** selects one active physique, one dormant body, one bloodline, purity, talent, Dao foundation and starting realm. A zero foundation uses the base game settings. Starting realms above Foundation Building use the game's existing starting routine without simulating earlier breakthroughs. These starts are experimental. Infant starts and reincarnation use separate game rules.
+- **Roots** uses the game's normal grade and element picker by default. For individual purities enable Custom affinities and set each element to 0–100. Zero removes it. The game derives the grade from the chosen elements. Eight elements count as Pseudo. The custom list overrides the main screen until disabled. When reverting to standard roots, reselect the desired grade on the main screen to rebuild the valid list.
+- **Rules** defaults to unlimited points, all physiques, secret bodies, optional vow requirements and unlimited compatible traits. Select traits in Nature. Opposed traits, existing vow conflicts and path restrictions still apply. Difficulty is preserved.
+- **Presets** use five local slots. Save Preset applies edits and replaces that slot. Presets include panel options, roots, attributes, traits, talent, realm, physique and bloodline. They exclude world settings, difficulty, identity, origin and vows.
+
+## Restore or reinstall
+
+Exit the game before running Restore.cmd or Install.cmd. Restore first if removing the Mod folder. Keep this folder next to AscensionSandbox.exe while installed. Both original assemblies are kept locally in Original after installation. This release patches the UI and simulation DLLs. The installer checks the game version by file hash. Do not replace newer game files with this backup after a game update. The helper uses the installed .NET 10 runtime.
+
+
+
+
+

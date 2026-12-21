@@ -1,0 +1,138 @@
+using Godot;
+using Cultivation.Sim;
+using Cultivation.Sim.Characters;
+using Cultivation.Sim.Cultivation;
+using Attr=Cultivation.Sim.Characters.Attributes;
+namespace AscensionMenu;
+public sealed partial class Editor {
+  readonly Dictionary<Button,Shortcut> paused=new();
+ Control overlay; Action commit;int slot=1; int tab;
+ static Label Text(string t,string color="eadfc8")=>new Label{Text=t,Modulate=new Color(color)};
+ static T Add<T>(Node parent,T child)where T:Node{parent.AddChild(child);return child;}
+ static HBoxContainer Row(Node parent)=>Add(parent,new HBoxContainer());
+ static void Grow(Control c)=>c.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;
+ static void Name(Node row,string t)=>Grow(Add(row,Text(t)));
+ static CheckBox Check(Node p,string t,bool v)=>Add(p,new CheckBox{Text=t,ButtonPressed=v});
+ static SpinBox Num(Node p,int v,int min,int max)=>Add(p,new SpinBox{MinValue=min,MaxValue=max,Value=v,CustomMinimumSize=new Vector2(120,0)});
+ static OptionButton Pick(Node p,string caption,IEnumerable<string> values,int index){
+  var row=Row(p);Add(row,Text(caption)).CustomMinimumSize=new Vector2(165,0);
+  var box=Add(row,new OptionButton{FitToLongestItem=false,ClipText=true});Grow(box);
+  foreach(var value in values)box.AddItem(value);
+  box.Selected=Math.Max(index,0);return box;
+ }
+  void Close(){
+  foreach(var pair in paused)if(GodotObject.IsInstanceValid(pair.Key))pair.Key.Shortcut=pair.Value;
+  paused.Clear();overlay?.QueueFree();overlay=null;commit=null;
+ }
+ void Open(){
+  if(overlay!=null){Close();return;}
+  foreach(var b in screen.FindChildren("*","Button",true,false).OfType<Button>())
+   if(b.Shortcut!=null&&!b.Text.Contains("Character Mod")){paused[b]=b.Shortcut;b.Shortcut=null;}
+  var shade=Add(screen,new ColorRect{Color=new Color(0,0,0,0.72f),ZIndex=80});
+  overlay=shade;shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+  var center=Add(shade,new CenterContainer());center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+  var panel=Add(center,new PanelContainer());
+  var size=screen.GetViewportRect().Size;
+  panel.CustomMinimumSize=new Vector2(Math.Min(800,size.X-32),Math.Min(660,size.Y-28));
+  panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("152327"),BorderColor=new Color("ad9058"),BorderWidthTop=2,BorderWidthBottom=2,ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=15,ContentMarginBottom=15});
+  var col=Add(panel,new VBoxContainer());col.AddThemeConstantOverride("separation",9);
+  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     0.7","ffda89")));Add(title,Btn("Close",Close));
+  var tabs=Add(col,new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill});
+  VBoxContainer Page(string name){
+   var scroll=Add(tabs,new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
+   var page=Add(scroll,new VBoxContainer());Grow(page);page.AddThemeConstantOverride("separation",7);return page;
+  }
+  var stats=Page("Attributes");var gifts=Page("Gifts");var root=Page("Roots");var rules=Page("Rules");var bloodPage=Page("Bloodlines");var bodyPage=Page("Physiques");
+  var startOptions=Starting(Page("Journey"));
+  tabs.CurrentTab=tab;tabs.TabChanged+=v=>tab=(int)v;
+  var exact=Check(stats,"Exact attributes   /   override bonuses and limits (1–9999)",o.Exact);
+  var entries=new Dictionary<string,SpinBox>();
+  foreach(var key in Attr.Names){
+   var row=Row(stats);Name(row,key);var input=Num(row,B.Attributes[key],1,9999);entries[key]=input;
+   Add(row,Btn("Max",()=>input.Value=100));input.ValueChanged+=v=>{if(v<20||v>100)exact.ButtonPressed=true;};
+  }
+  var mass=Row(stats);var all=Num(mass,100,1,9999);
+  void Set(int value){foreach(var n in entries.Values)n.Value=value;}
+  Add(mass,Btn("Set All",()=>{if(all.GetLineEdit().HasFocus())all.Apply();Set((int)all.Value);}));Add(mass,Btn("Max All",()=>Set(100)));Add(mass,Btn("Reset All",()=>Set(50)));
+  Add(stats,Text("With extra gifts, stats are base values before bonuses.","94c9ba"));
+  var bodies=GameData.Physiques.OrderBy(x=>x.Name).ToList();
+  var body=Pick(gifts,"Physique",bodies.Select(x=>x.Name+(SecretBodies.IsSecret(x.Id)?"  *":"")),bodies.FindIndex(x=>x.Id==B.PhysiqueId));
+  var dormant=Pick(gifts,"Dormant body",new[]{"Random","None"}.Concat(bodies.Select(x=>x.Name)),o.Dormant==""?0:o.Dormant=="-"?1:bodies.FindIndex(x=>x.Id==o.Dormant)+2);
+  var lines=Bloodlines.All.OrderBy(x=>x.Name).ToList();
+  var blood=Pick(gifts,"Bloodline",new[]{"None"}.Concat(lines.Select(x=>x.Name)),lines.FindIndex(x=>x.Species==B.Bloodline)+1);
+  SpinBox Number(Node page,string name,int v,int min,int max){var r=Row(page);Name(r,name);return Num(r,v,min,max);}
+  var bp=Number(gifts,"Bloodline purity (%)",B.BloodlinePurity,1,100);
+  var talent=Pick(gifts,"Battle talent",BattleTalents.Names,B.BattleTalent);
+  var foundation=Number(gifts,"Dao foundation (0 = use game settings)",o.Foundation,0,100);
+  var realm=Pick(gifts,"Starting realm",Enum.GetNames<MajorRealm>().Select(n=>System.Text.RegularExpressions.Regex.Replace(n,"(?<=[a-z])(?=[A-Z])"," ")),(int)B.BeginAt);
+  Add(gifts,Text("* Secret body. Realms above Foundation Building are experimental.","ffda89"));
+  Add(gifts,Text("Choose primary gifts here. Add more in Bloodlines and Physiques."));
+  var extraLines=Choose(bloodPage,lines.Select(x=>new Gift(x.Species,x.Name,Bloodlines.FullEffects(x))).ToArray(),o.ExtraLines,()=>blood.Selected>0?lines[blood.Selected-1].Species:null,"All active lines share purity. Hover for effects. All and Clear affect visible rows.");
+  var extraBodies=Choose(bodyPage,bodies.Where(x=>x.Id!="ordinary"&&(!SecretBodies.IsSecret(x.Id)||SecretBodies.Of(x.Id)!=null)).Select(x=>new Gift(x.Id,x.Name,string.Join(" · ",x.Effects()))).ToArray(),o.ExtraBodies,()=>bodies[body.Selected].Id,"Extra bodies grant bonuses and tags. Only the primary body controls paths.");
+  blood.ItemSelected+=_=>extraLines.Refresh();body.ItemSelected+=_=>extraBodies.Refresh();
+  var rp=Number(root,"Root purity (%)",B.RootPurity,20,100);
+  var custom=Check(root,"Custom affinities   /   override the standard root picker",o.Custom.Count>0);
+  var grade=Add(root,Text("","94c9ba"));
+  var affinities=new Dictionary<Element,SpinBox>();
+  void Describe(){
+   var r=new SpiritualRoot{Affinities=affinities.Where(x=>x.Value.Value>0).Select(x=>new RootAffinity{Element=x.Key,Purity=(int)x.Value.Value}).ToList()};
+   grade.Text="Custom grade: "+r.Grade+"     /     0 removes an element";
+  }
+  foreach(var el in elements){
+   var num=Number(root,el.ToString(),o.Custom.Count>0?o.Custom.GetValueOrDefault(el):B.RootElements.Contains(el)?B.RootPurity:0,0,100);
+   affinities[el]=num;num.ValueChanged+=_=>{custom.ButtonPressed=true;Describe();};
+  }
+  Describe();
+  var free=Check(rules,"Unlimited Creation Points",o.Free);
+  var vows=Check(rules,"Disable Vow Requirements",o.Vows);
+  var unlock=Check(rules,"Unlock All Physiques",o.Bodies);
+  var secrets=Check(rules,"Unlock Secret Bodies",o.Secrets);
+  var traits=Check(rules,"Unlimited Traits   /   keep opposed traits exclusive",o.Traits);
+  Add(rules,Text("Use Nature on the creation screen to choose traits.","94c9ba"));
+  Add(rules,Text("These choices only affect this build. Difficulty stays unchanged."));
+  var status=Add(col,Text("Choose your fate   /   "+B.Difficulty,"94c9ba"));status.ClipText=true;
+  void Apply(){
+   foreach(var n in entries.Values.Concat(affinities.Values).Concat(new[]{bp,rp,foundation}))if(n.GetLineEdit().HasFocus())n.Apply();
+   var journey=startOptions();var phy=bodies[body.Selected];
+   if(SecretBodies.IsSecret(phy.Id)&&!secrets.ButtonPressed&&!earned.Contains(phy.Id))throw new Exception("Unlock Secret Bodies or select another physique.");
+   if(!unlock.ButtonPressed&&!SecretBodies.IsSecret(phy.Id)&&phy.Weight<=0)throw new Exception("Enable Unlock All Physiques.");
+   if(dormant.Selected>=2 && bodies[dormant.Selected-2].Id==phy.Id)throw new Exception("Choose a different dormant body.");
+   var map=custom.ButtonPressed?affinities.Where(x=>x.Value.Value>0).ToDictionary(x=>x.Key,x=>(int)x.Value.Value):new();
+   if(custom.ButtonPressed&&map.Count==0)throw new Exception("Choose an element or use None in the standard picker.");
+   if(map.Count>0 && phy.Closes(CultivationPath.Qi))throw new Exception("This physique blocks Qi. Disable custom affinities.");
+   if(!exact.ButtonPressed&&entries.Values.Any(x=>x.Value<20||x.Value>100))throw new Exception("Enable Exact Attributes for values outside 20–100.");
+   if(blood.Selected==0&&extraLines.Picked.Count>0)blood.Selected=lines.FindIndex(x=>extraLines.Picked.Contains(x.Species))+1;
+   var moreLines=lines.Where(x=>extraLines.Picked.Contains(x.Species)&&x.Species!=(blood.Selected==0?null:lines[blood.Selected-1].Species)).Select(x=>x.Species).ToArray();
+   var moreBodies=bodies.Where(x=>x.Id!=phy.Id&&extraBodies.Picked.Contains(x.Id)).Select(x=>x.Id).ToArray();
+   if(!secrets.ButtonPressed&&moreBodies.Any(id=>SecretBodies.IsSecret(id)&&!earned.Contains(id)))throw new Exception("Enable Unlock Secret Bodies or remove the extra secret bodies.");
+   if(dormant.Selected>=2&&moreBodies.Contains(bodies[dormant.Selected-2].Id))throw new Exception("An active body cannot also be dormant.");
+   o=new Options{Journey=journey,ExtraBodies=moreBodies,ExtraLines=moreLines,Free=free.ButtonPressed,Secrets=secrets.ButtonPressed,Bodies=unlock.ButtonPressed,Vows=vows.ButtonPressed,Traits=traits.ButtonPressed,Exact=exact.ButtonPressed,Foundation=(int)foundation.Value,Dormant=dormant.Selected==0?"":dormant.Selected==1?"-":bodies[dormant.Selected-2].Id,Custom=map};
+   B.Attributes=entries.ToDictionary(x=>x.Key,x=>(int)x.Value.Value);
+   B.PhysiqueId=phy.Id;B.Bloodline=blood.Selected==0?null:lines[blood.Selected-1].Species;
+   B.BloodlinePurity=(int)bp.Value;B.RootPurity=(int)rp.Value;B.BattleTalent=talent.Selected;B.BeginAt=(MajorRealm)realm.Selected;
+   if(map.Count>0){
+    B.RootElements=map.Keys.ToList();
+    B.Root=new SpiritualRoot{Affinities=map.Select(x=>new RootAffinity{Element=x.Key,Purity=x.Value}).ToList()}.Grade;
+   }
+   Update();
+  }
+  commit=Apply;
+  void Guard(Action a){try{a();}catch(Exception ex){status.Text=ex.GetBaseException().Message;GD.PrintErr(ex.ToString());}}
+  var foot=Row(col);var slots=Add(foot,new OptionButton());for(int i=1;i<=5;i++)slots.AddItem("Slot "+i);slots.Selected=slot-1;slots.ItemSelected+=i=>slot=(int)i+1;
+  Add(foot,Btn("Save Preset",()=>Guard(()=>{Apply();Save(slot);status.Text="Applied and saved to slot "+slot;})));
+  Add(foot,Btn("Load Preset",()=>Guard(()=>{if(!System.IO.File.Exists(Slot(slot))){status.Text="Empty slot";return;}Load(slot);Close();Open();})));
+  Grow(Add(foot,new Control()));Add(foot,Btn("Apply",()=>Guard(()=>{Apply();Close();}))).Modulate=new Color("ffda89");
+ }
+ 
+}
+
+
+
+
+
+
+
+
+
+
+

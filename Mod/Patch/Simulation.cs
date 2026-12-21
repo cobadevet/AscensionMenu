@@ -1,0 +1,238 @@
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using Mono.Cecil.Rocks;
+static class Simulation {
+ static TypeDefinition T(ModuleDefinition m,string name)=>m.Types.Single(t=>t.Name==name);
+ static FieldDefinition Property(TypeDefinition type,string name,TypeReference value){
+  var f=new FieldDefinition("_"+name,FieldAttributes.Private,value);type.Fields.Add(f);
+  var flags=MethodAttributes.Public|MethodAttributes.SpecialName|MethodAttributes.HideBySig;
+  var get=new MethodDefinition("get_"+name,flags,value);
+  var set=new MethodDefinition("set_"+name,flags,type.Module.TypeSystem.Void);
+  set.Parameters.Add(new ParameterDefinition(value));type.Methods.Add(get);type.Methods.Add(set);
+  var p=get.Body.GetILProcessor();p.Emit(OpCodes.Ldarg_0);p.Emit(OpCodes.Ldfld,f);p.Emit(OpCodes.Ret);
+  p=set.Body.GetILProcessor();p.Emit(OpCodes.Ldarg_0);p.Emit(OpCodes.Ldarg_1);p.Emit(OpCodes.Stfld,f);p.Emit(OpCodes.Ret);
+  type.Properties.Add(new PropertyDefinition(name,PropertyAttributes.None,value){GetMethod=get,SetMethod=set});return f;
+ }
+ public static void Contract(ModuleDefinition m){
+  var c=T(m,"Character");var a=T(m,"Attributes");
+  foreach(var name in new[]{"AscensionBodies","AscensionLines"})Property(c,name,new ArrayType(m.TypeSystem.String));
+  foreach(var flag in "Recipes Slay Crit Dodge Recharge Win Unlimited NoNeck NoLimit Survive FreezeAge Quiet".Split(' '))Property(c,"Mod"+flag,m.TypeSystem.Boolean);
+  foreach(var key in "Damage Defense Speed".Split(' '))Property(c,"Mod"+key,m.TypeSystem.Double);
+  Property(T(m,"Body"),"ModBones",m.TypeSystem.Boolean);
+  Property(T(m,"Body"),"ModOrgans",m.TypeSystem.Boolean);
+  Property(T(m,"Faction"),"ModPeaks",m.TypeSystem.Boolean);
+  Property(T(m,"Prison"),"ModCells",m.TypeSystem.Boolean);
+  Property(c,"ModFive",new ArrayType(m.TypeSystem.String));
+  foreach(var key in "Share Projection Production".Split(' '))Property(c,"Mod"+key,m.TypeSystem.Double);
+  Property(T(m,"Item"),"ModLodge",m.TypeSystem.String);Property(T(m,"Item"),"ModGuard",m.TypeSystem.Double);
+  Property(c,"ModHome",m.TypeSystem.Int32);Property(c,"ModLast",m.TypeSystem.Int32);
+  Property(c,"AscensionImmortal",m.TypeSystem.Boolean);
+  Property(c,"AscensionQi",m.TypeSystem.Boolean);
+  Property(c,"AscensionRate",m.TypeSystem.Double);
+  Property(T(m,"Body"),"AscensionShield",m.TypeSystem.Boolean);
+  var bonus=Property(a,"AscensionBonus",new ArrayType(m.TypeSystem.Int32));
+  foreach(var name in new[]{"Strength","Agility","Constitution","Spirit","Comprehension","Luck","Charm"}.Select((n,i)=>(n,i))){
+   var body=a.Properties.Single(x=>x.Name==name.n).GetMethod.Body;
+   var p=body.GetILProcessor();var ret=body.Instructions.Last();p.Remove(ret);
+   p.Emit(OpCodes.Ldarg_0);p.Emit(OpCodes.Ldfld,bonus);p.Emit(OpCodes.Brfalse,ret);
+   p.Emit(OpCodes.Ldarg_0);p.Emit(OpCodes.Ldfld,bonus);p.Emit(OpCodes.Ldc_I4,name.i);p.Emit(OpCodes.Ldelem_I4);p.Emit(OpCodes.Add);p.Append(ret);
+   // The public setter accepts a total, just like the original getter.
+   var setter=a.Properties.Single(x=>x.Name==name.n).SetMethod.Body;
+   var sp=setter.GetILProcessor();var begin=setter.Instructions.First();
+   foreach(var i in new[]{sp.Create(OpCodes.Ldarg_0),sp.Create(OpCodes.Ldfld,bonus),sp.Create(OpCodes.Brfalse,begin),
+    sp.Create(OpCodes.Ldarg_1),sp.Create(OpCodes.Ldarg_0),sp.Create(OpCodes.Ldfld,bonus),sp.Create(OpCodes.Ldc_I4,name.i),
+    sp.Create(OpCodes.Ldelem_I4),sp.Create(OpCodes.Sub),sp.Create(OpCodes.Starg,setter.Method.Parameters[0])})sp.InsertBefore(begin,i);
+  }
+  var strength=T(m,"Bloodlines").Methods.Single(x=>x.Name=="Strength");strength.IsPublic=true;
+ }
+ public static void Hooks(ModuleDefinition m,ModuleDefinition helper){
+  var module=m.Types[0];
+  var init=new MethodDefinition(".cctor",MethodAttributes.Private|MethodAttributes.Static|MethodAttributes.SpecialName|MethodAttributes.RTSpecialName,m.TypeSystem.Void);
+  var previous=module.Methods.SingleOrDefault(x=>x.Name==".cctor");if(previous!=null){previous.Name="InitializeOriginal";previous.IsRuntimeSpecialName=false;previous.IsSpecialName=false;}
+  module.Methods.Add(init);var il=init.Body.GetILProcessor();
+  foreach(var i in helper.GetType("AscensionMenu.Boot").Methods.Single(x=>x.Name=="Load").Body.Instructions){
+   if(i.OpCode==OpCodes.Ret&&previous!=null)il.Emit(OpCodes.Call,previous);il.Append(i.Operand switch{MethodReference r=>il.Create(i.OpCode,m.ImportReference(r)),string s=>il.Create(i.OpCode,s),null=>il.Create(i.OpCode),_=>throw new Exception(i.ToString())});
+  }
+  void After(string type,string method,string hook,int count=-1){
+   var fn=T(m,type).Methods.Single(x=>x.Name==method&&(count<0||x.Parameters.Count==count)&&(method!="PotChance"||(x.Parameters[1].ParameterType.Name=="Int32")==(hook=="PotFive")));
+   var call=m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==hook));
+   var body=fn.Body;body.SimplifyMacros();var p=body.GetILProcessor();
+   foreach(var ret in body.Instructions.Where(x=>x.OpCode==OpCodes.Ret).ToArray()){
+    ret.OpCode=OpCodes.Nop;var last=ret;
+    void Add(Instruction i){p.InsertAfter(last,i);last=i;}
+    if(fn.HasThis)Add(p.Create(OpCodes.Ldarg_0));
+    foreach(var arg in fn.Parameters.Take(call.Parameters.Count-(fn.HasThis?1:0)-(fn.ReturnType.MetadataType==MetadataType.Void?0:1)))Add(p.Create(OpCodes.Ldarg,arg));
+    Add(p.Create(OpCodes.Call,call));Add(p.Create(OpCodes.Ret));
+   }
+   body.OptimizeMacros();
+  }
+  void Redirect(IEnumerable<MethodDefinition> methods,string owner,string name,string hook){
+   var hits=methods.Where(x=>x.HasBody).SelectMany(x=>x.Body.Instructions).Where(x=>x.Operand is MethodReference r&&r.DeclaringType.Name==owner&&r.Name==name).ToArray();
+   if(hits.Length!=1)throw new Exception("Game code changed near "+hook);
+   hits[0].OpCode=OpCodes.Call;hits[0].Operand=m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==hook));
+  }
+  Redirect(T(m,"CombatSystem").Methods,"Bloodlines","ArtPower","CombatArt");
+  Redirect(T(m,"DaoEffects").Methods.Where(x=>x.Name=="Retribution"),"Character","get_BornPhysique","RetributionBody");
+  void PrefixSix(string type,string method,string hook,int[] indexes,bool nullReturn=false){
+   var fn=T(m,type).Methods.Single(x=>x.Name==method);
+   var body=fn.Body;body.SimplifyMacros();var ip=body.GetILProcessor();var first=body.Instructions.First();
+   var test=m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==hook));
+   foreach(var i in indexes)ip.InsertBefore(first,ip.Create(OpCodes.Ldarg,fn.Parameters[i]));
+   ip.InsertBefore(first,ip.Create(OpCodes.Call,test));ip.InsertBefore(first,ip.Create(OpCodes.Brfalse,first));
+   if(nullReturn)ip.InsertBefore(first,ip.Create(OpCodes.Ldnull));else if(fn.ReturnType.MetadataType==MetadataType.Boolean)ip.InsertBefore(first,ip.Create(OpCodes.Ldc_I4_0));ip.InsertBefore(first,ip.Create(OpCodes.Ret));body.OptimizeMacros();
+  }
+  MethodReference Six(string name)=>m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==name));
+  foreach(var owner in new[]{"Market","BlackMarket"}){
+   var buy=T(m,owner).Methods.Single(x=>x.Name=="Buy").Body;var step=buy.GetILProcessor();var point=buy.Instructions.First();
+   foreach(var op in new[]{step.Create(OpCodes.Ldarg_1),step.Create(OpCodes.Ldarg_2),step.Create(OpCodes.Call,Six(owner=="Market"?"LotSix":"ShadowSix")),step.Create(OpCodes.Starg,buy.Method.Parameters[2])})step.InsertBefore(point,op);
+  }
+  var sale=T(m,"Shops").Methods.Single(x=>x.Name=="Buy").Body;var shopIL=sale.GetILProcessor();var pointSale=sale.Instructions.First();var resume=shopIL.Create(OpCodes.Pop);
+  foreach(var par in sale.Method.Parameters)shopIL.InsertBefore(pointSale,shopIL.Create(OpCodes.Ldarg,par));
+  foreach(var op in new[]{shopIL.Create(OpCodes.Call,Six("ShopSix")),shopIL.Create(OpCodes.Dup),shopIL.Create(OpCodes.Brfalse,resume),shopIL.Create(OpCodes.Ret),resume})shopIL.InsertBefore(pointSale,op);
+  var cons=T(m,"Consignments").Methods.Single(x=>x.Name=="Monthly").Body;var net=cons.Instructions.Single(x=>x.Operand is MethodReference mr&&mr.Name=="Net");
+  cons.GetILProcessor().InsertBefore(net,Instruction.Create(OpCodes.Ldloc,cons.Variables.Single(v=>v.VariableType.Name=="Character")));net.Operand=Six("NetSix");
+  foreach(var method in T(m,"AscendTogether").Methods.Where(x=>x.Name=="Carry"||x.Name=="AutoChoose")){
+   var p6=method.Body.GetILProcessor();
+   foreach(var hit in method.Body.Instructions.Where(x=>x.Operand is MethodReference mr&&mr.Name=="Price").ToArray()){
+    var last=hit;foreach(var op in new[]{p6.Create(OpCodes.Ldarg_0),p6.Create(OpCodes.Ldarg_1),p6.Create(OpCodes.Call,Six("TotalSix"))}){p6.InsertAfter(last,op);last=op;}
+   }
+  }
+  After("MartialStances","Known","StancesSeven");
+  After("HeavensJealousy","Level","JealousSeven");
+  After("Peaks","MaxPeaks","PeakLimit");
+  After("SocialSystem","FertilityPerYear","FertilitySeven",3);
+  After("CultivationSystem","CultivateMonths","CultivateSeven");
+  After("BeastShifting","Part","PartSeven");
+  After("Combatant","get_InBeastForm","ShiftSeven");
+  After("Combatant","get_BeastFormWhole","ShiftSeven");
+  Before("Body","Damage","ArmorSeven",[-1,1,2],"arg");
+  After("CombatSystem","Loot","TreasureSix");
+  After("Spoils","Took","SpoilsSix");
+  PrefixSix("Afflictions","Inflict","BlockPlague",[1,2]);
+  PrefixSix("WorldSimulation","Step","PauseStep",[0,1]);
+  PrefixSix("LifeSystem","Kill","ProtectNpc",[0,1]);
+  PrefixSix("FactionSystem","Destroy","ProtectHouse",[0,1]);
+  PrefixSix("HeavenlyCalamities","Begin","QuietSky",[0],true);
+  PrefixSix("Governance","DeclareWar","NoWars",[0]);
+  PrefixSix("Plagues","Catch","ImmuneSix",[1]);
+  PrefixSix("Wanted","Post","IgnoreBounty",[1]);
+  PrefixSix("Calamities","Begin","NoStorm",[0],true);
+  PrefixSix("AbsoluteFormations","Remove","KeepArray",[0,1]);
+  After("Shops","Price","PriceSix");After("Shops","Offer","SellSix",4);
+  After("AscendTogether","Slots","SlotsSix");After("AscendTogether","Total","TotalSix");
+  After("SoulSearch","BacklashChance","BacklashSix");
+  After("Possession","LivingChance","SeizeSix");After("Possession","Chance","SeizeSix");
+  After("Possession","CannotDestroySoul","SoulWard");
+  After("Auctions","Relents","BidSix");
+  After("SecretRealms","TimeFactor","SecretSix");After("AbsoluteFormations","TimeFactor","ClockSix");
+  After("AbsoluteFormations","QiFactor","QiSix");After("AbsoluteFormations","MaxHeld","ArraySix");
+  After("DaoSeats","Boost","BoostSix");
+  After("DaoSeats","CannotHold","SeatSix");
+  After("BlackMarket","CannotEnter","BlackSix");
+  After("Prisons","Capacity","CellsSix");
+  foreach(var prop in new[]{"Karma","Fame"}){
+   var fn=T(m,"Character").Properties.Single(x=>x.Name==prop).SetMethod;var p6=fn.Body.GetILProcessor();var entry=fn.Body.Instructions.First();
+   foreach(var op in new[]{p6.Create(OpCodes.Ldarg_0),p6.Create(OpCodes.Ldarg_1),p6.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name=="Protect"+prop))),p6.Create(OpCodes.Starg,fn.Parameters[0])})p6.InsertBefore(entry,op);
+  }
+  var fall=T(m,"Avatars").Methods.Single(x=>x.Name=="Fall").Body;
+  var fip=fall.GetILProcessor();var firstFall=fall.Instructions.First();
+  var drop=fip.Create(OpCodes.Pop);
+  foreach(var op in new[]{fip.Create(OpCodes.Ldarg_0),fip.Create(OpCodes.Ldarg_1),fip.Create(OpCodes.Ldarg_2),fip.Create(OpCodes.Ldarg_3),fip.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name=="ProtectAvatar"))),fip.Create(OpCodes.Dup),fip.Create(OpCodes.Brfalse,drop),fip.Create(OpCodes.Ret),drop})fip.InsertBefore(firstFall,op);
+  After("GuRearing","PotChance","PotFive",2);After("GuRearing","PotChance","PotUnits",2);
+  var annual=T(m,"GuRearing").Methods.Single(x=>x.Name=="Yearly").Body;
+  var food=annual.Instructions.First(x=>x.Operand is MethodReference mr&&mr.Name=="KindOf");
+  var ap=annual.GetILProcessor();ap.InsertBefore(food,ap.Create(OpCodes.Ldarg_0));food.Operand=m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name=="FedKind"));
+  var bowl=T(m,"GuRearing").Methods.Single(x=>x.Name=="PotChance"&&x.Parameters[1].ParameterType.Name!="Int32").Body;
+  var harmony=bowl.Instructions.Single(x=>x.Operand is MethodReference mr&&mr.Name=="PotHarmony");var hp=bowl.GetILProcessor();
+  hp.InsertBefore(harmony,hp.Create(OpCodes.Ldarg_0));harmony.Operand=m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name=="HarmonyFive"));
+  Redirect(T(m,"CombatSession").Methods,"CombatSession","NatalAbility","InvokeTreasures");
+  After("Exploration","FindCount","YieldFive");
+  After("DynastySystem","FormationDefense","BaseDefense");
+  var wheel=T(m,"Reincarnation").Methods.Single(x=>x.Name=="Reincarnate").Body;
+  var wp=wheel.GetILProcessor();var startWheel=wheel.Instructions.First();var again=wp.Create(OpCodes.Pop);
+  foreach(var op in new[]{wp.Create(OpCodes.Ldarg_0),wp.Create(OpCodes.Ldarg_1),wp.Create(OpCodes.Ldarg,wheel.Method.Parameters.Last()),wp.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name=="BeastChoice"))),wp.Create(OpCodes.Dup),wp.Create(OpCodes.Brfalse,again),wp.Create(OpCodes.Ret),again})wp.InsertBefore(startWheel,op);
+  After("GuPlaces","AttackFactor","GuAttack");After("GuPlaces","SenseFactor","GuSense");
+  After("Avatars","Max","AvatarMax");After("Avatars","RealmOf","Projection");After("Avatars","QiShareOf","Share");
+  After("AbodeRooms","Space","SpaceFive");After("Reincarnation","Budget","BudgetFive");
+  After("GuRearing","SuccessChance","BreedFive",2);After("GuRearing","SuccessChance","BreedFive",3);
+   
+  After("PuppetWorks","GuardChance","GuardFive");After("PuppetWorks","Upkeep","UpkeepFive");After("PuppetBodies","ControlCap","ControlFive");
+  After("Reincarnation","Reincarnate","Reborn");After("Reincarnation","ReincarnateBeast","Reborn");
+  After("Processing","Revealed","Recipe");
+  After("CombatSystem","Damage","Harm",6);
+  After("CombatSystem","DefensePower","Guard",6);
+  After("CombatSystem","Speed","Haste",2);
+  After("CombatSystem","HitChance","Aim",5);
+  After("Combatant","get_Sense","Sense");
+  After("Combatant","get_SoulCooldown","Cooldown");
+  After("Combatant","get_NatalCooldown","Cooldown");
+  After("Devotion","Ceiling","Ceiling");
+  After("StageNecks","OnStage","ClearNeck");
+  After("CultivationSystem","TribulationChance","Survival",3);
+  After("CultivationSystem","BreakthroughChance","BreakChance");
+  void Before(string owner,string method,string hook,int[] args,string mode){
+   var fn=T(m,owner).Methods.Single(x=>x.Name==method);var b=fn.Body;b.SimplifyMacros();
+   var proc=b.GetILProcessor();var first=b.Instructions.First();
+   void Put(Instruction i)=>proc.InsertBefore(first,i);
+   foreach(var a in args)Put(a<0?proc.Create(OpCodes.Ldarg_0):proc.Create(OpCodes.Ldarg,fn.Parameters[a]));
+   Put(proc.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==hook))));
+   if(mode=="arg")Put(proc.Create(OpCodes.Starg,fn.Parameters[2]));
+   if(mode=="skip"||mode=="win"){
+    Put(proc.Create(OpCodes.Brfalse,first));
+    if(mode=="skip")Put(proc.Create(OpCodes.Ldc_I4_0));
+    else{Put(proc.Create(OpCodes.Ldarg_0));Put(proc.Create(OpCodes.Call,T(m,owner).Methods.Single(x=>x.Name=="CheckEnd")));}
+    Put(proc.Create(OpCodes.Ret));
+   }
+   b.OptimizeMacros();
+  }
+  Before("CombatSession","PlayRound","Victory",[-1],"win");
+  Before("CultivationSystem","CompleteTribulation","Survived",[1,2],"arg");
+  Before("World","set_Date","Calendar",[-1,0],"");
+  Before("EventCatalog","MaybeTrigger","Quiet",[1],"skip");
+  After("Combatant","get_Qi","Infinite");
+  After("CultivationSystem","MonthlyQiGain","Multiply",3);
+  void Prevent(string owner,string name,string check,string fallback=null){
+   var fn=T(m,owner).Methods.Single(x=>x.Name==name);
+   var b=fn.Body;var proc=b.GetILProcessor();var first=b.Instructions.First();
+   void Put(Instruction i)=>proc.InsertBefore(first,i);
+   var isBody=owner=="Body";
+   Put(proc.Create(isBody?OpCodes.Ldarg_0:OpCodes.Ldarg_1));
+   Put(proc.Create(OpCodes.Call,T(m,isBody?"Body":"Character").Properties.Single(x=>x.Name==check).GetMethod));
+   Put(proc.Create(OpCodes.Brfalse,first));
+   if(fallback=="zero")Put(proc.Create(OpCodes.Ldc_I4_0));
+   else if(fallback=="null")Put(proc.Create(OpCodes.Ldnull));
+   else if(fallback!=null){
+    if(fallback=="NoDamage"){Put(proc.Create(OpCodes.Ldarg_0));Put(proc.Create(OpCodes.Ldarg_2));}
+    Put(proc.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==fallback))));
+   }
+   Put(proc.Create(OpCodes.Ret));
+  }
+  Prevent("Body","Damage","AscensionShield","NoDamage");
+  Prevent("Body","DamageSpiritual","AscensionShield","NoSpiritualDamage");
+  Prevent("Body","Strain","AscensionShield","null");
+  Prevent("Body","get_IsDead","AscensionShield","zero");
+  Prevent("Body","get_IsUnconscious","AscensionShield","zero");
+  Prevent("LifeSystem","Kill","AscensionImmortal");
+  Prevent("LifeSystem","CheckLifespan","AscensionImmortal");
+  After("Character","get_Physique","Body");
+  foreach(var name in new[]{"ArtPower","Healing","Lifespan","Travel","DaoInsight","ResistsVenom","Recompute","Describe"})After("Bloodlines",name,name);
+  After("BloodGifts","Ward","Ward");After("BloodGifts","AtStart","AtStart");
+ }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

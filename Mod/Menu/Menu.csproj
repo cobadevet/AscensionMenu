@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><AssemblyName>AscensionMenu</AssemblyName></PropertyGroup>
+<ItemGroup>
+<Reference Include="GodotSharp"><HintPath>../../data_SandboxCultivation_windows_x86_64/GodotSharp.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="Cultivation.Sim"><HintPath>../Contract/Cultivation.Sim.dll</HintPath><Private>false</Private></Reference>
+</ItemGroup></Project>
+

@@ -1,0 +1,12 @@
+bin/
+obj/
+*.dll
+*.exe
+*.json
+*.log
+*.zip
+*.pdb
+Mod/Original/
+Mod/Test/
+Mod/Contract/
+Mod/Snapshots/
