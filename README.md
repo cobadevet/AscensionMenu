@@ -2,8 +2,9 @@
 
 English character creator and in-game editor for **Ascension Sandbox 0.14.8** on Windows x64.
 
-> [!WARNING]
-> [VirusTotal reported 1/68 detections](https://www.virustotal.com/gui/file/1be683a50900585ecf34d15124b0f279f9c096ae668a377c7ab925729d58f755) on the v0.8.0 ZIP at upload. Webroot flagged **W32.Trojan.Gen**. The detection remains unresolved. Keep security protections enabled.
+**VirusTotal scan** · [Full report for v0.8.0](https://www.virustotal.com/gui/file/1be683a50900585ecf34d15124b0f279f9c096ae668a377c7ab925729d58f755)
+
+I'm sharing the scan so you can see exactly what VirusTotal reported. At upload, 1 of 68 vendors flagged this ZIP. Webroot reported **W32.Trojan.Gen**. I haven't confirmed whether this is a false positive.
 
 [Review the experimental release](https://github.com/cobadevet/AscensionMenu/releases/tag/v0.8.0) · [Setup and feature guide](Mod/README.md)
 

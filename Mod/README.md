@@ -27,7 +27,7 @@ Press **Insert** while playing. **Essentials** keeps the most common pages visib
 | More | Totem & Shaman, Estate Management | Raise a village with a filled totem, set worship, manage worker limits, orders, wages and treatment. |
 | More | Town & Business, Advanced Seclusion | Open, stock and price a shop, collect earnings, turn pit bets in your favor or seal eligible retreats. |
 
-Normal location, faction and story requirements still apply. Reopen the menu after creating a new entity to refresh lists. Read red buttons carefully before confirming. See the [v0.8.0 release warning and VirusTotal report](https://github.com/cobadevet/AscensionMenu/releases/tag/v0.8.0).
+Normal location, faction and story requirements still apply. Reopen the menu after creating a new entity to refresh lists. Read red buttons carefully before confirming. See the [v0.8.0 release notes and VirusTotal report](https://github.com/cobadevet/AscensionMenu/releases/tag/v0.8.0).
 
 ## Version 0.7
 
@@ -191,10 +191,3 @@ Press **Insert** from the main game screen with no dialog open. Close other menu
 ## Restore or reinstall
 
 Exit the game before running Restore.cmd or Install.cmd. Restore first if removing the Mod folder. Keep this folder next to AscensionSandbox.exe while installed. Both original assemblies are kept locally in Original after installation. This release patches the UI and simulation DLLs. The installer checks the game version by file hash. Do not replace newer game files with this backup after a game update. The helper uses the installed .NET 10 runtime.
-
-
-
-
-
-
-
