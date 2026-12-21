@@ -27,7 +27,7 @@ public sealed partial class Editor {
   static readonly PropertyInfo[] powers=typeof(Character).GetProperties().Where(x=>x.PropertyType==typeof(bool)&&(x.Name.StartsWith("Mod")||x.Name is "AscensionImmortal" or "AscensionQi")).ToArray();
   static readonly string[] fields="Attributes Root Dao Concepts DevotedDao Path FocusPath ExtraPaths Cultivation BattleTalent Traits Bloodline BloodlinePurity PhysiqueId AscensionBodies AscensionLines".Split(' ');
   static readonly JsonSerializerOptions json=new(){IgnoreReadOnlyProperties=true,IncludeFields=true};
-  static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Character,Dictionary<string,string>> history=new();
+  static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Character,List<string>> history=new();
   string CaptureBuild()=>JsonSerializer.Serialize(fields.ToDictionary(n=>n,n=>typeof(Character).GetProperty(n).GetValue(hero)),json);
   string RestoreBuild(string data){
    var d=JsonSerializer.Deserialize<Dictionary<string,JsonElement>>(data);
@@ -108,12 +108,14 @@ public sealed partial class Editor {
    string PathFive()=>Path.Combine(Directory.CreateDirectory(Storage).FullName,"build-"+world.Seed+"-"+slot.Selected+".json");
    ActionButton(p,"Save Build",()=>{File.WriteAllText(PathFive(),CaptureBuild());return "Build saved.";},false);
    Risk(p,"Load Build",()=>File.Exists(PathFive())?RestoreBuild(File.ReadAllText(PathFive())):"Empty slot.");
-   ActionButton(p,"Undo Last Build Edit",()=>history.GetOrCreateValue(hero).Remove("build",out var data)?RestoreBuild(data):"No supported change in this session.");
+   Note(p,"Undo keeps the last ten supported build changes for this character until you reload. World edits and item changes are separate.");
+   ActionButton(p,"Undo Last Build Edit",()=>{var h=history.GetOrCreateValue(hero);if(h.Count==0)return "No supported change in this session.";var result=RestoreBuild(h[^1]);h.RemoveAt(h.Count-1);return result;});
    Note(p,"Undo covers supported player build changes only. Automatic archives are separate JSON snapshots taken before the first action in each menu session.");
    var auto=Check(p,"Automatic archive before editing",config.Automatic);auto.Toggled+=x=>{config.Automatic=x;Store();};
   }
  }
 }
+
 
 
 

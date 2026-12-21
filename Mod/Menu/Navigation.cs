@@ -21,6 +21,7 @@ using Attr=Cultivation.Sim.Characters.Attributes;
 namespace AscensionMenu;
 public sealed partial class Editor {
  sealed class Settings {
+  public bool Expanded{get;set;}
   public int Accent{get;set;}
   public int Width{get;set;}=1080;
   public int Font{get;set;}=17;
@@ -30,7 +31,7 @@ public sealed partial class Editor {
   public Dictionary<string,int> Marks{get;set;}=new();
   public HashSet<string> Stars{get;set;}=new(){"Character","Cultivation","Teleport","Combat"};
   public Key Hotkey{get;set;}=Key.Insert;
-  public string Start{get;set;}="Character";
+  public string Start{get;set;}="Overview";
  }
  static string Config=>Path.Combine(folder,"settings.json");
  static Settings ReadOptions(){try{return JsonSerializer.Deserialize<Settings>(File.ReadAllText(Config))??new();}catch{return new();}}
@@ -40,54 +41,67 @@ public sealed partial class Editor {
  sealed partial class Manager {
   static readonly (string label,string pages)[] groups=[
    ("Favorites",""),("Player","Overview|Character|Identity|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path"),("Powers","Spirit Flames|Dao Authority|Dao|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
-   ("Inventory","Items|Equipment|Crafting|Skills|Technique Forge|Storage Rings|Economy"),("World","Teleport|World & Time|Events|Inner World|World Editor|Kingdoms|Abodes|Crossings|Calamities|Simulation|Heaven & Abyss"),
-   ("People","NPCs|Relationships|Sects|Beasts|Dynasty|Justice|NPC Studio|Sect Empire|Immortal Sects"),("More","Gu|Puppets|Minigames|Rebirth|Other Lives"),("System","Active Cheats|Profiles|Archives|Builds|Presets|Settings|Save Manager|Interface")];
+   ("Inventory","Items|Equipment|Crafting|Skills|Technique Forge|Storage Rings|Economy"),("World","Teleport|World & Time|Events|Inner World|World Editor|Kingdoms|Abodes|Crossings|Calamities|Simulation|Heaven & Abyss|Expeditions|Rumours & Quests|Ambush & Traps|World Conquest|Story Director"),
+   ("People","NPCs|Relationships|Sects|Beasts|Dynasty|Justice|NPC Studio|Sect Empire|Immortal Sects|Beast Ranch|Assassin Guild|Bandit Empire"),("More","Gu|Puppets|Minigames|Rebirth|Other Lives|Totem & Shaman|Estate Management|Town & Business|Advanced Seclusion"),("System","Active Cheats|Profiles|Archives|Builds|Presets|Settings|Save Manager|Interface")];
   public void Navigation(HBoxContainer category,VBoxContainer nav,LineEdit search,Button gifts){
    var pages=Enumerable.Range(0,tabs.GetTabCount()).ToDictionary(i=>tabs.GetTabTitle(i));
    var categories=new List<Button>();var refs=new Dictionary<string,Button>();
-   var heading=Add(nav,new Label{Text="Player",ThemeTypeVariation="HeaderLabel"});heading.AddThemeFontSizeOverride("font_size",23);
+   var home=Add(nav,Btn("Home",()=>jump?.Invoke("Overview")));
+   bool full=config.Expanded||!pages.ContainsKey("Overview");
+   var mode=Add(nav,Btn("All Tools",()=>{}));mode.Visible=pages.ContainsKey("Overview");home.Visible=mode.Visible;
+   Style8(home,false);Style8(mode,false);mode.Modulate=Tone8();var heading=Add(nav,new Label{Text="Player",ThemeTypeVariation="HeaderLabel"});heading.AddThemeFontSizeOverride("font_size",21);heading.Modulate=Tone8();
    var scroll=Add(nav,new ScrollContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
    var list=Add(scroll,new VBoxContainer());Grow(list);
    var star=Add(nav,Btn("Pin page",()=>{}));
    var empty=Add(list,Text("No matching powers","bba88b"));
    var words=new Dictionary<string,string>();
    int active=1;string selected="";
+   var basic="Overview|Character|Identity|Spirit Roots|Cultivation|Combat|Bloodlines|Physiques|Items|Equipment|Skills|Teleport|World & Time|NPCs|Relationships|Active Cheats|Builds|Settings|Save Manager".Split('|');
+   mode.Pressed+=()=>{full=!full;config.Expanded=full;if(!OS.GetCmdlineUserArgs().Contains("--modtest"))Store();search.Text="";ChooseGroup(1,"Overview");};
    void Activate(string name){
     selected=name;tabs.CurrentTab=pages[name];gifts.Visible=name is "Bloodlines" or "Physiques";
     foreach(var (n,b) in refs){
      b.ButtonPressed=name==n;b.Modulate=new Color(name==n?"ffdc86":config.Stars.Contains(n)?"e4bf79":"d4c8b1");
      b.Text=(name==n?"  ›   ":"      ")+n;
     }
+    if(refs.TryGetValue(name,out var current))Callable.From(()=>{if(GodotObject.IsInstanceValid(scroll)&&current.IsVisibleInTree())scroll.EnsureControlVisible(current);}).CallDeferred();
     star.Text=config.Stars.Contains(name)?"Unpin "+name:"Pin "+name;
-    Status.Text=gifts.Visible?"Apply commits both gift lists.":"Changes take effect when you apply a section.";
+    Status.Text=gifts.Visible?"Apply commits both gift lists.":"Switches apply immediately. Red actions require two presses.";
    }
    void ChooseGroup(int index,string page=null){
+    if(!full&&index>0&&page!=null&&!basic.Contains(page))full=true;
+    mode.Text=full?"Essentials":"All Tools";
     active=index;var term=search.Text.Trim();
     heading.Text=term.Length>0?"Search results":groups[index].label.ToUpperInvariant();
     for(int i=0;i<categories.Count;i++)categories[i].ButtonPressed=i==index&&term.Length==0;
     string first=null;
     foreach(var (n,b) in refs){
-     b.Visible=term.Length>0?words[n].Contains(term,StringComparison.OrdinalIgnoreCase):index==0?config.Stars.Contains(n):groups[index].pages.Split('|').Contains(n);
+     b.Visible=term.Length>0?words[n].Contains(term,StringComparison.OrdinalIgnoreCase):index==0?config.Stars.Contains(n):groups[index].pages.Split('|').Contains(n)&&(full||basic.Contains(n));
      if(b.Visible)first??=n;
     }
-    empty.Visible=first==null;
+    empty.Visible=first==null;tabs.Visible=first!=null;star.Visible=first!=null;if(first==null){gifts.Visible=false;Status.Text=index==0&&term.Length==0?"Pin a page to add it to Favorites.":"No results. Try another word."; }
     if(first!=null)Activate(page!=null&&refs.TryGetValue(page,out var b2)&&b2.Visible?page:first);
     for(int j=0;j<categories.Count;j++){
-     categories[j].Visible=j==0||groups[j].pages.Split('|').Any(pages.ContainsKey);
-     categories[j].Modulate=new Color(j==index?"fff0bd":"baada0");
+     categories[j].Visible=j==0||groups[j].pages.Split('|').Any(n=>pages.ContainsKey(n)&&(full||basic.Contains(n)));
+     categories[j].Modulate=j==index?Tone8():new Color("c8beb3");
     }
     scroll.ScrollVertical=0;
    }
    for(int i=0;i<groups.Length;i++){
     int k=i;
     var b=Add(category,Btn(groups[i].label,()=>{search.Text="";ChooseGroup(k);}));Grow(b);b.ToggleMode=true;
-    b.AddThemeFontSizeOverride("font_size",17);categories.Add(b);
+    b.AddThemeFontSizeOverride("font_size",17);Style8(b,false);categories.Add(b);
    }
    foreach(var name in groups.Skip(1).SelectMany(x=>x.pages.Split('|'))){
     if(!pages.TryGetValue(name,out var idx))continue;
     var b=Add(list,Btn(name,()=>Activate(name)));b.ToggleMode=true;b.Alignment=HorizontalAlignment.Left;
-    b.Flat=true;b.ClipText=true;b.CustomMinimumSize=new Vector2(0,32);refs[name]=b;
-    words[name]=name+" "+string.Join(" ",tabs.GetTabControl(idx).FindChildren("*","Control",true,false).Select(n=>n is Label l?l.Text:n is Button a?a.Text:""));
+    Style8(b,true);b.ClipText=true;b.CustomMinimumSize=new Vector2(0,32);refs[name]=b;
+    var aliases=name switch{
+     "Character"=>"money cash currency stats gold attributes", "Identity"=>"heal health cure restore", "Items"=>"spawn loot weapons armor give",
+     "Teleport"=>"travel map move warp", "Combat"=>"invincible kill damage cheats", "Spirit Roots"=>"elements affinity",
+     "NPCs"=>"people inspector character finder", "Builds"=>"undo history", "Story Director"=>"scenes events",
+     "Advanced Seclusion"=>"retreat meditation", "Rumours & Quests"=>"rumors missions", "Town & Business"=>"shop gambling bets", _=>""};
+    words[name]=name+" "+aliases+" "+string.Join(" ",tabs.GetTabControl(idx).FindChildren("*","Control",true,false).Select(n=>n is Label l?l.Text:n is Button a?a.Text:""));
    }
    jump=tag=>{var pair=tag.Split('|',2);var name=pair[0];var g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(name));if(g<1)return;search.Text="";ChooseGroup(g,name);
     if(pair.Length==2&&tabs.GetTabControl(tabs.CurrentTab) is ScrollContainer box){
@@ -97,7 +111,7 @@ public sealed partial class Editor {
    search.TextChanged+=_=>ChooseGroup(active);
    star.ClipText=true;
    star.Pressed+=()=>{if(!config.Stars.Add(selected))config.Stars.Remove(selected);Store();ChooseGroup(active,selected);};
-   int g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(config.Start));ChooseGroup(g>0&&pages.ContainsKey(config.Start)?g:1,config.Start);
+   int g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(config.Start));if(!full&&!basic.Contains(config.Start))ChooseGroup(1,"Overview");else ChooseGroup(g>0&&pages.ContainsKey(config.Start)?g:1,config.Start);
   }
   void SystemPages(){
    var page=Page("Settings");Header(page,"MENU & HOTKEYS");
@@ -134,6 +148,10 @@ public sealed partial class Editor {
   }
  }
 }
+
+
+
+
 
 
 

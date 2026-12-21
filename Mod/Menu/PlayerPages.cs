@@ -22,7 +22,7 @@ namespace AscensionMenu;
 public sealed partial class Editor {
  sealed partial class Manager {
   void ExtraPages(){
-   Identity();Roots();PathsPage();Core();Daos();Combat();Equipment();Forge();Craft();Teleport();People();Sects();BeastPage();Inner();Events();SystemPages();Five();Six();Seven();
+   Identity();Roots();PathsPage();Core();Daos();Combat();Equipment();Forge();Craft();Teleport();People();Sects();BeastPage();Inner();Events();SystemPages();Five();Six();Seven();Eight();
   }
   static Func<T> EnumField<T>(Node page,string label,T current) where T:struct,Enum{
    var all=Enum.GetValues<T>();var field=Pick(page,label,all.Select(x=>Words(x)),Array.IndexOf(all,current));return ()=>all[field.Selected];
@@ -168,6 +168,7 @@ public sealed partial class Editor {
   }
  }
 }
+
 
 
 

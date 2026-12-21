@@ -46,10 +46,10 @@ public sealed partial class Editor {
   var panel=(VBoxContainer)overlayType.GetField("Body",Flags).GetValue(modal);
   void Cancel()=>overlayType.GetMethod("Close").Invoke(modal,null);
   panel.AddThemeConstantOverride("separation",7);
-  var top=Row(panel);top.AddThemeConstantOverride("separation",14);
+  var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v0.7","d0aa63"));
+  Add(top,Text("v0.8","d0aa63"));
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search powers…",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
   Add(top,Btn("Minimize",()=>{
@@ -63,7 +63,10 @@ public sealed partial class Editor {
   Grow(tabs);
   var manager=new Manager(game,c,tabs,Cancel);
   title.Modulate=new Color(Manager.Accents[Math.Clamp(config.Accent,0,3)]);
-  nav.Modulate=title.Modulate;
+  Move8(title,panel,modal,game);
+  var palette=Math.Clamp(config.Accent,0,3);
+  var surface=new StyleBoxFlat{BgColor=new Color(new[]{"1d1a22","102624","2c191f","141e31"}[palette]),BorderColor=new Color(title.Modulate,.46f),BorderWidthTop=2,ContentMarginLeft=12,ContentMarginRight=12,ContentMarginTop=7,ContentMarginBottom=5};
+  tabs.AddThemeStyleboxOverride("panel",surface);
   if(c.IsBeast||c.IsGhost||c.IsArtifactSpirit){
    manager.Limited7();manager.HeroTitle=identity;manager.Status=Add(panel,Text("Other Lives","94c9ba"));
    manager.Navigation(category,nav,search,Add(panel,new Button{Visible=false}));
@@ -114,6 +117,8 @@ public sealed partial class Editor {
   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});
  }
 }
+
+
 
 
 

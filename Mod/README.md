@@ -1,4 +1,4 @@
-# Ascension Menu 0.7.0
+# Ascension Menu 0.8.0
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
@@ -11,6 +11,23 @@ Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64*
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
 The helper accepts only the two known original assemblies or a previously recorded installation. It backs up SandboxCultivation.dll and Cultivation.Sim.dll from the local game, applies changes locally using Mono.Cecil, and loads Mod/AscensionMenu.dll during play. It makes no network requests. If a build is rejected, do not bypass the checks. Restore the correct build using your own game distribution. Restoring DLLs does not undo saved edits.
+
+## Version 0.8
+
+Press **Insert** while playing. **Essentials** keeps the most common pages visible. **All Tools** shows the complete menu. Search works across both views. Your display choice is remembered. To move the menu, drag the Ascension title. Scroll over the title to resize and double-click to center it. Settings controls the next opening width.
+
+**Home** shows the player portrait, stage bars, restoration, 10,000 spirit stones, active overrides and links to items, travel and cultivation. Right-click most action buttons to pin a shortcut. Build History takes you to Builds, where Undo Last Build Edit restores one of the last ten supported build edits in this session. It does not roll back inventory, currency, world changes or every stat. Use Backup and save separately before making persistent changes.
+
+| All Tools | Pages | Scope |
+| --- | --- | --- |
+| World | Expeditions | Start a local venture with an eligible companion, raise hall odds, add supplies and split existing spoils. Ending early skips remaining rooms. |
+| World | Rumours & Quests, Ambush & Traps | Manage leads, extend deadlines, launch the normal quest, choose bait and reach, prepare and scout. |
+| World | World Conquest, Story Director | Change meeting scores, inspect champions, harvest eligible fallen worlds or jump to the original scene controls. |
+| People | Beast Ranch, Assassin Guild, Bandit Empire | Manage pen policies, command limits, contract fees, standing, existing bands and their hiring. |
+| More | Totem & Shaman, Estate Management | Raise a village with a filled totem, set worship, manage worker limits, orders, wages and treatment. |
+| More | Town & Business, Advanced Seclusion | Open, stock and price a shop, collect earnings, turn pit bets in your favor or seal eligible retreats. |
+
+Normal location, faction and story requirements still apply. Reopen the menu after creating a new entity to refresh lists. Read red buttons carefully before confirming. See the [v0.8.0 release warning and VirusTotal report](https://github.com/cobadevet/AscensionMenu/releases/tag/v0.8.0).
 
 ## Version 0.7
 
@@ -174,6 +191,8 @@ Press **Insert** from the main game screen with no dialog open. Close other menu
 ## Restore or reinstall
 
 Exit the game before running Restore.cmd or Install.cmd. Restore first if removing the Mod folder. Keep this folder next to AscensionSandbox.exe while installed. Both original assemblies are kept locally in Original after installation. This release patches the UI and simulation DLLs. The installer checks the game version by file hash. Do not replace newer game files with this backup after a game update. The helper uses the installed .NET 10 runtime.
+
+
 
 
 

@@ -21,6 +21,7 @@ static class Simulation {
   Property(T(m,"Body"),"ModBones",m.TypeSystem.Boolean);
   Property(T(m,"Body"),"ModOrgans",m.TypeSystem.Boolean);
   Property(T(m,"Faction"),"ModPeaks",m.TypeSystem.Boolean);
+  Property(T(m,"Abode"),"ModWorkers",m.TypeSystem.Boolean);
   Property(T(m,"Prison"),"ModCells",m.TypeSystem.Boolean);
   Property(c,"ModFive",new ArrayType(m.TypeSystem.String));
   foreach(var key in "Share Projection Production".Split(' '))Property(c,"Mod"+key,m.TypeSystem.Double);
@@ -98,6 +99,13 @@ static class Simulation {
    }
   }
   After("MartialStances","Known","StancesSeven");
+  After("Ventures","Odds","OddsEight");
+  After("AbodeWorkers","MaxWorkers","CapacityEight");
+  After("TownLife","LuckTurn","LuckEight");
+  After("Assassins","Standing","StandingEight");
+  Before("PlayerActions","BeginTime","DoorEight",[0,6],"seal");
+  After("BeastPens","MostObeys","ObeyEight");
+  After("BeastPens","TameReach","ObeyEight");
   After("HeavensJealousy","Level","JealousSeven");
   After("Peaks","MaxPeaks","PeakLimit");
   After("SocialSystem","FertilityPerYear","FertilitySeven",3);
@@ -176,6 +184,7 @@ static class Simulation {
    void Put(Instruction i)=>proc.InsertBefore(first,i);
    foreach(var a in args)Put(a<0?proc.Create(OpCodes.Ldarg_0):proc.Create(OpCodes.Ldarg,fn.Parameters[a]));
    Put(proc.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==hook))));
+   if(mode=="seal")Put(proc.Create(OpCodes.Starg,fn.Parameters[6]));
    if(mode=="arg")Put(proc.Create(OpCodes.Starg,fn.Parameters[2]));
    if(mode=="skip"||mode=="win"){
     Put(proc.Create(OpCodes.Brfalse,first));
@@ -219,6 +228,8 @@ static class Simulation {
   After("BloodGifts","Ward","Ward");After("BloodGifts","AtStart","AtStart");
  }
 }
+
+
 
 
 

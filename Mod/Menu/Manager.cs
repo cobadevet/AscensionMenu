@@ -36,11 +36,11 @@ public sealed partial class Editor {
      bool track=caption is "Apply Roots" or "Apply Identity" or "Apply Golden Core" or "Apply Concepts" or "Max All Daos" or "Set Realm & Stage" or "Max Selected Categories" or "Load Build" or "Apply Profile" or "Import Preset" or "Perfect All Daos & Fusions";
      var old=track?CaptureBuild():null;
      var result=action();
-     if(track&&old!=CaptureBuild())history.GetOrCreateValue(hero)["build"]=old;
+     if(track&&old!=CaptureBuild()){var h=history.GetOrCreateValue(hero);h.Add(old);if(h.Count>10)h.RemoveAt(0);}
      CountFive();
      if(update)Refresh();
-     Status.Text=result;Status.TooltipText=result;
-    }catch(Exception ex){Status.Text=ex.GetBaseException().Message;GD.PrintErr(ex.ToString());}
+     Status.Text=result;Status.TooltipText=result;Flash8();
+    }catch(InvalidOperationException ex){Status.Text=Status.TooltipText=ex.Message;}catch(Exception ex){Status.Text=ex.GetBaseException().Message;GD.PrintErr(ex.ToString());}
    }));TrackSix(actionControl,caption);
   }
   static Action Stats(Node p,Character actor,string prefix){
@@ -197,7 +197,9 @@ public sealed partial class Editor {
    void Show(Character npc){
     foreach(Node child in fields.GetChildren()){fields.RemoveChild(child);child.QueueFree();}
     if(npc==null)return;
-    Header(fields,npc.FullName+"   /   "+npc.RealmTitle);
+    var card=Row(fields);Face8(card,npc);var info=Add(card,new VBoxContainer());Grow(info);
+    Header(info,npc.FullName+"   /   "+npc.RealmTitle);
+    Note(info,$"Age {npc.AgeYears(world.Date)}    •    {npc.Race}    •    {npc.SpiritStones:N0} stones    •    {npc.Inventory.Count} items");
     var opinion=Number(fields,"Their opinion of you","Opinion",npc.OpinionOf(hero.Id),-100,100);
     var trust=Number(fields,"Their trust in you","Trust",npc.Relations.GetValueOrDefault(hero.Id)?.Trust??0,0,100);
     var money=Number(fields,"Spirit stones","NpcStones",npc.SpiritStones,0,Math.Max(999999999999L,npc.SpiritStones));
@@ -234,6 +236,8 @@ public sealed partial class Editor {
   public void Build(){CharacterPage();CultivationPage();ItemPage();SkillPage();NpcPage();WorldPage();ExtraPages();}
  }
 }
+
+
 
 
 

@@ -30,8 +30,9 @@ public sealed partial class Editor {
   void ReadSix(){foreach(var a in readings)a();if(HeroTitle!=null)HeroTitle.Text=hero.FullName+"    •    "+hero.RealmTitle;}
   static readonly Queue<string> recent=new();
   void DashSix(){
-   var p=Page("Overview");Header(p,"JOURNEY   /   "+hero.FullName.ToUpperInvariant());
-   var summary=Add(p,new GridContainer{Columns=3});summary.AddThemeConstantOverride("h_separation",22);
+   var p=Page("Overview");Header(p,"YOUR JOURNEY    /    "+world.Date);
+   var bio=Row(p);bio.AddThemeConstantOverride("separation",15);Face8(bio,hero,4);
+   var summary=Add(bio,new GridContainer{Columns=3});Grow(summary);summary.AddThemeConstantOverride("h_separation",22);
    foreach(var (label,get) in new (string,Func<string>)[]{("REALM",()=>hero.RealmName),("LOCATION",()=>world.LocationOf(hero).Name),("SPIRIT STONES",()=>hero.SpiritStones.ToString("N0")),("AVATARS",()=>hero.Avatars.Count.ToString()),("DAO SEATS",()=>hero.SeatsHeld.ToString()),("ACTIVE POWERS",()=>Active().Count().ToString())}){
     var box=Add(summary,new VBoxContainer());Grow(box);Add(box,Text(label,"d5ae63")).AddThemeFontSizeOverride("font_size",14);var v=Add(box,Text(get()));v.ClipText=true;v.AddThemeFontSizeOverride("font_size",19);readings.Add(()=>v.Text=v.TooltipText=get());
    }
@@ -45,9 +46,9 @@ public sealed partial class Editor {
     void UpdatePath(){var st=hero.StateOf(path);label.Text=path+"  /  "+(st?.Title??"Dormant");bar.Value=st==null?0:100.0*st.Stage/Math.Max(1,st.Info.Stages);}
     UpdatePath();readings.Add(UpdatePath);
    }
-   Header(p,"QUICK ACCESS");var line=Row(p);
-   foreach(var key in new[]{"Spirit Flames","Dao Authority","Souls","Formations"})Grow(Add(line,Btn("› "+key,()=>jump?.Invoke(key))));
-   Header(p,"FAVORITE ACTIONS");Note(p,"Right-click an action on any page to pin a shortcut here. Open the shortcut to review its settings.");
+   Quick8(p);var line=Row(p);
+   foreach(var key in new[]{"Character","Cultivation","Items","Teleport"})Grow(Add(line,Btn(key=="Teleport"?"Travel":key=="Items"?"Inventory Items":"Edit "+key,()=>jump?.Invoke(key))));
+   Header(p,"PINNED ACTIONS");
    actionsPanel=Add(p,new VBoxContainer());recentPanel=Add(p,new VBoxContainer());RefreshShortcuts();
    p=Page("Profiles");Header(p,"POWER PROFILES");
    var profile=Pick(p,"Play style",new[]{"Vanilla+","Talented Cultivator","Heavenly Genius","Immortal Emperor","God Mode","Sandbox"},0);
@@ -80,9 +81,9 @@ public sealed partial class Editor {
   void RefreshShortcuts(){
    if(actionsPanel==null)return;
    Empty(actionsPanel);Empty(recentPanel);
-   foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>jump?.Invoke(tag)));}
-   Header(recentPanel,"RECENTLY USED");
-   foreach(var tag in recent.Reverse().Distinct().Take(5)){var bits=tag.Split('|',2);Add(recentPanel,Btn(bits[1]+"   /   "+bits[0],()=>jump?.Invoke(tag)));}
+   if(config.Pins.Count==0)Note(actionsPanel,"Right-click an action to pin it here. Use All Tools for advanced options.");foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>jump?.Invoke(tag)));}
+   if(recent.Count>0)Header(recentPanel,"RECENTLY USED");
+   foreach(var tag in recent.Reverse().Distinct().Take(3)){var bits=tag.Split('|',2);Add(recentPanel,Btn(bits[1]+"   /   "+bits[0],()=>jump?.Invoke(tag)));}
   }
   void TrackSix(Button b,string caption){
    string Tag(){for(int i=0;i<tabs.GetTabCount();i++)if(tabs.GetTabControl(i).IsAncestorOf(b))return tabs.GetTabTitle(i)+"|"+caption;return null;}
@@ -93,5 +94,9 @@ public sealed partial class Editor {
   }
  }
 }
+
+
+
+
 
 

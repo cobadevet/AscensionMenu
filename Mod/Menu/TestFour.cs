@@ -36,6 +36,8 @@ public sealed partial class Editor {
   void Group(string group,string section){
    Press(group);Press(section);Assert(tabs.GetTabTitle(tabs.CurrentTab)==section,"page "+section);
   }
+  var mode8=buttons.FirstOrDefault(b=>b.Text=="All Tools");
+  if(mode8!=null){Press("All Tools");Assert(mode8.Text=="Essentials","expanded tools");Press("Essentials");Assert(mode8.Text=="All Tools","essentials");Press("All Tools");}
   var filter=menu.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().First(x=>x.PlaceholderText.StartsWith("Search powers"));
   filter.Text="One Hit Kill";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Combat","power search");
   Group("Player","Identity");Set("Karma",132);Set("Fame",354);Set("Infamy",56);Press("Apply Identity");
@@ -97,6 +99,24 @@ public sealed partial class Editor {
   var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
   if(which!=null){
    Press("World");
+   if(which is "eight" or "home8"){
+    Group("Player","Overview");var wallet=c.SpiritStones;Press("+10k Stones");Assert(c.SpiritStones==wallet+10000,"quick stones");
+    Press("Inventory Items");Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Items","quick link");
+    Group("World","Expeditions");Tick("Perfect Expedition Odds");Assert(Stacks.Has(c,"Perfect Expedition Odds"),"expedition override");
+    Group("People","Beast Ranch");Tick("Command Any Realm");Assert(BeastPens.MostObeys(c)==Realms.All.Last().Realm,"command realm");
+    Group("People","Bandit Empire");if(world.BanditHolds.Count>0){Set("Band8",37);Press("Set Band Size");Assert(world.BanditHolds.Any(h=>h.Band==37),"band size");}
+    Group("People","Assassin Guild");Tick("Maximum Guild Standing");Assert(Assassins.Standing(world,c)==Realms.All.Last().Realm,"guild rank");Press("Inspect Contract");
+    Group("More","Totem & Shaman");Group("More","Estate Management");Group("More","Town & Business");Tick("Win Pit Bets");Assert(TownLife.LuckTurn(c)==1,"pit luck");Press("Set Shop Prices");
+    Group("More","Advanced Seclusion");Tick("Seal Every Retreat");Assert(Stacks.DoorEight(world,false),"seal preference");Press("Check Retreat Site");
+    Group("World","Rumours & Quests");Group("World","Ambush & Traps");Press("Scout Targets");Group("World","World Conquest");Press("View Champions");
+    var prev8=world.Meeting;world.Meeting=new WorldMeeting();Set("Wins8",8);Press("Set Meeting Score");Assert(world.Meeting.Wins==8,"world meeting score");world.Meeting=prev8;
+    var house8=new Abode{OwnerId=c.Id,ModWorkers=true};Assert(AbodeWorkers.MaxWorkers(house8)>1000,"estate expansion");
+    Group("World","Expeditions");var exp8=new Venture{LeaderId=c.Id,Name="Trial"};world.Ventures.Add(exp8);Set("Loot8",888);Press("Add Supplies & Loot");Assert(exp8.SpoilStones==888&&exp8.Supplies==99,"supplies");world.Ventures.Remove(exp8);
+    Group("World","Story Director");Press("Lost inheritance");Assert(tabs.GetTabTitle(tabs.CurrentTab)=="World Editor","scene link");
+    Assert(SaveSystem.Deserialize(SaveSystem.Serialize(world)).Player.SpiritStones==c.SpiritStones,"save eight");
+    Press("Essentials");filter.Text="Perfect Expedition Odds";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Expeditions","search hidden tools");
+    if(which=="home8"){Press("Home");Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Overview","home button");}
+   }
    if(which=="forms"){
     Group("More","Other Lives");world.PendingEvent=null;Press("Play as Ghost");Press("Play as Ghost");
     Assert(world.Player.IsGhost&&world.Player.Deeds.GetValueOrDefault("menu_return")==c.Id,"ghost life");
@@ -240,6 +260,11 @@ public sealed partial class Editor {
   }
  }
 }
+
+
+
+
+
 
 
 
