@@ -177,7 +177,7 @@ public sealed partial class Editor {
    foreach(var t in world.Techniques.Values)yield return new($"Manual   /   {t.Name}   •   G{t.Grade}",q=>ItemUse.MakeManual(t));
   }
   void ItemPage(){
-   var page=Page("Items");Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");Inventory10(page);
+   var page=Page("Items");Keeps104(page);Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");Inventory10(page);
    ActionButton(page,"Repair Equipped",()=>{int count=0;foreach(var it in hero.Equipped){it.Integrity=100;count++;}return "Repaired "+count+" equipped items.";});
    var select=Search(page,"Item","Search name, type or grade…",Catalog(),x=>x.Title);
    var amount=Number(page,"Quantity","Quantity",Math.Clamp(config.Quantity,1,999),1,999);

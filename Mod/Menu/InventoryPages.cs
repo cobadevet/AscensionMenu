@@ -25,7 +25,7 @@ public sealed partial class Editor {
   Item Give(Item it)=>Inventory.Add(world,hero.Inventory,it);
   Item CopyItem(Item it){
    if(it.SpiritId!=null||it.Souls?.Count>0||it.Egg!=null||it.Sealed!=null||it.TotemSoul!=null||it.NatalBond>0||it.BoundSouls>0)throw new Exception("Linked, sealed and living items cannot be copied.");
-   var copy=it.CloneUnits(1);copy.Id=0;copy.WeaponSetId=0;copy.WeaponSetSize=0;return copy;
+   if(it.Keepsake!=null)throw new InvalidOperationException("Remove the keepsake mark before copying.");var copy=it.CloneUnits(1);copy.Id=0;copy.WeaponSetId=0;copy.WeaponSetSize=0;return copy;
   }
   void Equipment(){
    var page=Page("Equipment");Header(page,"INVENTORY EDITOR");
@@ -63,7 +63,7 @@ public sealed partial class Editor {
    Note(page,"The game only uses effects supported by the chosen item type.");
   }
   void Craft(){
-   var page=Page("Crafting");Header(page,"TREASURES");
+   var page=Page("Crafting");Craft104(page);Header(page,"TREASURES");
    ActionButton(page,"Spawn Heavenly Treasure",()=>Give(HeavenTreasures.Roll(world.Rng)).Name+" added.");
    var raw=EnumField(page,"Primordial material",PrimordialKind.ChaosStone);
    ActionButton(page,"Spawn Primordial Material",()=>raw()==PrimordialKind.None?"Choose a material.":PrimordialMaterials.GiveRaw(world,hero,raw(),"Ascension").Name+" added.");

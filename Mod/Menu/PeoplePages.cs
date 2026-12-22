@@ -28,7 +28,7 @@ public sealed partial class Editor {
    var page=Page("Relationships");Header(page,"PERSONAL TIES");
    var fields=new VBoxContainer();
    void Fill(Character c){
-    Empty(fields);if(c==null)return;
+    Empty(fields);if(c==null)return;Bonds104(fields,c);
     void Tie(bool enemy){
      foreach(var r in new[]{hero.RelationTo(c.Id),c.RelationTo(hero.Id)}){
       r.Flags&=~(RelationFlags.Friend|RelationFlags.Enemy|RelationFlags.Rival);

@@ -4,9 +4,9 @@
 
 **An English-language character editor and in-game toolkit for Ascension Sandbox**
 
-![Release](https://img.shields.io/badge/Stable-v1.0.3-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.9-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
+![Release](https://img.shields.io/badge/Stable-v1.0.4-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.9-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
 
-**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.3/AscensionMenu-1.0.3-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.3) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/7b2d2da00fcf7433a40c343070db0a21413a2e92f3f0b8cdbde702d6fb85aa5e)
+**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.4/AscensionMenu-1.0.4-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.4) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/49d8bac5555499d72f9aa5f290ee84d623db8bf36e7b9b2c075a6420ad35f4d0)
 
 </div>
 
@@ -14,22 +14,38 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 [Install or update](#install-or-update) · [Controls](#controls-and-navigation) · [First edit](#your-first-edit) · [Features](#what-you-can-do) · [Screenshots](#screenshots) · [Verification](#download-verification) · [Help](#help-and-recovery)
 
-## What's new in v1.0.3
+## What's new in v1.0.4
 
-- **Game compatibility** — The installer verifies both Windows x64 assemblies from Ascension Sandbox 0.14.9. It preserves the original ReadyToRun files and writes managed copies for the mod. The first launch may take longer. Run `Mod/Restore.cmd` to restore the original files.
-- **Avatars** — The realm override applies to the shared calculation. The game still applies its rule for each avatar's retained realm.
-- **Archives** — The newest snapshots appear first. Opening Archives refreshes the list, even when it was empty when you opened the menu. Use **Refresh Archives** to update the list without switching pages.
-- **Settings** — Installation diagnostics now identify 0.14.9. **Public Releases** opens the GitHub releases page.
+Open **Insert → All Tools** and expand the section you need. The new sections load on demand. Essentials and Quick Menu keep their existing layouts.
+
+| Page | New tools |
+| --- | --- |
+| People → Relationships | Edit envy and years apart, reconnect, send letters or stop annual friendship drift. |
+| Relationships → Secrets & trust | Inspect known secrets, confide under oath, divine information or prevent random leaks about you. |
+| Relationships → Sworn circle & reunions | Found a circle with two companions, rename it, invite a member or bring a reunion forward. |
+| World → Events | Adjust mourning, grant joy or prevent new mourning periods. |
+| Events → Occasions & hosting | Preview upcoming occasions, travel to the venue, adjust your budget, gifts, attendance, trouble and quality. |
+| Powers → Dao | Complete a path, open concepts, clear the queue, reset a discussion or guard seats against new challenges. |
+| Powers → Avatars | Select an avatar before expanding realm controls. Sync its retained realm, reset the floor, clear queued study or restore carried Gu. |
+| People → Sect Empire | As leader, edit a pending search, recruit immediately or change future search speed. |
+| Sect Empire → House limits & tournaments | Manage kin rules, capacity, titles, protectors, consort slots and tournament prizes. |
+| Inventory → Items and Crafting | Inspect or return keepsakes, assign a helper and filter carried materials by quality and element. Marked keepsakes are excluded from copying and bulk stack edits. |
+| World → Simulation and Rumours & Quests | Change population rules, end a travel wait, visit tasks or extend requests and rumours. |
+| Relationships → Closeness & pins | Copy game pins to Favorites or pin eligible favorites in the game. Both actions only add entries and run on demand. |
+
+Game eligibility checks still apply to social actions. Reopen a section to refresh its preview after changing targets. Use a separate save slot before editing deadlines, memberships or titles.
 
 **Still playing 0.14.8?** Use [Ascension Menu v1.0.2](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) for that build.
 
 ## Install or update
 
+**Updating from v1.0.3 on game 0.14.9?** Close the game, back up saves and run the old `Mod/Restore.cmd`. Keep `Mod/Original` in place. Extract the new ZIP into the same game folder, allow it to replace the mod files and run `Mod/Install.cmd`.
+
 **Supported build** · Ascension Sandbox **0.14.9** on **Windows x64**. The installer uses the [Microsoft .NET 10 Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). No SDK is needed to play.
 
 1. Close the game and back up your saves. If you are moving from 0.14.8, keep the old game directory and its entire `Mod` folder together as a backup.
 2. Extract [Ascension Sandbox 0.14.9 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.9 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
-3. Download **AscensionMenu-1.0.3-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
+3. Download **AscensionMenu-1.0.4-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
 4. Run `Mod/Install.cmd` and wait for **Installed** followed by a hash. Launch the game normally. When opening an older save, keep the original and save to a separate slot.
 
 ## Controls and navigation
@@ -95,7 +111,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 
 The installer uses Mono.Cecil to patch two local game assemblies. The release contains the mod, its source, the installer and a file manifest. Game assemblies and player saves are excluded.
 
-**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/7b2d2da00fcf7433a40c343070db0a21413a2e92f3f0b8cdbde702d6fb85aa5e)** · At upload, **0 of 68** reporting vendors flagged the ZIP. Webroot reported **Undetected**. Six additional vendors could not process this file type. Results can change. The report covers this archive. Extracted files have separate hashes.
+**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/49d8bac5555499d72f9aa5f290ee84d623db8bf36e7b9b2c075a6420ad35f4d0)** · At upload, **0 of 68** reporting vendors flagged the ZIP. Webroot reported **Undetected**. Six additional vendors could not process this file type. Results can change. The report covers this archive. Extracted files have separate hashes.
 
 <details>
 <summary><strong>Compare your ZIP with the scanned file</strong></summary>
@@ -103,13 +119,13 @@ The installer uses Mono.Cecil to patch two local game assemblies. The release co
 Run this command in PowerShell from your download folder.
 
 ```powershell
-Get-FileHash .\AscensionMenu-1.0.3-win-x64.zip -Algorithm SHA256
+Get-FileHash .\AscensionMenu-1.0.4-win-x64.zip -Algorithm SHA256
 ```
 
 Expected SHA-256
 
 ```text
-7b2d2da00fcf7433a40c343070db0a21413a2e92f3f0b8cdbde702d6fb85aa5e
+49d8bac5555499d72f9aa5f290ee84d623db8bf36e7b9b2c075a6420ad35f4d0
 ```
 
 </details>

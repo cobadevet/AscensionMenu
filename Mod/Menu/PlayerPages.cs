@@ -124,6 +124,15 @@ public sealed partial class Editor {
    var daos=Enum.GetValues<DaoPath>();
    var pick=Pick(page,"Dao",daos.Select(x=>Words(x)),0);
    DaoPath Dao()=>daos[pick.Selected];
+   More104(page,"Mastery & discussion",b=>{
+    ActionButton(b,"Complete Selected Dao",()=>{DaoConcepts.OpenEvery(hero,Dao());hero.SetDao(Dao(),100);for(int i=0;i<5;i++)hero.SetConcept(Dao(),i,100);return "Mastery applied within devotion limits.";});
+    ActionButton(b,"Open Selected Concepts",()=>{DaoConcepts.OpenEvery(hero,Dao());return "Concepts opened.";});
+    ActionButton(b,"Clear Player Dao Queue",()=>{hero.DaoQueue.Clear();return "Queue cleared.";});
+    Switch(b,"Guard Dao Seats","Block new challenges against your seats.");Rates(b,"Dao discussion");
+    var other=Search(b,"Talk104","Discussion partner",Folk().Where(x=>x!=hero),Who);
+    ActionButton(b,"Reset Discussion Cooldown",()=>{hero.Deeds.Remove("daotalk:"+Require(other()).Id);return "Annual discussion reset.";});
+    ActionButton(b,"Discuss Dao",()=>DaoTalks.Discuss(world,hero,Require(other())));
+   });
    var devoted=Pick(page,"Devoted Dao",new[]{"None"}.Concat(daos.Select(x=>Words(x))),hero.DevotedDao.HasValue?Array.IndexOf(daos,hero.DevotedDao.Value)+1:0);
    var limits=Check(page,"Ignore devotion limits",hero.ModNoLimit);
    ActionButton(page,"Apply Devotion",()=>{hero.ModNoLimit=limits.ButtonPressed;hero.DevotedDao=devoted.Selected==0?null:daos[devoted.Selected-1];return "Devotion applied.";});

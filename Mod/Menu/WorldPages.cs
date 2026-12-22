@@ -110,7 +110,7 @@ public sealed partial class Editor {
    close();m.Invoke(game,values);
   }
   void Events(){
-   var page=Page("Events");Header(page,"WORLD RULES");
+   var page=Page("Events");Events104(page);Header(page,"WORLD RULES");
    var age=Check(page,"Freeze NPC aging",hero.ModFreezeAge);var quiet=Check(page,"Pause random player events",hero.ModQuiet);
    ActionButton(page,"Apply World Rules",()=>{hero.ModFreezeAge=age.ButtonPressed;hero.ModQuiet=quiet.ButtonPressed;return "World rules applied.";});
    Note(page,"Scripted quests and faction simulation continue. Use Sects to start or end wars.");

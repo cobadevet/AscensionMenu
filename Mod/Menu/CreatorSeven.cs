@@ -105,7 +105,7 @@ public sealed partial class Editor {
    foreach(var (label,node) in new (string,Node)[]{("ATTRIBUTES & ROOTS",stats),("PERSONALITY",traits),("BLOODLINES",lines),("PHYSIQUES",bodies)}){Header(p,label);Add(p,node);}
   }
   void Simulation7(){
-   var p=Page("Simulation");Header(p,"WORLD CENSUS    /    "+world.Date);
+   var p=Page("Simulation");Simulation104(p);Header(p,"WORLD CENSUS    /    "+world.Date);
    Note(p,world.Living.Count()+" living characters   •   "+world.Factions.Values.Count(f=>f.Active)+" factions   •   "+world.Map.Locations.Count+" locations");
    Switch(p,"Pause World Events","Skip monthly simulation steps while calendar time and separate yearly routines continue.");Switch(p,"Freeze Character Ticks","Pauses the normal monthly character update, including your own healing and cultivation.");
    Switch(p,"Prevent NPC Death","Blocks normal Kill calls for non-player characters. May delay quests.");

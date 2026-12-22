@@ -45,7 +45,7 @@ public sealed partial class Editor {
    var share=Number(p,"Qi contribution (%)","AvShare",100*Avatars.QiShareOf(hero),0,1000);
    ActionButton(p,"Apply Avatar Realm & Qi",()=>{hero.ModShare=share.Value+1;hero.ModProjection=1+(int)realm();return "Shared projection stats updated.";});
    Header(p,"DEPLOYMENT");
-   var pick=Search(p,"WhichAvatar","Find avatar…",hero.Avatars,a=>a.Name+"   /   "+Words(a.Task));
+   var pick=Search(p,"WhichAvatar","Find avatar…",hero.Avatars,a=>a.Name+"   /   "+Words(a.Task));Avatar104(p,pick);
    var to=Destination(p);
    var line=Row(p);
    ActionButton(line,"Control Selected Avatar",()=>{var a=Require(pick());var msg=AvatarControl.TakeControl(world,hero,a);close();return msg;});

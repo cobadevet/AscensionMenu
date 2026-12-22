@@ -99,6 +99,21 @@ public sealed partial class Editor {
   var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
   if(which!=null){
    Press("World");
+   if(which=="new104"){
+    Group("People","Relationships");Tick("Closeness & pins");Press("Reconnect & Ease Envy");Press("Import Game Pins to Favorites");Tick("Secrets & trust");Tick("Protect My Secrets");Tick("Sworn circle & reunions");
+    Assert(Stacks.Has(c,"Protect My Secrets"),"secret guard");
+    Group("World","Events");Tick("Mourning & inspiration");c.MourningUntil=world.Date.TotalMonths+12;Tick("No Mourning Penalty");Assert(Grief.Factor(world,c)==1,"mourning hook");Press("End Mourning");Assert(c.MourningUntil==0,"end grief");Tick("Occasions & hosting");Tick("Grand Occasions");Assert(Occasions.Quality(world,new Occasion{HostId=c.Id,PlaceId=c.LocationId})==100,"occasion quality");
+    Group("Powers","Dao");Tick("Mastery & discussion");Press("Complete Selected Dao");c.DaoQueue.Add(DaoPath.Fire);Press("Clear Player Dao Queue");Assert(c.DaoQueue.Count==0,"player queue");
+    Group("Powers","Avatars");Tick("Unlimited Avatars");Press("Create Free Avatar Instantly");Tick("Avatar realm & orders");Press("Sync to Shared Realm");Assert(c.Avatars.Last().KeptRealm==Avatars.RealmOf(c),"realm sync");
+    Group("Inventory","Items");Tick("Keepsakes");Group("Inventory","Crafting");Tick("Material browser");Press("Filter Carried Materials");Tick("Crafting assistant");Press("Dismiss Assistant");
+    var house104=world.Factions.Values.First(f=>f.Active&&f.LeaderId!=null);
+    c.FactionId=house104.Id;house104.LeaderId=c.Id;house104.Recruiting=new RecruitSearch{Standard=house104.RecruitStandard,EndMonth=world.Date.TotalMonths+10};
+    Group("People","Sect Empire");Tick("Recruitment search");Set("Recruit104",3);Press("Edit Current Search");Assert(house104.Recruiting.EndMonth==world.Date.TotalMonths+3,"search time");Tick("House limits & tournaments");Set("Room104",7);Press("Apply House Rules");Assert(house104.EmpireRoom==7,"house rules");
+    Group("World","Rumours & Quests");Tick("Task book & deadlines");Group("World","Simulation");Tick("World population & travel waits");Tick("Simple lives");Tick("Prevent new houses");Press("Apply Population Rules");
+    var round104=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+    Assert(round104.SimpleLives&&round104.NoNewHouses&&Stacks.Has(round104.Player,"Protect My Secrets"),"104 persistence");
+    return;
+   }
    if(which=="update102"){
     Group("Player","Character");
     int before=c.Attributes.Luck;

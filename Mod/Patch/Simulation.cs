@@ -99,6 +99,19 @@ static class Simulation {
    }
   }
   After("MartialStances","Known","StancesSeven");
+  PrefixSix("DaoSeats","Call","Seat104",[0,1,2]);
+  After("Occasions","Cast","Peace104");
+  After("Occasions","Answer","Invite104");
+  PrefixSix("Closeness","Yearly","Drift104",[0]);
+  PrefixSix("Grief","Mourn","GriefBlock104",[1]);
+  After("Consorts","Most","Consort104");
+  After("Occasions","ExpectedGift","Gift104");
+  After("Grief","Factor","Loss104");
+  After("Secrets","SlipOdds","Secret104");
+  After("DaoTalks","Gain","Talk104");
+  After("Helpers","Factor","Assist104");
+  After("Recruiting","Months","Speed104");
+  After("Occasions","Quality","Festival104");
   After("Ventures","Odds","OddsEight");
   After("AbodeWorkers","MaxWorkers","CapacityEight");
   After("TownLife","LuckTurn","LuckEight");

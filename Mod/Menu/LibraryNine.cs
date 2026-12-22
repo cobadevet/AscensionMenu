@@ -72,7 +72,7 @@ public sealed partial class Editor {
    var search=Add(p,new LineEdit{Name="BulkQuery9",PlaceholderText="Filter carried stacks…",ClearButtonEnabled=true});
    var amount=Number(p,"Units per stack","Units9",10,1,99999);
    var bar=Row(p);var list=new VBoxContainer();var selected=new HashSet<Item>();
-   bool Eligible(Item i)=>!config.Protected.Contains(i.Name)&&i.Stackable&&!i.Equippable&&i.Count>0&&i.SpiritId==null&&i.NatalBond<=0&&i.Sealed==null&&i.Egg==null&&i.BoundSouls==0&&i.TotemSoul==null&&(i.Souls?.Count??0)==0&&Inventory.CannotPart(hero,i,"edit")==null;
+   bool Eligible(Item i)=>i.Keepsake==null&&!config.Protected.Contains(i.Name)&&i.Stackable&&!i.Equippable&&i.Count>0&&i.SpiritId==null&&i.NatalBond<=0&&i.Sealed==null&&i.Egg==null&&i.BoundSouls==0&&i.TotemSoul==null&&(i.Souls?.Count??0)==0&&Inventory.CannotPart(hero,i,"edit")==null;
    var order=Pick(p,"Sort stacks",new[]{"Inventory order","Name","Grade","Quantity"},0);int offset=0;
    var filters=Fold102(p,"Filter type and quality");
    var kinds=hero.Inventory.Where(Eligible).Select(x=>x.Kind.ToString()).Distinct().Order().Prepend("All").ToArray();

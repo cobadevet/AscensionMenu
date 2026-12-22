@@ -79,7 +79,7 @@ public sealed partial class Editor {
     foreach(var a in world.Storylines.Where(x=>!x.Done&&x.ImmortalSectId==s.Id&&ImmortalSects.IsCommission(x.Kind))){var job=board.First(x=>x.Kind==a.Kind);a.Done=true;hero.SpiritStones+=job.Stones;s.Merit[hero.Id]=s.Merit.GetValueOrDefault(hero.Id)+job.Merit;s.Earned[hero.Id]=s.Earned.GetValueOrDefault(hero.Id)+job.Merit;done++;}return done+" commissions completed.";});
   }
   void Empire7(){
-   var p=Page("Sect Empire");Header(p,"HOUSE MANAGEMENT");
+   var p=Page("Sect Empire");House104(p);Header(p,"HOUSE MANAGEMENT");
    var title=Add(p,new LineEdit{PlaceholderText="Sect or peak name",MaxLength=60});
    Faction House()=>Require(world.FactionOf(hero));
    Risk(p,"Create Custom Sect",()=>{var l=world.LocationOf(hero);if(l.OwnerFactionId!=null||hero.FactionId!=null||hero.InUpperRealm||l.InSecretRealm)return "Leave your house and select unclaimed lower land first.";var f=FactionSystem.Found(world,world.Rng,hero,FactionType.Sect,l,title.Text.Trim().Length>0?title.Text.Trim():null);return f.Name+" founded.";});

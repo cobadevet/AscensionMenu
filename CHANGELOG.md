@@ -1,5 +1,26 @@
 # Release history
 
+## 1.0.4 Stable
+
+Open **Insert → All Tools** and expand the section you need. The new sections load on demand. Essentials and Quick Menu keep their existing layouts.
+
+| Page | New tools |
+| --- | --- |
+| People → Relationships | Edit envy and years apart, reconnect, send letters or stop annual friendship drift. |
+| Relationships → Secrets & trust | Inspect known secrets, confide under oath, divine information or prevent random leaks about you. |
+| Relationships → Sworn circle & reunions | Found a circle with two companions, rename it, invite a member or bring a reunion forward. |
+| World → Events | Adjust mourning, grant joy or prevent new mourning periods. |
+| Events → Occasions & hosting | Preview upcoming occasions, travel to the venue, adjust your budget, gifts, attendance, trouble and quality. |
+| Powers → Dao | Complete a path, open concepts, clear the queue, reset a discussion or guard seats against new challenges. |
+| Powers → Avatars | Select an avatar before expanding realm controls. Sync its retained realm, reset the floor, clear queued study or restore carried Gu. |
+| People → Sect Empire | As leader, edit a pending search, recruit immediately or change future search speed. |
+| Sect Empire → House limits & tournaments | Manage kin rules, capacity, titles, protectors, consort slots and tournament prizes. |
+| Inventory → Items and Crafting | Inspect or return keepsakes, assign a helper and filter carried materials by quality and element. Marked keepsakes are excluded from copying and bulk stack edits. |
+| World → Simulation and Rumours & Quests | Change population rules, end a travel wait, visit tasks or extend requests and rumours. |
+| Relationships → Closeness & pins | Copy game pins to Favorites or pin eligible favorites in the game. Both actions only add entries and run on demand. |
+
+Game eligibility checks still apply to social actions. Reopen a section to refresh its preview after changing targets. Use a separate save slot before editing deadlines, memberships or titles.
+
 ## 1.0.3 Stable
 
 - **Game compatibility** — The installer verifies both Windows x64 assemblies from Ascension Sandbox 0.14.9. It preserves the original ReadyToRun files and writes managed copies for the mod. The first launch may take longer. Run `Mod/Restore.cmd` to restore the original files.

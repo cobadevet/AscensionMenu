@@ -2,10 +2,19 @@
 
 | Ascension Sandbox for Windows x64 | Ascension Menu |
 | --- | --- |
-| 0.14.9 | [1.0.3 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.3) |
+| 0.14.9 | [1.0.4 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.4) |
 | 0.14.8 | [1.0.2 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) |
 
 The installer requires the x64 .NET 10 Runtime. Each version checks the exact game files before patching. Keep the original files and installation records with their own version. Other builds and combinations with DLL mods are unverified.
+
+## 1.0.4 on game 0.14.9
+
+- Installed 1.0.3 on a fresh copy, restored the game, installed the 1.0.4 release ZIP, restored and reinstalled. Both restores reproduced both original DLL hashes. All three deployed DLLs matched the tested build.
+- Ten automated in-game scenarios recorded 1,309 passing checks including repeats. Windowed runs used 1280×720, 1366×768, 1600×900, 1920×1080 and 2560×1440. Fullscreen ran at 2560×1600. Different scenarios exercised different sizes.
+- New checks covered secret protection, mourning, occasion quality, the Dao queue, avatar realm sync, recruitment timing, house rules and persistence. Separate runs exercised 1,000 page changes, 100 searches, 100 toggle pairs and 200 simulated years with reloads every ten years.
+- A separate .NET 10 simulation check loaded copies of one save and three world files, serialized them and advanced the save one month. It checked disclosure, discussion gains, recruitment speed, helper inactivity, gifts, mourning prevention, excluded guests, event trouble and consort limits.
+- A short 1,200-frame creation-screen run at 1366×768 sampled peak working sets of 472 MiB for the base game, 479 MiB for 1.0.3 and 478 MiB for 1.0.4. CPU time was 12.20, 13.80 and 13.97 seconds respectively. Single runs include startup and do not predict performance in large worlds.
+- Coverage is selective. Rare social outcomes, every role and invitation combination, and every resolution with every tool have not been tested.
 
 ## 1.0.3 on game 0.14.9
 

@@ -104,7 +104,7 @@ public sealed partial class Editor{
    ActionButton(p,"Set Band Size",()=>{var h=Require(hold());h.Band=(int)size.Value;return "New strength: "+BanditHolds.Strength(world,h).ToString("N0");});
    var foe=Search(p,"Foe8","Enemy faction…",Houses().Where(x=>x.Id!=hero.FactionId),x=>x.Name);
    Risk(p,"Hire Band Against Enemy",()=>{var h=Require(hold());var f=Require(foe());var house=Houses().FirstOrDefault(x=>x.Id==hero.FactionId);return house==null?"Join a faction first.":BanditHolds.CannotHire(world,hero,house,h,f)??BanditHolds.Hire(world,house,h,f,hero);});
-   p=Page("Rumours & Quests");Header(p,"RUMOUR BOARD");
+   p=Page("Rumours & Quests");Tasks104(p);Header(p,"RUMOUR BOARD");
    ActionButton(p,"Reveal Local Rumours",()=>TownLife.CannotListen(world,hero)??string.Join("  •  ",TownLife.Listen(world,hero)),false);
    var offer=Search(p,"Rumour8","Find a rumour…",world.Rumours.Where(x=>!x.Passed),x=>Rumours.Title(x.Kind)+"   /   Town "+x.TownId+"   #"+x.Id);
    ActionButton(p,"Take Rumour",()=>Rumours.Take(world,hero,Require(offer())));
