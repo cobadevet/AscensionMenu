@@ -46,17 +46,19 @@ public sealed partial class Editor {
  internal static void Care101(World w,Character c){if(config.People.TryGetValue(w.Seed+"-"+c.Id,out var ids)&&ids!=null)foreach(var id in ids)if(w.Find(id) is Character n&&n.Alive){n.Body.Heal(10000);n.Body.Bleeding=0;}}
  sealed partial class Manager {
   static string Terms101(string name)=>name switch{
+   "Character"=>"status effects buffs debuffs bleeding injury heal freeze pills discard undo",
+   "Settings"=>"help controls keys keyboard shortcuts hotkeys reset layout",
    "Items"=>"money spawn item quantity quality repeat spawn again gear repair materials loot favorite",
    "Skills"=>"mastery techniques learn profession experience xp",
-   "NPCs"=>"friends enemy family nearby inspector edit trust opinion npc visit teleport gift copy stats heal",
-   "Equipment"=>"repair quality durability weapons armor integrity gear compare inventory",
+   "NPCs"=>"age freeze aging restore friends enemy family nearby inspector edit trust opinion npc visit teleport gift copy stats heal",
+   "Equipment"=>"duplicate stack max stack repair quality durability weapons armor integrity gear compare inventory",
    "Teleport"=>"location city home sect family travel map history return waypoint favorite",
    "Crafting"=>"recipes design materials treasures",
    "Technique Forge"=>"art create manual skill",
    "Relationships"=>"friends intimacy marriage rivals family",
    "Sects"=>"leadership contribution rank join",
    "Beasts"=>"pet tame companion",
-   "Automation"=>"money income speed rate experience healing resources",
+   "Automation"=>"money income speed rate experience healing resources crafting output dharma weapon training relationships xp loot protection favorites",
    _=>""
   };
   Action syncControls101;
@@ -69,6 +71,8 @@ public sealed partial class Editor {
    var box=Add(p,new VBoxContainer{Visible=false});bool ready=false;
    more.Toggled+=v=>{
     box.Visible=v;if(!v||ready)return;ready=true;
+    ActionButton(box,"Restore Selected NPC",()=>{if(!npc.Alive)return "Choose a living NPC.";npc.Body.Heal(10000);npc.Body.Blood=100;npc.Body.Bleeding=0;return "Health restored.";});
+    if(npc!=hero)Switch(box,"Keep age #"+npc.Id,"Prevent aging for "+npc.FullName+" at monthly ticks. Applies to this character ID.");
     var age=Number(box,"Age in years","Age101",npc.AgeYears(world.Date),0,100000);
     var life=Number(box,"Bonus lifespan","Life101",npc.BonusLifespan,-10000,100000);
     Risk(box,"Apply NPC Age",()=>{
@@ -107,10 +111,17 @@ public sealed partial class Editor {
    var bar=Row(p);
    var favorite=Check(bar,"Favorite · protect in bulk edits",config.Protected.Contains(it.Name));
    favorite.Toggled+=on=>{if(on)config.Protected.Add(it.Name);else config.Protected.Remove(it.Name);Store();};
+   if(it.Stackable&&!it.Equippable&&it.Kind==ItemKind.Material){
+    string StackEdit(bool max){
+     if(!hero.Inventory.Contains(it)||it.Count<1||it.Count>=99999||it.Masterpiece||it.TotemSoul!=null||it.BoundSouls>0||it.SpiritId!=null||it.Egg!=null||it.Sealed!=null||it.NatalBond>0||Inventory.CannotPart(hero,it,"edit")!=null)return "Protected or unavailable stack.";
+     it.Count=max?99999:Math.Min(99999,it.Count*2);return "Stack size: "+it.Count;
+    }
+    var stack=Row(p);ActionButton(stack,"Duplicate Stack",()=>StackEdit(false));Risk(stack,"Max Stack",()=>StackEdit(true));
+   }
    if(!it.Equippable)return;
    ActionButton(bar,"Repair Selected",()=>{if(!hero.Inventory.Contains(it))return "Item unavailable.";it.Integrity=100;return "Integrity restored.";});
-   var other=hero.Inventory.Where(x=>x!=it&&x.Kind==it.Kind&&x.Equippable).OrderByDescending(x=>x.Grade).ThenByDescending(x=>x.Quality).FirstOrDefault();
-   if(other!=null)Note(p,$"Compared with {other.Name}   /   Grade {it.Grade-other.Grade:+0;-0;0}   •   Quality {(it.Quality-other.Quality)*100:+0;-0;0} points");
+   var other=hero.Equipped.Where(x=>x!=it&&x.Kind==it.Kind&&x.Equippable).OrderByDescending(x=>x.Grade).ThenByDescending(x=>x.Quality).FirstOrDefault();
+   if(other!=null)Note(p,$"Equipped: {other.Name}   /   Grade {it.Grade-other.Grade:+0;-0;0}   •   Quality {(it.Quality-other.Quality)*100:+0;-0;0} points");
   }
   void Destinations101(Node p){
    var row=Row(p);
@@ -146,14 +157,16 @@ public sealed partial class Editor {
   void Monthly101(Node p){
    var exp=Check(p,"Advanced monthly rules",false);var box=Add(p,new VBoxContainer{Visible=false});exp.Toggled+=v=>box.Visible=v;
    Switch(box,"Maintain Lifespan","Offsets one month of aging per tick.");
+   Switch(box,"Protect favorite NPCs","Block ordinary death through the game's Kill routine for living favorites. Does not revive anyone.");
    Switch(box,"Care for Favorites","Heal living favorite NPCs at the monthly tick.");
    var things=hero.Inventory.Where(x=>x.Stackable&&!x.Equippable&&x.Kind==ItemKind.Material).ToArray();
    if(things.Length>0){
     var obj=Pick(box,"Material stack",things.Select(x=>x.Name+" #"+x.Id),0);var n=Number(box,"Minimum units","Min101",10,1,99999);
     ActionButton(box,"Maintain Stack",()=>{var key="Minimum #"+things[obj.Selected].Id+" = ";hero.ModFive=(hero.ModFive??[]).Where(x=>!x.StartsWith(key)).Append(key+(int)n.Value).ToArray();return "Refills existing stack monthly.";});}
-   Risk(box,"Reset Monthly Rules",()=>{hero.ModFive=(hero.ModFive??[]).Where(x=>!(x.StartsWith("Lock ")||x.StartsWith("Minimum #")||x is "Auto Heal" or "Auto Refill Qi" or "Auto Restore Dao Heart" or "Pause Automation" or "Auto Stop Bleeding" or "Auto Repair Equipment" or "Maintain Lifespan" or "Care for Favorites")).ToArray();close();return "Monthly rules reset.";});
+   Risk(box,"Reset Monthly Rules",()=>{hero.ModFive=(hero.ModFive??[]).Where(x=>!(x.StartsWith("Lock ")||x.StartsWith("Keep age #")||x.StartsWith("Minimum #")||x is "Auto Heal" or "Auto Refill Qi" or "Auto Restore Dao Heart" or "Pause Automation" or "Auto Stop Bleeding" or "Auto Repair Equipment" or "Maintain Lifespan" or "Care for Favorites")).ToArray();close();return "Monthly rules reset.";});
   }
   void Settings101(Node p){
+   Help102(p);
    var fold=Check(p,"Advanced controls and recovery",false);
    var box=Add(p,new VBoxContainer{Visible=false});fold.Toggled+=on=>box.Visible=on;
    var remember=Check(box,"Remember last visited page",config.Remember);

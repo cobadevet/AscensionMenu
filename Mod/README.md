@@ -1,4 +1,4 @@
-# Ascension Menu 1.0.1
+# Ascension Menu 1.0.2 Stable
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
@@ -11,6 +11,59 @@ Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64*
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
 The helper accepts only the two known original assemblies or a previously recorded installation. It backs up SandboxCultivation.dll and Cultivation.Sim.dll from the local game, applies changes locally using Mono.Cecil, and loads Mod/AscensionMenu.dll during play. It makes no network requests. If a build is rejected, do not bypass the checks. Restore the correct build using your own game distribution. Restoring DLLs does not undo saved edits.
+
+## Controls and navigation
+
+| Control | Action |
+| :--- | :--- |
+| <kbd>F1</kbd> | Open the character editor on the point-buy screen. |
+| <kbd>Insert</kbd> | Open or close the main menu during play. Fresh installs start on **Essentials**. |
+| <kbd>Shift</kbd> + <kbd>F2</kbd> | Open Quick Menu. Upgrades can retain plain **F2**. |
+| <kbd>Ctrl</kbd> + <kbd>F</kbd> | Search the editor. Press **Enter** to open the selected result. |
+| <kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> | Undo or redo a supported build edit outside text fields. Reopen the editor after each restore. |
+| Right-click | Pin a supported action to Home. |
+| Shift + right-click | Add a supported action to an empty Quick Menu slot. |
+| <kbd>Esc</kbd> | Close the in-game menu. |
+
+Use **All Tools** to browse categories. Star a page to find it under **Favorites**. Open **System → Settings → Controls and keyboard shortcuts** to review bindings. Drag Quick Menu buttons to swap them or double-click the title to center the panel.
+
+## Your first edit
+
+1. Choose **point-buy** during character creation and press **F1**. Lock the attributes you want to keep, choose **Roll Unlocked** and expand **Live preview**. Pick gifts and press **Apply**. For an existing save, skip this step.
+2. Close any game dialogs. Press **Insert** and choose **Backup** before editing. Open **Character**, change Luck and check the before-and-after values. **Discard Changes** returns to current values. **Reset to Original** stages the values from when the editor opened.
+3. Click **Apply Attributes** to commit. To try a temporary override, search for **Auto Heal** and turn it on. Check **Active Cheats** to turn it off again.
+4. Save to a separate slot. Build history excludes inventory, money, NPCs and world changes. For those changes, use an independent save or **All Tools → System → Archives → Restore to Empty Slot** and load that slot from the game.
+
+## What you can do
+
+| Area | Examples |
+| :--- | :--- |
+| Character creation | Ignore the point budget, roll unlocked stats, set root affinities, stack bloodlines and physiques, and preview gift bonuses. |
+| Character | Compare attributes, discard pending edits, apply protection and treat bleeding, blood loss or injuries. |
+| Cultivation and powers | Edit realms, stages, Dao concepts and Golden Core quality. |
+| Combat | Scale damage and defense, enable infinite Qi, remove cooldowns or adjust Dharma XP and Weapon Body training. |
+| Items and crafting | Spawn items, filter stacks by type and quality, compare gear, repair equipped items and multiply stackable craft output. |
+| NPCs and relationships | Edit trust and opinion, copy builds, prevent aging for a chosen NPC or protect favorites. |
+| Travel and world | Search destinations, name ten waypoints, revisit previous locations and advance time. |
+| Automation | Schedule monthly care, maintain resources, adjust learning and travel rates or pause rules. |
+| Active Cheats | Filter active changes, select several overrides, reset them or jump to related pages. |
+| Builds and profiles | Compare profiles, selectively load switches, rates or rules, and undo up to 25 supported build edits. |
+| Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
+| Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
+
+## What's new in 1.0.2
+
+- **Creation** projects the seven starting attributes from the selected gifts and lists root affinities separately. Exact mode overrides ordinary starting bonuses. Stacked builds use the entered values as a base. Journey events, equipment and later effects can change the result.
+- **Character** groups status recovery, attribute resets and combined protection edits behind optional sections. The timer switch applies to active Insight and Immortal pills. Undo covers the build portion of a combined edit.
+- **Player → Automation → More rates** adjusts positive opinion toward your character, Dharma XP, Weapon Body training and stackable crafting output. Native limits still apply. Material discovery, combat material loot, gathering yield and art learning have separate controls.
+- **NPCs** can keep their age at the monthly tick. This rule uses the selected NPC's ID and stays out of exported cheat profiles. Favorite protection guards the normal Kill routine. It cannot revive dead characters or guarantee survival through every scripted event.
+- **Inventory** adds equipped repair, material stack actions and filters. **Teleport** offers ten named slots and an alphabetical list of saved destinations.
+- **Profiles** previews differences. Save into a free slot or confirm Overwrite Profile. Loading replaces the selected categories. Quality of Life, Fast Progression and Sandbox are optional starting points.
+- **Active Cheats** highlights modified rates, supports group resets and opens related pages where a match is available. Settings includes a shortcut reference and layout reset.
+
+## Earlier releases
+
+The following notes describe earlier versions. Use the controls above for 1.0.2.
 
 ## New in 1.0.1
 

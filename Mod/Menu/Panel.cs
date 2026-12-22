@@ -37,7 +37,7 @@ public sealed partial class Editor {
   panel.CustomMinimumSize=new Vector2(Math.Min(800,size.X-32),Math.Min(660,size.Y-28));
   panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("152327"),BorderColor=new Color("ad9058"),BorderWidthTop=2,BorderWidthBottom=2,ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=15,ContentMarginBottom=15});
   var col=Add(panel,new VBoxContainer());col.AddThemeConstantOverride("separation",9);
-  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.1","ffda89")));Add(title,Btn("Close",Close));
+  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.2","ffda89")));Add(title,Btn("Close",Close));
   var tabs=Add(col,new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill});
   VBoxContainer Page(string name){
    var scroll=Add(tabs,new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
@@ -94,7 +94,40 @@ public sealed partial class Editor {
   Add(rules,Text("These choices only affect this build. Difficulty stays unchanged."));
   var status=Add(col,Text("Choose your fate   /   "+B.Difficulty,"94c9ba"));status.ClipText=true;
   var overview=Add(stats,Text("","98d9c1"));overview.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-  void Preview10()=>overview.Text=(exact.ButtonPressed?"Exact":"Base")+" attributes   /   "+string.Join("   ",entries.Select(x=>x.Key+" "+(int)x.Value.Value));
+  var details102=Fold102(stats,"Live preview · final stats and bonus breakdown");
+  var detailsLabel=Add(details102,Text("","eadfc8"));detailsLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+  void Preview10(){
+   overview.Text=(exact.ButtonPressed?"Exact":"Base")+" attributes   /   "+string.Join("   ",entries.Select(x=>x.Key+" "+(int)x.Value.Value));
+   if(!details102.IsVisibleInTree())return;
+   var main=bodies[body.Selected];var baseStats=Stacks.Stats(main);
+   var extras=bodies.Where(x=>x.Id!=main.Id&&extraBodies.Picked.Contains(x.Id)).ToArray();
+   var selected=lines.Where(x=>extraLines.Picked.Contains(x.Species)||blood.Selected>0&&x==lines[blood.Selected-1]).OrderByDescending(x=>blood.Selected>0&&x==lines[blood.Selected-1]).ToArray();
+   var multi=extras.Length>0||selected.Length>1;
+   var keys=Attr.Names;
+   var final=keys.Select((key,i)=>multi?(int)entries[key].Value+baseStats[i]:exact.ButtonPressed?(int)entries[key].Value:Math.Clamp((int)entries[key].Value+baseStats[i],1,100)).ToArray();
+   var rows=new List<string>();
+   string DescribeStats(int[] a)=>string.Join("   ",a.Select((v,i)=>v==0?"":keys[i]+" "+v.ToString("+0;-0")).Where(s=>s.Length>0).DefaultIfEmpty("No direct stat bonus"));
+   bool applied=multi||!exact.ButtonPressed;
+   rows.Add(main.Name+" · "+DescribeStats(baseStats));
+   foreach(var line in selected){
+    var values=keys.Select(k=>(int)Math.Round(line.Attributes.GetValueOrDefault(k)*bp.Value/100)).ToArray();
+    rows.Add(line.Name+" · "+DescribeStats(values));
+    if(applied)for(int i=0;i<final.Length;i++)final[i]+=values[i];
+   }
+   foreach(var gift in extras){
+    var values=Stacks.Stats(gift).Select(x=>Math.Max(0,x)).ToArray();
+    rows.Add(gift.Name+" · "+DescribeStats(values));
+    for(int i=0;i<final.Length;i++)final[i]+=values[i];
+   }
+   var roots=custom.ButtonPressed?string.Join(", ",affinities.Where(x=>x.Value.Value>0).Select(x=>x.Key+" "+x.Value.Value+"%")):string.Join(", ",B.RootElements.Select(x=>x+" "+rp.Value+"%"));
+   detailsLabel.Text="Projected start   /   "+string.Join("   ",keys.Select((k,i)=>k+" "+Math.Max(1,final[i])))+"\n"+(applied?"Base plus gifts before journey effects.":"Exact values override the listed gifts.")+"\n"+string.Join("\n",rows)+"\nRoot affinities · "+(roots.Length>0?roots:"None")+" (separate from attributes)";
+  }
+  details102.VisibilityChanged+=Preview10;
+  extraBodies.Changed=extraLines.Changed=Preview10;
+  bp.ValueChanged+=_=>Preview10();rp.ValueChanged+=_=>Preview10();
+  var initial102=entries.ToDictionary(x=>x.Key,x=>x.Value.Value);
+  Add(details102,Btn("Reset Attributes",()=>{foreach(var (k,v) in initial102)entries[k].Value=v;}));
+  Add(root,Btn("Reset Roots",()=>{foreach(var (el,x) in affinities)x.Value=o.Custom.Count>0?o.Custom.GetValueOrDefault(el):B.RootElements.Contains(el)?B.RootPurity:0;rp.Value=B.RootPurity;custom.ButtonPressed=o.Custom.Count>0;Describe();}));
   foreach(var x in entries.Values)x.ValueChanged+=_=>Preview10();exact.Toggled+=_=>Preview10();Preview10();
   var randomRow=Row(stats);
   Add(randomRow,Btn("Roll Unlocked",()=>{foreach(var (key,b) in entries)if(!locked[key].ButtonPressed)b.Value=Random.Shared.Next(20,101);}));

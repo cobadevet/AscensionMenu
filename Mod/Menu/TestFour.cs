@@ -99,11 +99,38 @@ public sealed partial class Editor {
   var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
   if(which!=null){
    Press("World");
+   if(which=="update102"){
+    Group("Player","Character");
+    int before=c.Attributes.Luck;
+    Set("PlayerLuck",before+8);Press("Discard Changes");Assert(Find<SpinBox>("PlayerLuck").Value==before,"discard attributes");
+    Set("PlayerLuck",before+8);Press("Apply Attributes");
+    Assert(c.Attributes.Luck==before+8,"applied before history");game.GetViewport().GuiReleaseFocus();
+    GameInput(game,new InputEventKey{Pressed=true,CtrlPressed=true,Keycode=Key.Z});Assert(c.Attributes.Luck==before,"undo without Builds");
+    GameInput(game,new InputEventKey{Pressed=true,Keycode=Key.Insert});game.GetViewport().GuiReleaseFocus();GameInput(game,new InputEventKey{Pressed=true,CtrlPressed=true,Keycode=Key.Y});Assert(c.Attributes.Luck==before+8,"redo without Builds");
+    GameInput(game,new InputEventKey{Pressed=true,Keycode=Key.Insert});menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
+    tabs=menu.FindChildren("*","TabContainer",true,false).OfType<TabContainer>().First();
+    if(menu.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text=="All Tools"))Press("All Tools");
+    Group("Player","Character");c.Body.Bleeding=10;Press("Treat Selected");Assert(c.Body.Bleeding==0,"stop bleeding");
+    c.InsightPillMonths=3;Tick("Sustain pill buffs");InsightPills.SpendMonth(c);Assert(c.InsightPillMonths==3,"frozen insight timer");
+    Tick("Sustain pill buffs",false);InsightPills.SpendMonth(c);Assert(c.InsightPillMonths==2,"normal timer");
+    Group("Player","Automation");Tick("More rates");
+    Set("RateRelationshipgain",2);Set("RateDharmaXP",5);Set("RateWeapontraining",2);Set("RateCraftingoutput",3);Press("Apply Relationship gain Settings");
+    var npc=world.Living.First(x=>x!=c&&!x.IsBeast&&!x.IsGhost);
+    Assert(Stacks.Opinion102(c,5)==10&&Stacks.Opinion102(c,-5)==-5,"relationship scaling");
+    npc.RelationTo(c.Id).Opinion=0;SocialSystem.ChangeOpinion(npc,c,4);Assert(npc.OpinionOf(c.Id)==8,"native opinion change");
+    Assert(Stacks.Dharma102(c,3)==15&&Stacks.Weapon102(c,3)==6,"combat rates");
+    var mat=new Item{Kind=ItemKind.Material,Count=3};Assert(Stacks.Output102(mat,c).Count==9,"material output");
+    var gear=new Item{Kind=ItemKind.Weapon,Count=1};Assert(Stacks.Output102(gear,c).Count==1,"unique output excluded");
+    var who=world.Seed+"-"+c.Id;config.People[who]=new(){npc.Id};Tick("Protect favorite NPCs");
+    LifeSystem.Kill(world,npc,"test");Assert(npc.Alive&&Stacks.ProtectNpc(world,npc),"favorite protection");Tick("Protect favorite NPCs",false);
+    c.ModFreezeAge=false;c.ModFive=c.ModFive.Append("Keep age #"+npc.Id).ToArray();var birth=npc.BirthDate;Stacks.Month9(world,world.Date.AddMonths(1));Assert(npc.BirthDate.TotalMonths==birth.TotalMonths+1,"targeted age lock");
+    Group("System","Settings");Tick("Controls and keyboard");return;
+   }
    if(which=="years101"){
     var copy=SaveSystem.Deserialize(SaveSystem.Serialize(world));var who=copy.Player;who.AscensionImmortal=true;
     who.ModFive=["Auto Heal","Auto Refill Qi","Auto Restore Dao Heart","Lock Stones = 9000"];
     var start101=copy.Date.TotalMonths;
-    for(int month=1;month<=1200;month++){
+    for(int month=1;month<=2400;month++){
      WorldSimulation.AdvanceMonth(copy);
      if(month%120==0){WorldSimulation.FinishYear(copy);copy=SaveSystem.Deserialize(SaveSystem.Serialize(copy));Assert(copy.Date.TotalMonths==start101+month&&copy.Player!=null,"simulation and reload year "+month/12);}
     }
@@ -113,8 +140,8 @@ public sealed partial class Editor {
    if(which=="stress101"){
     var sw=System.Diagnostics.Stopwatch.StartNew();int changes=0;
     var destinations=new[]{"Character","Combat","Cultivation","Identity","Overview"};
-    for(int i=0;i<500;i++){var name=destinations[i%5];Press(name);if(tabs.GetTabTitle(tabs.CurrentTab)==name)changes++;}
-    Assert(changes==500,"500 page changes");
+    for(int i=0;i<1000;i++){var name=destinations[i%5];Press(name);if(tabs.GetTabTitle(tabs.CurrentTab)==name)changes++;}
+    Assert(changes==1000,"1000 page changes");
     foreach(var term in Enumerable.Range(0,100).Select(i=>new[]{"money","immortal","gear","travel speed","healing"}[i%5])){filter.Text=term;filter.EmitSignal(LineEdit.SignalName.TextChanged,term);}
     filter.Text="";filter.EmitSignal(LineEdit.SignalName.TextChanged,"");Assert(filter.Text=="","100 queries");
     bool prev=c.ModDodge;for(int j=0;j<200;j++)Run9(game,c,11);Assert(prev==c.ModDodge,"100 toggle pairs");
@@ -138,7 +165,7 @@ public sealed partial class Editor {
     Set("Units9",6);Press("Set Units");Press("Set Units");Assert(testStack.Count==6,"bulk set");Set("Units9",2);Press("Remove Units");Press("Remove Units");Assert(testStack.Count==4,"bulk remove");
     Group("People","NPCs");int prior9=config.People.Values.Sum(x=>x.Count);Press("Toggle Favorite NPC");
     Group("World","Teleport");Press("Save Favorite Location");Press("Name Waypoint");Press("Travel to Favorite");Assert(Math.Abs(config.People.Values.Sum(x=>x.Count)-prior9)==1,"favorite people");
-    Group("System","Profiles");Press("Save Cheat Profile");Group("System","Builds");Press("Save Build");
+    Group("System","Profiles");Press("Save Cheat Profile");Press("Overwrite Profile");Press("Overwrite Profile");Group("System","Builds");Press("Save Build");
     Group("System","Settings");Press("Apply Controls");Assert(config.Quick.Length==6,"quick bindings");
     Group("System","Active Cheats");
     var row9=menu.FindChildren("*","Label",true,false).OfType<Label>().First(x=>x.Text=="Auto Heal").GetParent();

@@ -34,7 +34,7 @@ public sealed partial class Editor {
      if(SaveSystem.WritingOut){Status.Text="Saving in progress. Please retry.";return;}
      if(world.Player!=hero||!hero.Alive){close();return;}
      if(caption!="Backup"&&caption!="Create World Snapshot")BeforeEdit();
-     bool track=caption is "Apply Copied NPC Build" or "Apply Roots" or "Apply Attributes" or "Apply Cultivation" or "Instant Breakthrough" or "Apply Golden Core" or "Apply Concepts" or "Max All Daos" or "Set Realm & Stage" or "Max Selected Categories" or "Load Build" or "Apply Profile" or "Import Preset" or "Perfect All Daos & Fusions";
+     bool track=caption is "Apply Attributes and Protection" or "Apply Copied NPC Build" or "Apply Roots" or "Apply Attributes" or "Apply Cultivation" or "Instant Breakthrough" or "Apply Golden Core" or "Apply Concepts" or "Max All Daos" or "Set Realm & Stage" or "Max Selected Categories" or "Load Build" or "Apply Profile" or "Import Preset" or "Perfect All Daos & Fusions";
      var old=track?CaptureBuild():null;
      var result=action();
      if(track&&old!=CaptureBuild())Remember9(caption,old);
@@ -49,6 +49,10 @@ public sealed partial class Editor {
    var preview=Add(p,Text("No pending stat changes","94c9ba"));preview.AutowrapMode=TextServer.AutowrapMode.WordSmart;
    void Preview(){var changes=Attr.Names.Select((n,i)=>(n,old:actor.Attributes.Get(n),v:(int)inputs[i].Value)).Where(x=>x.old!=x.v).Select(x=>x.n+" "+x.old+" → "+x.v+" ("+(x.v-x.old).ToString("+0;-0;0")+")").ToArray();preview.Text=changes.Length==0?"No pending stat changes":string.Join("   •   ",changes);}
    foreach(var field in inputs)field.ValueChanged+=_=>Preview();
+   var original102=inputs.Select(x=>x.Value).ToArray();
+   var edits102=Row(p);
+   Add(edits102,Btn("Discard Changes",()=>{for(int i=0;i<inputs.Length;i++)inputs[i].Value=actor.Attributes.Get(Attr.Names[i]);Preview();}));
+   Add(edits102,Btn("Reset to Original",()=>{for(int i=0;i<inputs.Length;i++)inputs[i].Value=original102[i];Preview();})).TooltipText="Stage the values from when this editor opened. Apply to commit.";
    AttributeTools10(p,actor,inputs);
    return ()=>{
     for(int i=0;i<inputs.Length;i++){
@@ -81,7 +85,7 @@ public sealed partial class Editor {
     hero.Body.AscensionShield=god.ButtonPressed;hero.AscensionQi=qi.ButtonPressed;hero.AscensionImmortal=immortal.ButtonPressed;
     return "Protection settings saved for this character.";
    });
-   Header(page,"RESOURCES");
+   Conditions102(page);Header(page,"RESOURCES");
    var money=Number(page,"Spirit stones","Stones",hero.SpiritStones,0,Math.Max(999999999999L,hero.SpiritStones));
    var age=Number(page,"Age in years","Years",hero.AgeYears(world.Date),0,2000000);
    ActionButton(page,"Apply Resources",()=>{
@@ -94,6 +98,14 @@ public sealed partial class Editor {
    Note(page,"Values include current equipment and gift bonuses.");
    Risk(page,"Apply Copied NPC Build",()=>Replace101(hero,copiedBuild101));var stats=Stats(page,hero,"Player");
    ActionButton(page,"Apply Attributes",()=>{stats();return "Updated player attributes.";});
+   var combined=Fold102(page,"Review and apply together");
+   var summary=Add(combined,Text("","94c9ba"));summary.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+   string Changes102()=>string.Join("   •   ",new[]{
+    $"Shield {hero.Body.AscensionShield} → {god.ButtonPressed}",$"Qi {hero.AscensionQi} → {qi.ButtonPressed}",$"Immortality {hero.AscensionImmortal} → {immortal.ButtonPressed}"});
+   combined.VisibilityChanged+=()=>{if(combined.IsVisibleInTree())summary.Text=Changes102();};
+   foreach(var b in new[]{god,qi,immortal})b.Toggled+=_=>summary.Text=Changes102();
+   Note(combined,"Applies the attribute changes above and protection switches. Undo covers attributes only. Resources stay separate.");
+   ActionButton(combined,"Apply Attributes and Protection",()=>{stats();hero.Body.AscensionShield=god.ButtonPressed;hero.AscensionQi=qi.ButtonPressed;hero.AscensionImmortal=immortal.ButtonPressed;summary.Text=Changes102();return "Applied attributes and protection.";});
   }
   void CultivationPage(){
    var page=Page("Cultivation");var state=hero.ActiveState;
@@ -143,15 +155,20 @@ public sealed partial class Editor {
    pick.ItemSelected+=_=>changed?.Invoke(Current());Draw();return Current;
   }
   sealed record Product(string Title,Func<double,Item> Make);
-  IEnumerable<Product> Catalog(){
+  static readonly Lazy<Product[]> materials102=new(()=>Materials102().ToArray());
+  static IEnumerable<Product> Materials102(){
    foreach(var m in GameData.Materials)
     yield return new($"Material   /   {m.Name}   •   G{m.Grade}",q=>new Item{MaterialId=m.Id,Name=m.Name,Grade=m.Grade,Quality=q,Element=m.Element,Kind=ItemKind.Material});
+  }
+  IEnumerable<Product> Catalog(){
+   foreach(var m in materials102.Value)yield return m;
    foreach(var d in world.Designs.Values.Where(d=>d.Output!=ItemKind.Material||d.ProductMaterialId!=null))
     yield return new($"{Words(d.Output)}   /   {d.Name}   •   G{d.Grade}",q=>CraftingRules.MakeItem(d,q,null));
    foreach(var t in world.Techniques.Values)yield return new($"Manual   /   {t.Name}   •   G{t.Grade}",q=>ItemUse.MakeManual(t));
   }
   void ItemPage(){
    var page=Page("Items");Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");Inventory10(page);
+   ActionButton(page,"Repair Equipped",()=>{int count=0;foreach(var it in hero.Equipped){it.Integrity=100;count++;}return "Repaired "+count+" equipped items.";});
    var select=Search(page,"Item","Search name, type or grade…",Catalog(),x=>x.Title);
    var amount=Number(page,"Quantity","Quantity",Math.Clamp(config.Quantity,1,999),1,999);
    var quality=Number(page,"Quality (%)","Quality",100,1,100);

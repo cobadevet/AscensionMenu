@@ -31,6 +31,7 @@ public static partial class Stacks{
  public static void Month9(World w,GameDate date){
   if(date.TotalMonths!=w.Date.TotalMonths+1||P7(w) is not Character c||!c.Alive||c.ModFive==null)return;
   if(Has(c,"Pause Automation"))return;
+  Maintain102(w,c);
   if(Has(c,"Maintain Lifespan")&&!c.ModFreezeAge)c.BirthDate=c.BirthDate.AddMonths(1);
   if(Has(c,"Care for Favorites"))Editor.Care101(w,c);
   foreach(var rule in c.ModFive)if(rule.StartsWith("Minimum #")){
@@ -73,6 +74,9 @@ public sealed partial class Editor{
    Note(p,"Art learning scales the learning stat. Craft quality scales the standing factor. Guaranteed outcomes take priority.");
    Rates(p,"Art learning","Recovery","Craft quality","Damage taken","Breakthrough chance");
    Rates(p,"Travel speed","Material discovery","Crafting speed");
+   var extra=Fold102(p,"More rates · relationships, combat and crafting");
+   Note(extra,"Positive opinion toward you, Dharma XP, Weapon Body training (annual limit applies) and stackable craft output. Art learning and combat material loot are separate above.");
+   Rates(extra,"Relationship gain","Dharma XP","Weapon training","Crafting output");
    Go8(p,"Cultivation speed","Cultivation");Go8(p,"Gathering yield","World Editor|Apply Gathering Yield");
   }
   VBoxContainer activeList9;
@@ -83,10 +87,17 @@ public sealed partial class Editor{
    var bar=Row(p);filter101=Add(bar,new LineEdit{PlaceholderText="Filter overrides…",ClearButtonEnabled=true});Grow(filter101);
    kind101=Pick(p,"Show",new[]{"All","Switches","Rates","Monthly rules"},0);
    modified101=Check(bar,"Enabled only",false);
+   var ratesOnly102=Check(p,"Modified rates only",false);
+   ratesOnly102.Toggled+=on=>{kind101.Selected=on?2:0;modified101.ButtonPressed=on;Filter101();};
+   kind101.ItemSelected+=_=>ratesOnly102.SetPressedNoSignal(kind101.Selected==2&&modified101.ButtonPressed);
+   modified101.Toggled+=_=>ratesOnly102.SetPressedNoSignal(kind101.Selected==2&&modified101.ButtonPressed);
    var tools=Row(p);
    foreach(bool on in new[]{true,false})ActionButton(tools,on?"Enable Selected":"Disable Selected",()=>{
     foreach(var key in picked101.ToArray())if(switches9.TryGetValue(key,out var fn))fn(on);
     picked101.Clear();return "Selection applied.";});
+   ActionButton(tools,"Reset Selected",()=>{
+    foreach(var key in picked101.ToArray())if(switches9.Remove(key,out var fn))fn(false);
+    picked101.Clear();return "Selected overrides restored to defaults.";});
    Add(tools,Btn("Clear Selection",()=>{picked101.Clear();Sync9();}));
    filter101.TextChanged+=_=>Filter101();kind101.ItemSelected+=_=>Filter101();modified101.Toggled+=_=>Filter101();
    activeList9=Add(p,new VBoxContainer());
@@ -96,7 +107,7 @@ public sealed partial class Editor{
    if(activeList9==null)return;
    foreach(var row in activeList9.GetChildren().OfType<Control>()){
     string key=row.GetChild<Label>(0).TooltipText;
-    int group=key.StartsWith("Lock ")||key.StartsWith("Minimum #")||key.StartsWith("Auto ")||key is "Care for Favorites" or "Maintain Lifespan" or "Pause Automation"?3:key.Contains(" = ")||key.StartsWith("Gather x")||key is "Damage" or "Defense" or "Speed" or "Cultivation speed" or "Avatar Qi" or "Avatar realm" or "Plot growth"?2:1;
+    int group=key.StartsWith("Lock ")||key.StartsWith("Keep age #")||key.StartsWith("Minimum #")||key.StartsWith("Auto ")||key is "Care for Favorites" or "Maintain Lifespan" or "Pause Automation"?3:key.Contains(" = ")||key.StartsWith("Gather x")||key is "Damage" or "Defense" or "Speed" or "Cultivation speed" or "Avatar Qi" or "Avatar realm" or "Plot growth"?2:1;
     row.Visible=(!modified101.ButtonPressed||row.GetChild<Button>(1).Text=="ON")&&(kind101.Selected==0||kind101.Selected==group)&&key.Contains(filter101.Text.Trim(),StringComparison.OrdinalIgnoreCase);
    }
   }
@@ -122,6 +133,8 @@ public sealed partial class Editor{
     var label=Add(line,Text(title));label.ClipText=true;label.TooltipText=key;Grow(label);
     var enabled=current.ContainsKey(key);
     var b=Add(line,Btn(enabled?"ON":"OFF",()=>{if(SaveSystem.WritingOut||world.Player!=hero)return;BeforeEdit();change(!enabled);CountFive();Refresh();Status.Text=key+(!enabled?" enabled":" disabled");Flash8();}));
+    string target=Destination102(key);
+    if(target!=null)Add(line,Btn("Open",()=>jump?.Invoke(target))).TooltipText="Open "+target;
     var mark=Check(line,"",picked101.Contains(key));mark.TooltipText="Select for group changes";mark.Toggled+=v=>{if(v)picked101.Add(key);else picked101.Remove(key);};b.CustomMinimumSize=new Vector2(80,0);b.Modulate=new Color(enabled?"8de3bf":"b6acac");
    }
    Filter101();if(overview!=null)overview.Text=current.Count+" enabled    /    Toggle individually. Reopen to clear inactive rows.";
@@ -135,18 +148,20 @@ public sealed partial class Editor{
    var preview=Add(p,Text(""));preview.ClipText=true;
    string Path9()=>Path.Combine(Directory.CreateDirectory(Storage).FullName,"cheats-"+slot.Selected+".json");
    Profile9 Read()=>JsonSerializer.Deserialize<Profile9>(File.ReadAllText(Path9()));
-   void Draw(){try{if(!File.Exists(Path9())){name.Text="";preview.Text="Empty profile";return;}var pr=Read();name.Text=pr.Name;preview.Text=string.Join("   •   ",pr.Flags.Concat(pr.Tags));preview.TooltipText=preview.Text;}catch{preview.Text="Unreadable profile";}}
+   void Draw(){try{if(!File.Exists(Path9())){name.Text="";preview.Text="Empty profile";return;}var pr=Read();name.Text=pr.Name;preview.Text=Diff102(pr);preview.TooltipText=preview.Text;}catch{preview.Text="Unreadable profile";}}
    slot.ItemSelected+=_=>Draw();Draw();
    ProfileTools101(p,Path9,Read,Draw,name);
    var choose=Row(p);var flags101=Check(choose,"Switches",true);var rates101=Check(choose,"Rates",true);var auto101=Check(choose,"Rules & locks",true);
-   ActionButton(p,"Save Cheat Profile",()=>{
-    var pr=new Profile9(name.Text,powers.Where(x=>(bool)x.GetValue(hero)).Select(x=>x.Name).ToArray(),hero.ModFive??[],hero.Body.AscensionShield,hero.Body.ModBones,hero.Body.ModOrgans,[hero.ModDamage,hero.ModDefense,hero.ModSpeed,hero.AscensionRate,hero.ModProduction,hero.ModProjection,hero.ModShare]);
-    Atomic101(Path9(),JsonSerializer.Serialize(pr));Draw();return "Cheat profile saved.";},false);
+   string Write102(){
+    var pr=new Profile9(name.Text,powers.Where(x=>(bool)x.GetValue(hero)).Select(x=>x.Name).ToArray(),(hero.ModFive??[]).Where(t=>!t.StartsWith("Keep age #")).ToArray(),hero.Body.AscensionShield,hero.Body.ModBones,hero.Body.ModOrgans,[hero.ModDamage,hero.ModDefense,hero.ModSpeed,hero.AscensionRate,hero.ModProduction,hero.ModProjection,hero.ModShare]);
+    Atomic101(Path9(),JsonSerializer.Serialize(pr));Draw();return "Cheat profile saved.";}
+   ActionButton(p,"Save Cheat Profile",()=>File.Exists(Path9())?"Slot occupied. Choose Overwrite Profile.":Write102(),false);
+   Risk(p,"Overwrite Profile",()=>File.Exists(Path9())?Write102():"Use Save Cheat Profile for empty slots.");
    Risk(p,"Load Cheat Profile",()=>{
     if(!File.Exists(Path9()))return "Empty profile.";var pr=Read();var r=pr.Rates;
     if(r?.Length!=7||r.Any(x=>!double.IsFinite(x)||x<0||x>100000)||pr.Flags==null||pr.Tags==null||pr.Tags.Any(string.IsNullOrWhiteSpace))return "Invalid profile.";
     bool Want(string t)=>t.StartsWith("Auto ")||t.StartsWith("Lock ")||t.StartsWith("Minimum #")||t is "Pause Automation" or "Maintain Lifespan" or "Care for Favorites"?auto101.ButtonPressed:t.Contains(" = ")||t.StartsWith("Gather x")?rates101.ButtonPressed:flags101.ButtonPressed;
-    hero.ModFive=(hero.ModFive??[]).Where(t=>!Want(t)).Concat(pr.Tags.Where(Want)).Distinct().ToArray();
+    hero.ModFive=(hero.ModFive??[]).Where(t=>t.StartsWith("Keep age #")||!Want(t)).Concat(pr.Tags.Where(t=>!t.StartsWith("Keep age #")&&Want(t))).Distinct().ToArray();
     if(flags101.ButtonPressed){foreach(var prop in powers)prop.SetValue(hero,pr.Flags.Contains(prop.Name));hero.Body.AscensionShield=pr.Shield;hero.Body.ModBones=pr.Bones;hero.Body.ModOrgans=pr.Organs;}
     if(rates101.ButtonPressed)(hero.ModDamage,hero.ModDefense,hero.ModSpeed,hero.AscensionRate,hero.ModProduction,hero.ModProjection,hero.ModShare)=(r[0],r[1],r[2],r[3],r[4],r[5],r[6]);close();return "Profile loaded.";});
   }

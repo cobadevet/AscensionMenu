@@ -36,7 +36,7 @@ public static partial class Stacks {
   return v;
  }
  static BloodlineDef[] Lines(Character c)=>c.AscensionLines==null||c.IsBeast?Array.Empty<BloodlineDef>():Read(c).Lines;
- static int[] Stats(PhysiqueDef p)=>[p.Strength,p.Agility,p.Constitution,p.Spirit,p.Comprehension,p.Luck,p.Charm];
+ internal static int[] Stats(PhysiqueDef p)=>[p.Strength,p.Agility,p.Constitution,p.Spirit,p.Comprehension,p.Luck,p.Charm];
  public static void Apply(Character c,CharacterBuild b,string[] extraBodies,string[] extraLines){
   c.AscensionBodies=extraBodies.Length>0?extraBodies:null;
   c.AscensionLines=extraLines.Length>0?extraLines:null;

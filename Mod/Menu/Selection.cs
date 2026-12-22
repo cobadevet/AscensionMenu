@@ -7,7 +7,7 @@ public sealed partial class Editor {
  sealed record Gift(string Id,string Name,string Hint);
  sealed class Selection {
   public HashSet<string> Picked;
-  public Action Refresh;
+  public Action Refresh,Changed;
  }
  static Selection Choose(VBoxContainer parent,Gift[] items,string[] selected,Func<string> primary,string description){
   var result=new Selection{Picked=new(selected??[])};
@@ -32,7 +32,7 @@ public sealed partial class Editor {
     if(box.ButtonPressed)count++;
     box.Visible=(gift.Name+" "+gift.Hint).Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase);
    }
-   total.Text=$"  {count} active  ";
+   result.Changed?.Invoke();total.Text=$"  {count} active  ";
   }
   void Change(bool enable){
    foreach(var (g,b) in entries)if(b.Visible&&!b.Disabled){if(enable)result.Picked.Add(g.Id);else result.Picked.Remove(g.Id);}

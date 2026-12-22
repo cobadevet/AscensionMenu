@@ -23,8 +23,13 @@ using Attr=Cultivation.Sim.Characters.Attributes;
 namespace AscensionMenu;
 public static partial class Stacks{
  public static double SixValue(Character c,string key,double fallback=1){
-  var s=c?.ModFive?.FirstOrDefault(x=>x.StartsWith(key+" = ",StringComparison.Ordinal));
-  return s!=null&&int.TryParse(s.Substring(key.Length+3),out var n)?Math.Clamp(n,1,10000)/100d:fallback;
+  if(c?.ModFive is not {Length:>0} rules)return fallback;
+  foreach(var s in rules){
+   if(s==null||s.Length<=key.Length+3||!s.StartsWith(key,StringComparison.Ordinal))continue;
+   var suffix=s.AsSpan(key.Length);
+   if(suffix.StartsWith(" = ")&&int.TryParse(suffix[3..],out var n))return Math.Clamp(n,1,10000)/100d;
+  }
+  return fallback;
  }
  public static bool IgnoreBounty(Character c)=>Has(c,"Never Wanted");
  public static bool NoStorm(World w)=>w.PlayerId!=null&&Has(w.Player,"Disable New Calamities");

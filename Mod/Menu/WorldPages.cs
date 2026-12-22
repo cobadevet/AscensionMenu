@@ -35,7 +35,7 @@ public sealed partial class Editor {
    ActionButton(page,"Teleport to Location",()=>{Go(Require(l()).Id);return "Arrived at "+world.LocationOf(hero).Name;});
    ActionButton(page,"Teleport Home",()=>{if(hero.HomeLocationId is not int id)return "No home assigned.";Go(id);return world.LocationOf(hero).Name;});
    ActionButton(page,"Return to Previous Location",()=>{if(hero.ModLast==0)return "No previous location.";Go(hero.ModLast-1);return world.LocationOf(hero).Name;});
-   var slot=Pick(page,"Waypoint",Enumerable.Range(1,5).Select(n=>"Slot "+n),0);
+   var slot=Pick(page,"Waypoint",Enumerable.Range(1,10).Select(n=>"Slot "+n),0);
    string Key()=>$"{world.Seed}-{hero.Id}-{slot.Selected}";
    ActionButton(page,"Save Favorite Location",()=>{config.Marks[Key()]=hero.LocationId;Store();return "Waypoint saved.";},false);
    ActionButton(page,"Travel to Favorite",()=>{if(!config.Marks.TryGetValue(Key(),out var id))return "Unused waypoint.";Go(id);return world.LocationOf(hero).Name;});

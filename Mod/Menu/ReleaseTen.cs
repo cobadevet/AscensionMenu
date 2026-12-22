@@ -29,11 +29,11 @@ public sealed partial class Editor {
   void ResetRates10(){
    hero.ModDamage=hero.ModDefense=hero.ModSpeed=hero.AscensionRate=1;
    hero.ModProduction=hero.ModProjection=hero.ModShare=0;
-   hero.ModFive=(hero.ModFive??[]).Where(t=>!t.Contains(" = ")||t.StartsWith("Minimum #")||t.StartsWith("Lock ")).ToArray();
+   hero.ModFive=(hero.ModFive??[]).Where(t=>!t.StartsWith("Gather x")&&!t.Contains(" = ")||t.StartsWith("Minimum #")||t.StartsWith("Lock ")).ToArray();
   }
   void Presets10(Node p){
    Header(p,"QUICK PROFILES");
-   var pick=Pick(p,"Replace overrides",new[]{"Vanilla","Quality of Life","Fast Progression","Combat Focus","Creative Freedom","God Mode"},0);
+   var pick=Pick(p,"Replace overrides",new[]{"Vanilla","Quality of Life","Fast Progression","Combat Focus","Sandbox","God Mode"},0);
    var note=Add(p,Text("","a1dccc"));note.AutowrapMode=TextServer.AutowrapMode.WordSmart;
    void Hint()=>note.Text=new[]{"Clear profile switches, rates and monthly rules.","Monthly healing, Qi, Dao Heart and equipment repair.","5× cultivation, 3× profession XP and art learning.","Double damage and defense, no cooldowns.","Free shopping, unlocked recipes and unlimited avatars.","Immortality, shield, infinite Qi, dodge, survival and one-hit attacks."}[pick.Selected];
    pick.ItemSelected+=_=>Hint();Hint();
@@ -139,14 +139,14 @@ public sealed partial class Editor {
    Header(p,"COMPATIBILITY");
    string Report(){
     
-    return "Ascension Menu 1.0.1   /   Target 0.14.8 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
+    return "Ascension Menu 1.0.2   /   Target 0.14.8 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
    }
    Note(p,Report());
    ActionButton(p,"Export Diagnostics",()=>{File.WriteAllText(Path.Combine(Path.GetDirectoryName(Config),"diagnostics.txt"),Report());return "Saved diagnostics.txt beside settings.";},false);
    Add(p,Btn("Open Mod Folder",()=>OS.ShellOpen(folder)));
    var bar=Row(p);Go8(bar,"Save Manager","Save Manager");Go8(bar,"Backups","Archives");
    Add(bar,Btn("GitHub",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu")));
-   Add(bar,Btn("Release & Scan",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.1")));
+   Add(bar,Btn("Release & Scan",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2")));
   }
  }
 }

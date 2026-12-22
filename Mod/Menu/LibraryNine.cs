@@ -40,13 +40,24 @@ public sealed partial class Editor {
   void Travel9(Node p,OptionButton slot,Func<string> key){
    var title=Add(p,new LineEdit{PlaceholderText="Waypoint name",MaxLength=40});
    void ShowName()=>title.Text=config.Names.GetValueOrDefault(key(),"");
-   void Labels(){for(int i=0;i<5;i++)slot.SetItemText(i,config.Names.GetValueOrDefault(Owner9+"-"+i,"Slot "+(i+1)));}
+   void Labels(){for(int i=0;i<slot.ItemCount;i++)slot.SetItemText(i,config.Names.GetValueOrDefault(Owner9+"-"+i,"Slot "+(i+1)));}
    slot.ItemSelected+=_=>ShowName();Labels();ShowName();
    ActionButton(p,"Name Waypoint",()=>{if(title.Text.Trim().Length==0)config.Names.Remove(key());else config.Names[key()]=title.Text.Trim();Labels();Store();return "Waypoint renamed.";},false);
    Risk(p,"Delete Waypoint",()=>{config.Marks.Remove(key());config.Names.Remove(key());Labels();ShowName();Store();return "Waypoint removed.";});
+   var sorted=Fold102(p,"Saved locations · alphabetical");
+   void Populate102(){
+    Empty(sorted);
+    var saved=Enumerable.Range(0,slot.ItemCount).Select(i=>Owner9+"-"+i).Where(config.Marks.ContainsKey)
+     .Select(k=>(name:config.Names.GetValueOrDefault(k,""),site:world.Map.Locations.FirstOrDefault(x=>x.Id==config.Marks[k])))
+     .Where(x=>x.site!=null).OrderBy(x=>x.name.Length>0?x.name:x.site.Name);
+    foreach(var s in saved)ActionButton(sorted,s.name.Length>0?s.name+" · "+s.site.Name:s.site.Name,()=>{Go(s.site.Id);return s.site.Name;});
+   }
+   sorted.VisibilityChanged+=()=>{if(sorted.IsVisibleInTree())Populate102();};
    var panel=Add(p,new VBoxContainer());
    routes9=()=>{
     Empty(panel);
+    if(sorted.IsVisibleInTree())Populate102();
+    if(hero.ModLast>0&&world.Map.Locations.FirstOrDefault(x=>x.Id==hero.ModLast-1) is Location prev)Note(panel,"Previous location · "+prev.Name);
     if(Favorites9.Count>0)Header(panel,"FAVORITE PEOPLE");
     foreach(var id in Favorites9)if(world.Find(id) is Character c&&c.Alive)ActionButton(panel,"Visit "+Who(c),()=>{if(!c.Alive)return "Character unavailable.";Go(c.LocationId);return c.FullName;});
     if(Trips9.Count>0)Header(panel,"RECENT LOCATIONS");
@@ -63,7 +74,10 @@ public sealed partial class Editor {
    var bar=Row(p);var list=new VBoxContainer();var selected=new HashSet<Item>();
    bool Eligible(Item i)=>!config.Protected.Contains(i.Name)&&i.Stackable&&!i.Equippable&&i.Count>0&&i.SpiritId==null&&i.NatalBond<=0&&i.Sealed==null&&i.Egg==null&&i.BoundSouls==0&&i.TotemSoul==null&&(i.Souls?.Count??0)==0&&Inventory.CannotPart(hero,i,"edit")==null;
    var order=Pick(p,"Sort stacks",new[]{"Inventory order","Name","Grade","Quantity"},0);int offset=0;
-   IEnumerable<Item> Matches()=>hero.Inventory.Where(i=>Eligible(i)&&($"{i.Kind} {i.Name} G{i.Grade} #{i.Id}").Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase));
+   var filters=Fold102(p,"Filter type and quality");
+   var kinds=hero.Inventory.Where(Eligible).Select(x=>x.Kind.ToString()).Distinct().Order().Prepend("All").ToArray();
+   var kind=Pick(filters,"Item type",kinds,0);var quality=Number(filters,"Minimum quality (%)","MinQuality102",0,0,100);
+   IEnumerable<Item> Matches()=>hero.Inventory.Where(i=>Eligible(i)&&(kind.Selected==0||i.Kind.ToString()==kinds[kind.Selected])&&(quality.Value==0||i.Quality*100>=quality.Value)&&($"{i.Kind} {i.Name} G{i.Grade} #{i.Id}").Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase));
    Item[] Shown(){var all=Matches();return (order.Selected switch{1=>all.OrderBy(i=>i.Name),2=>all.OrderByDescending(i=>i.Grade),3=>all.OrderByDescending(i=>i.Count),_=>all}).Skip(offset).Take(100).ToArray();}
    var count=Add(p,Text("","9dd5c0"));
    void Draw(){
@@ -81,7 +95,7 @@ public sealed partial class Editor {
    void ChangePage(int n){offset=n;selected.Clear();pending=null;Draw();}
    Add(pager,Btn("Previous Stacks",()=>ChangePage(Math.Max(0,offset-100))));
    Add(pager,Btn("Next Stacks",()=>{if(Matches().Skip(offset+100).Any())ChangePage(offset+100);}));
-   order.ItemSelected+=_=>ChangePage(0);
+   order.ItemSelected+=_=>ChangePage(0);kind.ItemSelected+=_=>ChangePage(0);quality.ValueChanged+=_=>ChangePage(0);
    Add(p,list);bulkRefresh9=Draw;search.TextChanged+=_=>{offset=0;pending=null;Draw();};amount.ValueChanged+=_=>pending=null;
   }
   sealed record Change9(string Label,string Data);
@@ -118,7 +132,7 @@ public sealed partial class Editor {
    var preview=Add(p,Text("","97d3bc"));preview.AutowrapMode=TextServer.AutowrapMode.WordSmart;
    string Key(int i)=>"Build-"+world.Seed+"-"+i;
    void Draw(){
-    for(int i=0;i<5;i++)slot.SetItemText(i,config.Names.GetValueOrDefault(Key(i),"Build "+(i+1)));
+    for(int i=0;i<slot.ItemCount;i++)slot.SetItemText(i,config.Names.GetValueOrDefault(Key(i),"Build "+(i+1)));
     title.Text=config.Names.GetValueOrDefault(Key(slot.Selected),"");
     if(!File.Exists(path())){preview.Text="Empty slot";return;}
     try{var d=JsonSerializer.Deserialize<Dictionary<string,JsonElement>>(File.ReadAllText(path()));var st=d["Cultivation"].Deserialize<CultivationState>(json);var a=d["Attributes"].Deserialize<Attr>(json);

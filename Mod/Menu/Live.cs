@@ -15,8 +15,7 @@ public sealed partial class Editor {
  }
  public static bool GameInput(object sender,InputEvent input){
   if(input is InputEventKey{Pressed:true,Echo:false,CtrlPressed:true} undo&&undo.Keycode is Key.Z or Key.Y&&sender is Control g&&g.GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit)&&g.GetType().GetField("overlay",Flags).GetValue(g) is Control panel10&&panel10.HasMeta("search10")){
-   var button=panel10.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b.Text==(undo.Keycode==Key.Z?"Undo Last Build Edit":"Redo Build Edit"));
-   if(button!=null){button.EmitSignal(BaseButton.SignalName.Pressed);g.GetViewport().SetInputAsHandled();return true;}}
+   if(panel10.HasMeta("history102")){panel10.GetMeta("history102").AsCallable().Call(undo.Keycode==Key.Y);g.GetViewport().SetInputAsHandled();return true;}}
   if(input is InputEventKey{Pressed:true,CtrlPressed:true,Keycode:Key.F}&&sender is Control source&&source.GetType().GetField("overlay",Flags).GetValue(source) is Control overlay&&overlay.HasMeta("search10")){
    var field=overlay.GetMeta("search10").As<LineEdit>();field.GrabFocus();field.SelectAll();source.GetViewport().SetInputAsHandled();return true;}
   if(input is not InputEventKey{Pressed:true,Echo:false} key)return false;
@@ -59,7 +58,7 @@ public sealed partial class Editor {
   var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v1.0.1","d0aa63")).AddThemeFontSizeOverride("font_size",15);
+  Add(top,Text("v1.0.2","d0aa63")).AddThemeFontSizeOverride("font_size",15);
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search tools…  Ctrl+F",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
   Add(top,Btn("Minimize",()=>{
@@ -74,7 +73,7 @@ public sealed partial class Editor {
   var manager=new Manager(game,c,tabs,Cancel);
   title.Modulate=new Color(Manager.Accents[Math.Clamp(config.Accent,0,3)]);
   Move8(title,panel,modal,game);
-  modal.SetMeta("search10",search);
+  modal.SetMeta("history102",Callable.From<bool>(manager.HistoryKey102));modal.SetMeta("search10",search);
   modal.Resized+=()=>{if(GodotObject.IsInstanceValid(tabs))tabs.CustomMinimumSize=new Vector2(0,Math.Clamp(game.GetViewportRect().Size.Y-232,350,604));};
   var palette=Math.Clamp(config.Accent,0,3);
   var surface=new StyleBoxFlat{BgColor=new Color(new[]{"1d1a22","102624","2c191f","141e31"}[palette]),BorderColor=new Color(title.Modulate,.46f),BorderWidthTop=2,ContentMarginLeft=12,ContentMarginRight=12,ContentMarginTop=7,ContentMarginBottom=5};

@@ -24,7 +24,7 @@ namespace AscensionMenu;
 public static partial class Stacks{
  static Character P7(World w)=>w?.PlayerId!=null?w.Player:null;
  public static bool PauseStep(World w,string key)=>Has(P7(w),"Pause World Events")||key=="Month.Characters"&&Has(P7(w),"Freeze Character Ticks");
- public static bool ProtectNpc(World w,Character c)=>w.PlayerId!=null&&!w.IsPlayer(c)&&Has(P7(w),"Prevent NPC Death");
+ public static bool ProtectNpc(World w,Character c)=>w.PlayerId!=null&&!w.IsPlayer(c)&&(Has(P7(w),"Prevent NPC Death")||Editor.FavoriteShield102(w,c));
  public static bool ProtectHouse(World w,Faction f)=>Has(P7(w),"No Sect Destruction")||f?.Id==P7(w)?.FactionId&&Has(P7(w),"Protect My Sect");
  public static bool QuietSky(World w)=>Has(P7(w),"Block Heavenly Calamities");
  public static bool NoWars(World w)=>Has(P7(w),"No New Sect Wars");

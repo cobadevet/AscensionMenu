@@ -22,6 +22,9 @@ public sealed partial class Editor {
    var nums=overlay.FindChildren("*","SpinBox",true,false).OfType<SpinBox>().ToArray();
    var btns=overlay.FindChildren("*","Button",true,false).OfType<Button>().ToArray();
    void Press(string name)=>btns.First(x=>x.Text==name).EmitSignal(BaseButton.SignalName.Pressed);
+   var preview102=btns.OfType<CheckBox>().First(x=>x.Text.StartsWith("Live preview"));preview102.ButtonPressed=true;
+   Assert(overlay.FindChildren("*","Label",true,false).OfType<Label>().Any(x=>x.Text.Contains("Projected start")),"creation projection");
+   preview102.ButtonPressed=false;
    Press("Max All");Assert(nums.Take(7).All(x=>x.Value==100),"Max All");
    Press("Reset All");Assert(nums.Take(7).All(x=>x.Value==50),"Reset All");
    nums[7].Value=333;Press("Set All");Assert(nums.Take(7).All(x=>x.Value==333),"Set All");
@@ -116,7 +119,7 @@ public sealed partial class Editor {
        try{
         if(game.GetType().GetField("overlay",Flags).GetValue(game) is Control tutorial&&!tutorial.HasMeta("ascension_mod")){
          tutorial.GetType().GetMethod("Close").Invoke(tutorial,null);game.GetTree().CreateTimer(.12).Timeout+=Cycle;return;}
-        if(k==200){GD.Print("PASS 100 menu cycles and 100 quick cycles. Mean menu build ms ",total/100);game.GetTree().Quit();return;}
+        if(k==400){GD.Print("PASS 200 menu cycles and 200 quick cycles. Mean menu build ms ",total/200);game.GetTree().Quit();return;}
         bool quick=k%2==1;var sw=System.Diagnostics.Stopwatch.StartNew();
         var input=new InputEventKey{Pressed=true,Keycode=quick?Key.F2:Key.Insert,ShiftPressed=quick&&config.ShiftQuick};
         GameInput(game,input);var active=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);

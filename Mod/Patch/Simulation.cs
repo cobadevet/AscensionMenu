@@ -113,6 +113,26 @@ static class Simulation {
   After("BeastShifting","Part","PartSeven");
   After("Combatant","get_InBeastForm","ShiftSeven");
   After("Combatant","get_BeastFormWhole","ShiftSeven");
+  PrefixSix("InsightPills","SpendMonth","Freeze102",[0]);
+  var convert=T(m,"ImmortalQi").Methods.Single(x=>x.Name=="Convert");
+  convert.Body.SimplifyMacros();
+  var timer=convert.Body.Instructions.First(i=>i.Operand is MethodReference p&&p.Name=="set_ImmortalPillMonths");
+  var sub=convert.Body.Instructions.TakeWhile(i=>i!=timer).Last(i=>i.OpCode==OpCodes.Sub);
+  var pill=convert.Body.GetILProcessor();
+  pill.InsertBefore(sub,pill.Create(OpCodes.Ldarg_1));
+  pill.InsertBefore(sub,pill.Create(OpCodes.Call,Six("PillSpend102")));
+  convert.Body.OptimizeMacros();
+  Before("SocialSystem","Change","Opinion102",[1,2],"arg");
+  Before("DharmaImages","Gain","Dharma102",[1,2],"arg");
+  Before("WeaponBody","Feed","Weapon102",[1,2],"arg");
+  // Only the finished product, never returned materials or extra weapon set pieces.
+  var complete=T(m,"CraftingSystem").Methods.Single(x=>x.Name=="Complete");
+  complete.Body.SimplifyMacros();
+  var addProduct=complete.Body.Instructions.Last(i=>i.Operand is MethodReference mr&&mr.Name=="Add"&&mr.DeclaringType.Name=="Inventory");
+  var output=complete.Body.GetILProcessor();
+  output.InsertBefore(addProduct,output.Create(OpCodes.Ldarg_1));
+  output.InsertBefore(addProduct,output.Create(OpCodes.Call,Six("Output102")));
+  complete.Body.OptimizeMacros();
   Before("Ledger","Earn","Income9",[1,2],"arg");
   Before("ProfessionSkill","Raise","Practice9",[0,2],"arg");
   Before("Body","Damage","ArmorSeven",[-1,1,2],"arg");

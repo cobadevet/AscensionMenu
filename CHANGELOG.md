@@ -1,5 +1,19 @@
 # Release history
 
+## 1.0.2 Stable
+
+- **Creation** projects the seven starting attributes from the selected gifts and lists root affinities separately. Exact mode overrides ordinary starting bonuses. Stacked builds use the entered values as a base. Journey events, equipment and later effects can change the result.
+- **Character** groups status recovery, attribute resets and combined protection edits behind optional sections. The timer switch applies to active Insight and Immortal pills. Undo covers the build portion of a combined edit.
+- **Player → Automation → More rates** adjusts positive opinion toward your character, Dharma XP, Weapon Body training and stackable crafting output. Native limits still apply. Material discovery, combat material loot, gathering yield and art learning have separate controls.
+- **NPCs** can keep their age at the monthly tick. This rule uses the selected NPC's ID and stays out of exported cheat profiles. Favorite protection guards the normal Kill routine. It cannot revive dead characters or guarantee survival through every scripted event.
+- **Inventory** adds equipped repair, material stack actions and filters. **Teleport** offers ten named slots and an alphabetical list of saved destinations.
+- **Profiles** previews differences. Save into a free slot or confirm Overwrite Profile. Loading replaces the selected categories. Quality of Life, Fast Progression and Sandbox are optional starting points.
+- **Active Cheats** highlights modified rates, supports group resets and opens related pages where a match is available. Settings includes a shortcut reference and layout reset.
+
+- Undo and redo now work without first visiting Builds. Reopen the editor after a restore.
+- The home strip shows up to five recent actions. Hover over shortened names for the full label.
+- Reuse material definitions and read rate settings without allocating a string for each comparison. Compute creation details only while visible.
+
 ## 1.0.1 Stable
 
 - Open Essentials for common edits. Search by alias or label, revisit recent queries and optionally resume the last page.
