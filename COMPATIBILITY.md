@@ -2,10 +2,18 @@
 
 | Ascension Sandbox for Windows x64 | Ascension Menu |
 | --- | --- |
-| 0.14.9 | [1.0.4 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.4) |
+| 0.14.9 | [1.0.5 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) |
 | 0.14.8 | [1.0.2 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) |
 
 The installer requires the x64 .NET 10 Runtime. Each version checks the exact game files before patching. Keep the original files and installation records with their own version. Other builds and combinations with DLL mods are unverified.
+
+## 1.0.5 on game 0.14.9
+
+- Six automated in-game scenarios recorded 725 passing checks including repeats. Pill Management ran at 1280×720 and 1920×1080. Quick Menu ran at 1366×768, recovery and buffs at 1600×900, the previous feature suite at 1920×1080 and profiles at 2560×1440. All runs were windowed.
+- Checks covered independent switches, mixed effects, grade separation, repeated use, NPC isolation, save serialization, clearing, Quick Menu actions and search. In the base game, Immortal Conversion alone did not add a dose. A mixed pill with Foundation Repair did.
+- Verified the archive manifest, upgrade from 1.0.4 after restore, restoration of both original DLLs and reinstall. Three scenarios ran from the extracted archive. Meridian combinations, fullscreen and performance benchmarks were not retested for this release.
+
+- Separately tested merging the v1.0.5 ZIP directly over v1.0.4 on 0.14.9. The original DLLs, settings, character preset, build and cheat profile retained their hashes. All three deployed DLLs matched the restore-first installation. The 1366×768 pill run passed 134 checks and Restore returned both game DLLs to their original hashes.
 
 ## 1.0.4 on game 0.14.9
 

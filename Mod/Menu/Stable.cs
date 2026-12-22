@@ -46,7 +46,7 @@ public sealed partial class Editor {
  internal static void Care101(World w,Character c){if(config.People.TryGetValue(w.Seed+"-"+c.Id,out var ids)&&ids!=null)foreach(var id in ids)if(w.Find(id) is Character n&&n.Alive){n.Body.Heal(10000);n.Body.Bleeding=0;}}
  sealed partial class Manager {
   static string Terms101(string name)=>name switch{
-   "Character"=>"status effects buffs debuffs bleeding injury heal freeze pills discard undo",
+   "Character"=>"status effects buffs debuffs bleeding injury heal freeze pills pill management overview reset pill tolerance purge pill toxicity toxin potency discard undo",
    "Settings"=>"help controls keys keyboard shortcuts hotkeys reset layout",
    "Events"=>"mourning inspiration occasions hosting joy gifts",
    "Sect Empire"=>"recruitment tournament protector house consort",

@@ -99,6 +99,52 @@ public sealed partial class Editor {
   var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
   if(which!=null){
    Press("World");
+   if(which=="pills105"){
+    Group("Player","Character");
+    Tick("Pill Management");Tick("View Tolerance Details");
+    var pill=new Item{Kind=ItemKind.Pill,Name="Test Pill",Grade=3,Effects=[
+     new Effect{Type=EffectType.LifespanExtend,Magnitude=5},
+     new Effect{Type=EffectType.FoundationRepair,Magnitude=10}]};
+    c.PillTolerance.Clear();c.PillToxin=0;
+    void Dose(Character target)=>ItemUse.ApplyPill(world,target,pill,quiet:true);
+    Dose(c);
+    double original=ItemUse.ToleranceFactor(c,pill);
+    Assert(original<1&&c.PillTolerance.Count==2&&c.PillToxin>0,"pill baseline and mixed effects");
+    pill.Grade=4;Assert(ItemUse.ToleranceFactor(c,pill)==1,"independent grade");pill.Grade=3;
+    c.PillToxin=65;
+    Tick(Stacks.Tolerance105);
+    Assert(ItemUse.ToleranceFactor(c,pill)==1&&PillToxicity.Factor(c)==.75,"tolerance only");
+    Tick(Stacks.Toxin105);c.PillToxin=95;Dose(c);Dose(c);
+    Assert(c.PillTolerance.Values.All(v=>v==1)&&c.PillToxin==95&&PillToxicity.Of(c,pill)==0&&
+     PillToxicity.Factor(c)==1&&PillToxicity.BreakthroughPenalty(c)==0,"blocked doses and penalties");
+    Assert(Find<Label>("PillDetails105").Text.Contains("Lifespan")&&Find<Label>("PillOverview105").Text.Contains("100%"),"pill overview and details");
+    Dose(opponent);Assert(ItemUse.ToleranceFactor(opponent,pill)<1&&PillToxicity.Of(opponent,pill)>0,"NPC pill rules unchanged");
+    var loaded=SaveSystem.Deserialize(SaveSystem.Serialize(world)).Player;
+    Assert(Stacks.NoToxin105(loaded)&&Stacks.NoTolerance105(loaded)&&loaded.PillTolerance.Count==2&&loaded.PillToxin==95,"pill save round trip");
+    Tick(Stacks.Tolerance105,false);
+    Assert(ItemUse.ToleranceFactor(c,pill)==original&&PillToxicity.Factor(c)==1,"toxicity only");
+    Tick(Stacks.Toxin105,false);
+    Assert(PillToxicity.Factor(c)<1&&PillToxicity.BreakthroughPenalty(c)>0,"toxin penalty restored");
+    Press("Reset Pill Tolerance");Assert(c.PillTolerance.Count==0&&c.PillToxin==95,"reset tolerance only");
+    Press("Purge Pill Toxicity");Assert(c.PillToxin==0,"purge toxicity");
+    Dose(c);Assert(c.PillTolerance.Count==2&&c.PillToxin>0,"normal accumulation resumes");
+    foreach(int shortcut in new[]{13,14,15,16})Run9(game,c,shortcut);
+    Assert(Stacks.NoTolerance105(c)&&Stacks.NoToxin105(c)&&c.PillToxin==0&&c.PillTolerance.Count==0,"four pill quick actions");
+    Run9(game,c,13);Run9(game,c,14);
+    pill.Grade=1;
+    pill.Effects=[new Effect{Type=EffectType.ImmortalConversion,Magnitude=1}];
+    Dose(c);Assert(c.PillTolerance.Count==0,"standalone conversion follows game rules");
+    pill.Effects.Add(new Effect{Type=EffectType.FoundationRepair,Magnitude=1});
+    Dose(c);Assert(c.PillTolerance.Count==2,"mixed conversion counted");
+    Tick("Pill Management",false);
+    filter.Text="No Pill Toxicity";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);
+    Assert(Find<Label>("PillOverview105").IsVisibleInTree(),"search reveals pill controls");
+    filter.Text="";filter.EmitSignal(LineEdit.SignalName.TextChanged,"");
+    Group("Player","Character");Tick("Pill Management");Tick("View Tolerance Details");
+    var scroll105=(ScrollContainer)tabs.GetTabControl(tabs.CurrentTab);
+    game.GetTree().CreateTimer(.4).Timeout+=()=>scroll105.EnsureControlVisible(Find<Label>("PillDetails105"));
+    GD.Print("PASS pills105 complete");return;
+   }
    if(which=="new104"){
     Group("People","Relationships");Tick("Closeness & pins");Press("Reconnect & Ease Envy");Press("Import Game Pins to Favorites");Tick("Secrets & trust");Tick("Protect My Secrets");Tick("Sworn circle & reunions");
     Assert(Stacks.Has(c,"Protect My Secrets"),"secret guard");

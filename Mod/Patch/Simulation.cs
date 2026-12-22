@@ -126,6 +126,21 @@ static class Simulation {
   After("BeastShifting","Part","PartSeven");
   After("Combatant","get_InBeastForm","ShiftSeven");
   After("Combatant","get_BeastFormWhole","ShiftSeven");
+  // Keep the original counters intact while the corresponding rule is active.
+  void PillReturn(string owner,string method,int arity,string check,double value){
+   var fn=T(m,owner).Methods.Single(f=>f.Name==method&&f.Parameters.Count==arity);
+   if(fn.ReturnType.MetadataType!=MetadataType.Double||fn.Parameters[0].ParameterType.Name!="Character")
+    throw new InvalidOperationException("Unsupported pill method: "+method);
+   var il=fn.Body.GetILProcessor();var first=fn.Body.Instructions.First();
+   foreach(var op in new[]{il.Create(OpCodes.Ldarg_0),il.Create(OpCodes.Call,Six(check)),
+     il.Create(OpCodes.Brfalse,first),il.Create(OpCodes.Ldc_R8,value),il.Create(OpCodes.Ret)})
+    il.InsertBefore(first,op);
+  }
+  PillReturn("ItemUse","ToleranceFactor",3,"NoTolerance105",1);
+  PrefixSix("ItemUse","BuildTolerance","NoTolerance105",[0]);
+  PillReturn("PillToxicity","Of",2,"NoToxin105",0);
+  PillReturn("PillToxicity","Excess",1,"NoToxin105",0);
+  PrefixSix("PillToxicity","Take","NoToxin105",[1],true);
   PrefixSix("InsightPills","SpendMonth","Freeze102",[0]);
   var convert=T(m,"ImmortalQi").Methods.Single(x=>x.Name=="Convert");
   convert.Body.SimplifyMacros();

@@ -54,6 +54,7 @@ public sealed partial class Editor {
    if(term==""){
     if(!config.Motion)return;box.Modulate=new Color(1,1,1,.78f);box.CreateTween().TweenProperty(box,"modulate",Colors.White,.14);return;
    }
+   if(name=="Character")RevealPills105(box,term);
    var target=box.FindChildren("*","Control",true,false).OfType<Control>().Where(c=>Caption9(c).Contains(term,StringComparison.OrdinalIgnoreCase)).OrderByDescending(c=>Caption9(c).Equals(term,StringComparison.OrdinalIgnoreCase)?2:c is Button?1:0).FirstOrDefault();
    if(target==null)return;
    Callable.From(()=>{if(!GodotObject.IsInstanceValid(target)||!target.IsVisibleInTree())return;

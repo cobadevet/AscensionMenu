@@ -57,7 +57,7 @@ public sealed partial class Editor {
    if(key.StartsWith("Keep age #"))return "NPCs";
    if(key.StartsWith("Gather x"))return "World Editor";
    if(key.StartsWith("Auto ")||key.StartsWith("Minimum #")||key.StartsWith("Lock ")||key is "Protect favorite NPCs" or "Care for Favorites" or "Maintain Lifespan" or "Pause Automation")return "Automation";
-   if(key is "Sustain pill buffs" or "Immortal" or "Qi" or "Damage shield")return "Character";
+   if(key is Stacks.Tolerance105 or Stacks.Toxin105 or "Sustain pill buffs" or "Immortal" or "Qi" or "Damage shield")return "Character";
    if(key is "Damage" or "Speed" or "Defense" or "Dodge" or "Crit" or "Slay" or "Recharge" or "Win")return "Combat";
    if(key=="Cultivation speed")return "Cultivation";
    var term=key.Split(" = ")[0];
@@ -83,7 +83,7 @@ public sealed partial class Editor {
     status.Text=items.Count==0?"No tracked conditions":string.Join("   •   ",items);
    }
    Draw();box.VisibilityChanged+=()=>{if(box.IsVisibleInTree())Draw();};
-   Switch(box,"Sustain pill buffs","Freeze active Insight and Immortal pill timers until disabled.");
+   Pills105(page);
    var pick=Pick(box,"Recovery",new[]{"Bleeding","Blood loss","Injuries","All three"},0);
    ActionButton(box,"Treat Selected",()=>{
     if(pick.Selected is 0 or 3)hero.Body.Bleeding=0;

@@ -23,8 +23,8 @@ using Attr=Cultivation.Sim.Characters.Attributes;
 namespace AscensionMenu;
 public sealed partial class Editor {
 
- static readonly string[] Actions9={"Disabled","Immortality","Infinite Qi","Damage Shield","One Hit Kill","Instant Win","No Cooldowns","Heal Body","+10k Stones","Restore Qi","Restore Dao Heart","Always Dodge","Survive Trials"};
- static bool? State9(Character c,int i)=>i switch{1=>c.AscensionImmortal,2=>c.AscensionQi,3=>c.Body.AscensionShield,4=>c.ModSlay,5=>c.ModWin,6=>c.ModRecharge,11=>c.ModDodge,12=>c.ModSurvive,_=>null};
+ static readonly string[] Actions9={"Disabled","Immortality","Infinite Qi","Damage Shield","One Hit Kill","Instant Win","No Cooldowns","Heal Body","+10k Stones","Restore Qi","Restore Dao Heart","Always Dodge","Survive Trials",Stacks.Tolerance105,Stacks.Toxin105,"Reset Pill Tolerance","Purge Pill Toxicity"};
+ static bool? State9(Character c,int i)=>i switch{1=>c.AscensionImmortal,2=>c.AscensionQi,3=>c.Body.AscensionShield,4=>c.ModSlay,5=>c.ModWin,6=>c.ModRecharge,11=>c.ModDodge,12=>c.ModSurvive,13 or 14=>Stacks.Has(c,Actions9[i]),_=>null};
  static string Run9(Control game,Character c,int i){
   if(SaveSystem.WritingOut||!c.Alive||game.GetType().GetProperty("Player").GetValue(game)!=c)return "Unavailable while saving or switching characters.";
   switch(i){
@@ -33,7 +33,14 @@ public sealed partial class Editor {
    case 7:c.Body.Heal(10000);c.Body.Bleeding=0;c.Body.Blood=100;break;
    case 8:if(c.SpiritStones>long.MaxValue-10000)return "Stone limit reached.";c.SpiritStones+=10000;break;
    case 9:c.ActiveState.Qi=c.ActiveState.QiRequired;break;case 10:c.DaoHeart=100;break;
-   case 11:c.ModDodge^=true;break;case 12:c.ModSurvive^=true;break;default:return "Choose a shortcut in Settings.";
+   case 11:c.ModDodge^=true;break;case 12:c.ModSurvive^=true;break;
+   case 13:case 14:
+    var rules=(c.ModFive??[]).ToHashSet();
+    if(!rules.Add(Actions9[i]))rules.Remove(Actions9[i]);
+    c.ModFive=rules.ToArray();break;
+   case 15:c.PillTolerance.Clear();break;
+   case 16:c.PillToxin=0;break;
+   default:return "Choose a shortcut in Settings.";
   }
   game.GetType().GetMethod("Refresh",Type.EmptyTypes)?.Invoke(game,null);
   return Actions9[i]+(State9(c,i) is bool on?(on?" enabled":" disabled"):" applied");
@@ -66,7 +73,7 @@ public sealed partial class Editor {
    b.SetDragForwarding(Callable.From<Vector2,Variant>(pos=>{b.SetDragPreview(new Label{Text=Actions9[id]});return "quick:"+place;}),
     Callable.From<Vector2,Variant,bool>((pos,data)=>data.AsString().StartsWith("quick:")),
     Callable.From<Vector2,Variant>((pos,data)=>{if(!int.TryParse(data.AsString()[6..],out int src)||src<0||src>=slots.Length)return;(slots[src],slots[place])=(slots[place],slots[src]);config.Quick=slots;Store();foreach(var draw in refresh)draw();}));
-   void Draw(){id=slots[place];var on=State9(c,id);b.Text=Actions9[id]+(on==null?"":on.Value?"   ON":"   OFF");b.Modulate=new Color(on==true?"8ee7ba":"f4d79a");}
+   void Draw(){id=slots[place];var on=State9(c,id);b.TooltipText=Actions9[id];b.Text=(id switch{13=>"No tolerance",14=>"No toxicity",15=>"Reset tolerance",16=>"Purge toxicity",_=>Actions9[id]})+(on==null?"":on.Value?"   ON":"   OFF");b.Modulate=new Color(on==true?"8ee7ba":"f4d79a");}
    refresh.Add(Draw);Draw();
   }
   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});

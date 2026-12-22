@@ -156,6 +156,7 @@ public sealed partial class Editor {
    }
    jump=tag=>{var pair=tag.Split('|',2);var name=pair[0];var g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(name));if(g<1)return;search.Text="";ChooseGroup(g,name);
     if(pair.Length==2&&tabs.GetTabControl(tabs.CurrentTab) is ScrollContainer box){
+     if(name=="Character")RevealPills105(box,pair[1]);
      var b=box.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b.Text==pair[1]);
      if(b!=null)Callable.From(()=>{if(GodotObject.IsInstanceValid(b)&&b.IsInsideTree()){box.EnsureControlVisible(b);b.GrabFocus();}}).CallDeferred();
     }};

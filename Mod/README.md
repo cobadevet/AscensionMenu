@@ -1,4 +1,4 @@
-# Ascension Menu 1.0.4
+# Ascension Menu 1.0.5
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.9 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
@@ -51,6 +51,22 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
+## Pill Management in 1.0.5
+
+Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.
+
+| Control | What it does |
+| --- | --- |
+| **Reset Pill Tolerance** | Clear all stored dose counts once. The next eligible dose starts a new count. |
+| **No Pill Tolerance** | Ignore existing counts and stop new ones. Switch off to resume from the stored counts. |
+| **Purge Pill Toxicity** | Remove accumulated toxins once without changing tolerance. |
+| **No Pill Toxicity** | Block new pill toxins and their penalties. Existing toxins still decay naturally. |
+| **Pill Overview** | Check stored toxicity, its effect on potency and the breakthrough penalty. Expand **View Tolerance Details** for doses and potency by effect and grade. |
+
+**Sustain pill buffs** now sits in the same section. Right-click either new switch or either clearing action to pin it to Home. Shift + right-click assigns it to an empty Quick Menu slot. Reset and Purge apply immediately. Disabling a switch does not undo a reset or purge.
+
+Tolerance and toxicity are separate. Other limits such as grade, affinity and strain still apply. The overview shows each modifier separately.
+
 ## Changes in 1.0.4
 
 Open **Insert → All Tools** and expand the section you need. The new sections load on demand. Essentials and Quick Menu keep their existing layouts.
@@ -90,7 +106,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Earlier releases
 
-The following notes describe earlier versions. Use the controls above for 1.0.4.
+The following notes describe earlier versions. Use the controls above for 1.0.5.
 
 ## New in 1.0.1
 
