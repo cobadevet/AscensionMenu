@@ -1,5 +1,14 @@
 # Release history
 
+## 1.0.3 Stable
+
+- **Game compatibility** — The installer verifies both Windows x64 assemblies from Ascension Sandbox 0.14.9. It preserves the original ReadyToRun files and writes managed copies for the mod. The first launch may take longer. Run `Mod/Restore.cmd` to restore the original files.
+- **Avatars** — The realm override applies to the shared calculation. The game still applies its rule for each avatar's retained realm.
+- **Archives** — The newest snapshots appear first. Opening Archives refreshes the list, even when it was empty when you opened the menu. Use **Refresh Archives** to update the list without switching pages.
+- **Settings** — Installation diagnostics now identify 0.14.9. **Public Releases** opens the GitHub releases page.
+
+[Upgrade instructions](README.md#install-or-update) · [Test coverage](COMPATIBILITY.md) · [VirusTotal report](https://www.virustotal.com/gui/file/7b2d2da00fcf7433a40c343070db0a21413a2e92f3f0b8cdbde702d6fb85aa5e)
+
 ## 1.0.2 Stable
 
 - **Creation** projects the seven starting attributes from the selected gifts and lists root affinities separately. Exact mode overrides ordinary starting bonuses. Stacked builds use the entered values as a base. Journey events, equipment and later effects can change the result.

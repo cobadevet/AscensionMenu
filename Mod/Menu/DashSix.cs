@@ -72,7 +72,11 @@ public sealed partial class Editor {
    ActionButton(p,"Export Preset",()=>{var d=Attr.Names.ToDictionary(n=>n,n=>hero.Attributes.Get(n));foreach(var power in powers)d[power.Name]=(bool)power.GetValue(hero)?1:0;d["Shield"]=hero.Body.AscensionShield?1:0;File.WriteAllText(PathSix(),JsonSerializer.Serialize(d));return "Exported "+Path.GetFileName(PathSix());},false);
    Risk(p,"Import Preset",()=>{var file=PathSix();if(!File.Exists(file)||new FileInfo(file).Length>16384)return "Missing or oversized preset.";var d=JsonSerializer.Deserialize<Dictionary<string,int>>(File.ReadAllText(file));if(d==null||!Attr.Names.All(n=>d.TryGetValue(n,out var v)&&v>=1&&v<=999999))return "Invalid attributes.";foreach(var n in Attr.Names)typeof(Attr).GetProperty(n).SetValue(hero.Attributes,d[n]);foreach(var flag in powers)if(d.TryGetValue(flag.Name,out var x))flag.SetValue(hero,x==1);hero.Body.AscensionShield=d.GetValueOrDefault("Shield")==1;return "Imported preset.";});
    p=Page("Archives");Header(p,"LOCAL BACKUPS");var dir=Path.Combine(Storage,"Snapshots");
-   var file=Search(p,"ArchiveSix","Find a snapshot…",Directory.Exists(dir)?Directory.EnumerateFiles(dir,"*.json").OrderDescending():Enumerable.Empty<string>(),x=>Path.GetFileName(x)+"   /   "+(new FileInfo(x).Length/1048576d).ToString("0.0")+" MB");
+   IEnumerable<string> Archives(){
+    if(!Directory.Exists(dir))yield break;
+    foreach(var path in Directory.EnumerateFiles(dir,"*.json").OrderByDescending(File.GetLastWriteTimeUtc))yield return path;
+   }
+   var file=Search(p,"ArchiveSix","Find a snapshot…",Archives(),x=>Path.GetFileName(x)+"   /   "+(new FileInfo(x).Length/1048576d).ToString("0.0")+" MB");
    Risk(p,"Restore to Empty Slot",()=>Restore10(Require(file())));
    Note(p,"Writes a separate, empty native slot for the same world. Open Save Slots to load it. Existing slots stay intact.");
    ActionButton(p,"Verify Snapshot",()=>{var w=SaveSystem.Deserialize(File.ReadAllText(Require(file())));return "Readable archive   /   "+w.Player?.FullName+"   •   "+w.Date;},false);

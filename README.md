@@ -4,9 +4,9 @@
 
 **An English-language character editor and in-game toolkit for Ascension Sandbox**
 
-![Release](https://img.shields.io/badge/Stable-v1.0.2-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.8-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
+![Release](https://img.shields.io/badge/Stable-v1.0.3-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.9-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
 
-**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.2/AscensionMenu-1.0.2-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/af6935585ac21093562451a4a3d7fcfd28a23cd1a5a1b305863060f3d6d872eb)
+**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.3/AscensionMenu-1.0.3-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.3) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/7b2d2da00fcf7433a40c343070db0a21413a2e92f3f0b8cdbde702d6fb85aa5e)
 
 </div>
 
@@ -14,14 +14,23 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 [Install or update](#install-or-update) · [Controls](#controls-and-navigation) · [First edit](#your-first-edit) · [Features](#what-you-can-do) · [Screenshots](#screenshots) · [Verification](#download-verification) · [Help](#help-and-recovery)
 
+## What's new in v1.0.3
+
+- **Game compatibility** — The installer verifies both Windows x64 assemblies from Ascension Sandbox 0.14.9. It preserves the original ReadyToRun files and writes managed copies for the mod. The first launch may take longer. Run `Mod/Restore.cmd` to restore the original files.
+- **Avatars** — The realm override applies to the shared calculation. The game still applies its rule for each avatar's retained realm.
+- **Archives** — The newest snapshots appear first. Opening Archives refreshes the list, even when it was empty when you opened the menu. Use **Refresh Archives** to update the list without switching pages.
+- **Settings** — Installation diagnostics now identify 0.14.9. **Public Releases** opens the GitHub releases page.
+
+**Still playing 0.14.8?** Use [Ascension Menu v1.0.2](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) for that build.
+
 ## Install or update
 
-**Supported build** · Ascension Sandbox **0.14.8** on **Windows x64**. The installer uses the [Microsoft .NET 10 Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). No SDK is needed to play.
+**Supported build** · Ascension Sandbox **0.14.9** on **Windows x64**. The installer uses the [Microsoft .NET 10 Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). No SDK is needed to play.
 
-1. Back up your saves and close the game. Download **AscensionMenu-1.0.2-win-x64.zip** from the link above. GitHub's automatic source archives are for developers.
-2. **Upgrading?** Run the previous `Mod/Restore.cmd` first, copy the old Mod folder for safekeeping and preserve `Mod/Original`.
-3. Extract the ZIP into the game directory. Check that `Mod` and `AscensionSandbox.exe` sit side by side. Merge the folder when upgrading.
-4. Run `Mod/Install.cmd` and wait for **Installed** followed by a hash. Start the game normally.
+1. Close the game and back up your saves. If you are moving from 0.14.8, keep the old game directory and its entire `Mod` folder together as a backup.
+2. Extract [Ascension Sandbox 0.14.9 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.9 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
+3. Download **AscensionMenu-1.0.3-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
+4. Run `Mod/Install.cmd` and wait for **Installed** followed by a hash. Launch the game normally. When opening an older save, keep the original and save to a separate slot.
 
 ## Controls and navigation
 
@@ -45,7 +54,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 3. Click **Apply Attributes** to commit. To try a temporary override, search for **Auto Heal** and turn it on. Check **Active Cheats** to turn it off again.
 4. Save to a separate slot. Build history excludes inventory, money, NPCs and world changes. For those changes, use an independent save or **All Tools → System → Archives → Restore to Empty Slot** and load that slot from the game.
 
-![Essentials at 1280 × 720 with shortcuts and recent actions](overview.png)
+![Essentials at 1920 × 1080 with shortcuts and recent actions](overview.png)
 
 ## What you can do
 
@@ -64,24 +73,12 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
-<details>
-<summary><strong>Explore the changes in v1.0.2</strong></summary>
-
-- **Creation** projects the seven starting attributes from the selected gifts and lists root affinities separately. Exact mode overrides ordinary starting bonuses. Stacked builds use the entered values as a base. Journey events, equipment and later effects can change the result.
-- **Character** groups status recovery, attribute resets and combined protection edits behind optional sections. The timer switch applies to active Insight and Immortal pills. Undo covers the build portion of a combined edit.
-- **Player → Automation → More rates** adjusts positive opinion toward your character, Dharma XP, Weapon Body training and stackable crafting output. Native limits still apply. Material discovery, combat material loot, gathering yield and art learning have separate controls.
-- **NPCs** can keep their age at the monthly tick. This rule uses the selected NPC's ID and stays out of exported cheat profiles. Favorite protection guards the normal Kill routine. It cannot revive dead characters or guarantee survival through every scripted event.
-- **Inventory** adds equipped repair, material stack actions and filters. **Teleport** offers ten named slots and an alphabetical list of saved destinations.
-- **Profiles** previews differences. Save into a free slot or confirm Overwrite Profile. Loading replaces the selected categories. Quality of Life, Fast Progression and Sandbox are optional starting points.
-- **Active Cheats** highlights modified rates, supports group resets and opens related pages where a match is available. Settings includes a shortcut reference and layout reset.
-
-
-</details>
+[View the full changelog](CHANGELOG.md)
 
 ## Screenshots
 
 <details>
-<summary><strong>Quick Menu · 1280 × 720</strong></summary>
+<summary><strong>Quick Menu · 1366 × 768</strong></summary>
 
 ![Quick Menu during play](quick.png)
 
@@ -98,7 +95,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 
 The installer uses Mono.Cecil to patch two local game assemblies. The release contains the mod, its source, the installer and a file manifest. Game assemblies and player saves are excluded.
 
-**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/af6935585ac21093562451a4a3d7fcfd28a23cd1a5a1b305863060f3d6d872eb)** · At upload, **0 of 41** reporting vendors flagged the ZIP. Webroot reported **Undetected**. Another 25 timed out, six could not process the format and two returned errors. Results can change. The report covers this archive. Extracted files have separate hashes.
+**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/7b2d2da00fcf7433a40c343070db0a21413a2e92f3f0b8cdbde702d6fb85aa5e)** · At upload, **0 of 68** reporting vendors flagged the ZIP. Webroot reported **Undetected**. Six additional vendors could not process this file type. Results can change. The report covers this archive. Extracted files have separate hashes.
 
 <details>
 <summary><strong>Compare your ZIP with the scanned file</strong></summary>
@@ -106,13 +103,13 @@ The installer uses Mono.Cecil to patch two local game assemblies. The release co
 Run this command in PowerShell from your download folder.
 
 ```powershell
-Get-FileHash .\AscensionMenu-1.0.2-win-x64.zip -Algorithm SHA256
+Get-FileHash .\AscensionMenu-1.0.3-win-x64.zip -Algorithm SHA256
 ```
 
 Expected SHA-256
 
 ```text
-af6935585ac21093562451a4a3d7fcfd28a23cd1a5a1b305863060f3d6d872eb
+7b2d2da00fcf7433a40c343070db0a21413a2e92f3f0b8cdbde702d6fb85aa5e
 ```
 
 </details>

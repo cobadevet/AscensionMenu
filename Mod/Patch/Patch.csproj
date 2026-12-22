@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><PackageReference Include="Mono.Cecil" Version="0.11.6"/></ItemGroup><PropertyGroup>
-  <Version>1.0.2</Version>
+  <Version>1.0.3</Version>
   <AssemblyTitle>Ascension Menu Installer</AssemblyTitle>
   <Company>cobadevet</Company>
   <Product>Ascension Menu</Product>
-  <Description>Local installer for Ascension Sandbox 0.14.8</Description>
+  <Description>Local installer for Ascension Sandbox 0.14.9</Description>
   <RepositoryUrl>https://github.com/cobadevet/AscensionMenu</RepositoryUrl>
-  <AssemblyVersion>1.0.2.0</AssemblyVersion>
-  <FileVersion>1.0.2.0</FileVersion>
+  <AssemblyVersion>1.0.3.0</AssemblyVersion>
+  <FileVersion>1.0.3.0</FileVersion>
 </PropertyGroup>
 </Project>
 

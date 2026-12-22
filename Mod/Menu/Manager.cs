@@ -137,7 +137,8 @@ public sealed partial class Editor {
   }
   // Keep large worlds responsive by populating a limited, searchable page.
   static Func<T> Search<T>(Node page,string id,string hint,IEnumerable<T> data,Func<T,string> label,Action<T> changed=null) where T:class{
-   var entries=data.Select(v=>(v,text:label(v))).OrderBy(x=>x.text).ToArray();
+   var entries=data.Select(v=>(v,text:label(v))).ToArray();
+   if(id!="ArchiveSix")entries=entries.OrderBy(x=>x.text).ToArray();
    var filter=Add(page,new LineEdit{Name=id+"Search",PlaceholderText=hint,ClearButtonEnabled=true});
    var pick=Add(page,new OptionButton{Name=id+"Pick",FitToLongestItem=false,ClipText=true});
    var footer=Row(page);var count=Add(footer,Text("","94c9ba"));Grow(count);
@@ -152,6 +153,15 @@ public sealed partial class Editor {
    Add(footer,Btn("Previous",()=>{offset=Math.Max(0,offset-80);Draw();}));
    Add(footer,Btn("Next",()=>{if(offset+80<found.Length){offset+=80;Draw();}}));
    filter.TextChanged+=q=>{if(id is "WhichAvatar" or "Estate" or "Machine" or "TreasureFive" or "GuEdit" or "WildFire" or "GateSix" or "StormSix" or "RingSix" or "Captive")entries=data.Select(v=>(v,text:label(v))).OrderBy(x=>x.text).ToArray();found=entries.Where(x=>x.text.Contains(q.Trim(),StringComparison.OrdinalIgnoreCase)).ToArray();offset=0;Draw();};
+   if(id=="ArchiveSix"){
+    void RefreshArchives(){
+     entries=data.Select(v=>(v,text:label(v))).ToArray();
+     found=entries.Where(x=>x.text.Contains(filter.Text.Trim(),StringComparison.OrdinalIgnoreCase)).ToArray();
+     offset=0;Draw();
+    }
+    filter.VisibilityChanged+=()=>{if(filter.IsVisibleInTree())RefreshArchives();};
+    Add(footer,Btn("Refresh Archives",RefreshArchives));
+   }
    pick.ItemSelected+=_=>changed?.Invoke(Current());Draw();return Current;
   }
   sealed record Product(string Title,Func<double,Item> Make);

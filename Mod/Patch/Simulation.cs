@@ -182,7 +182,7 @@ static class Simulation {
   var wp=wheel.GetILProcessor();var startWheel=wheel.Instructions.First();var again=wp.Create(OpCodes.Pop);
   foreach(var op in new[]{wp.Create(OpCodes.Ldarg_0),wp.Create(OpCodes.Ldarg_1),wp.Create(OpCodes.Ldarg,wheel.Method.Parameters.Last()),wp.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name=="BeastChoice"))),wp.Create(OpCodes.Dup),wp.Create(OpCodes.Brfalse,again),wp.Create(OpCodes.Ret),again})wp.InsertBefore(startWheel,op);
   After("GuPlaces","AttackFactor","GuAttack");After("GuPlaces","SenseFactor","GuSense");
-  After("Avatars","Max","AvatarMax");After("Avatars","RealmOf","Projection");After("Avatars","QiShareOf","Share");
+  After("Avatars","Max","AvatarMax");After("Avatars","RealmOf","Projection",1);After("Avatars","QiShareOf","Share");
   After("AbodeRooms","Space","SpaceFive");After("Reincarnation","Budget","BudgetFive");
   After("GuRearing","SuccessChance","BreedFive",2);After("GuRearing","SuccessChance","BreedFive",3);
    

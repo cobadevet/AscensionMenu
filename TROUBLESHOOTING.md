@@ -1,5 +1,9 @@
 # Troubleshooting
 
+**Moving from 0.14.8?** Keep that game folder and its mod together. Install 1.0.3 in a clean 0.14.9 directory. Using 0.14.8 files in the new installation will fail the build check.
+
+**Snapshot missing?** Open All Tools → System → Archives and choose Refresh Archives. Clear the search field to see the newest snapshot first.
+
 **Install stopped.** Check the game version, the x64 .NET 10 runtime and the folder layout. Mod and AscensionSandbox.exe belong in the same folder. Keep Mod/Original intact. An unknown assembly hash stops installation.
 
 **No menu.** Use F1 during point-buy creation or Insert after loading a character. Leave text fields first. Check Settings for remapped actions. Upgrades can retain F2 for Quick Menu.

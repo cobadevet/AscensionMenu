@@ -1,12 +1,12 @@
-# Ascension Menu 1.0.2 Stable
+# Ascension Menu 1.0.3
 
-Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
+Unofficial English single-player mod for Ascension Sandbox **0.14.9 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
 ## Install or update
 
 1. Close the game. Verify the downloaded archive against the SHA-256 published separately by the author. Review the source and scan the extracted files before running anything.
 2. Install Microsoft's .NET 10 Runtime for Windows x64 if missing. The installer runs through dotnet. No administrator access is requested.
-3. Extract the Mod folder beside AscensionSandbox.exe. Keep the folder name. For an upgrade, run the previous Restore.cmd first, keep a copy of the old Mod folder and merge the new files. Never overwrite or remove Mod/Original.
+3. For a game update, use a fresh 0.14.9 game directory. Keep the old game and its Mod/Original together in a separate backup. Extract the new Mod folder beside AscensionSandbox.exe. Never mix Original folders or installation records between game versions.
 4. Run Mod/Install.cmd. A successful install prints Installed followed by a hash. Start the game normally.
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
@@ -51,7 +51,13 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
-## What's new in 1.0.2
+## Changes in 1.0.3
+
+- Supports the Windows x64 ReadyToRun release of Ascension Sandbox 0.14.9. The local installer writes managed copies of the two verified assemblies. First use may require more compilation time. Restore.cmd returns the original optimized files.
+- Avatar realm changes apply to the shared calculation. The game retains its individual avatar realm rule.
+- Archives lists the newest snapshots first and refreshes when opened. Use Refresh Archives to update it manually.
+
+## Changes in 1.0.2
 
 - **Creation** projects the seven starting attributes from the selected gifts and lists root affinities separately. Exact mode overrides ordinary starting bonuses. Stacked builds use the entered values as a base. Journey events, equipment and later effects can change the result.
 - **Character** groups status recovery, attribute resets and combined protection edits behind optional sections. The timer switch applies to active Insight and Immortal pills. Undo covers the build portion of a combined edit.
@@ -63,7 +69,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 
 ## Earlier releases
 
-The following notes describe earlier versions. Use the controls above for 1.0.2.
+The following notes describe earlier versions. Use the controls above for 1.0.3.
 
 ## New in 1.0.1
 
