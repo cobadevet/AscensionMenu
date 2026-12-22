@@ -6,6 +6,20 @@ Ascension Menu is an unofficial English-language mod for single-player journeys.
 
 [Download v1.0.1 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.1) · [Full installation and feature guide](Mod/README.md)
 
+## Controls and navigation
+
+| Control | Action |
+| --- | --- |
+| **F1** | Open the character editor on the point-buy screen. |
+| **Insert** | Open the in-game menu. Fresh installs start on **Essentials**. |
+| **Shift + F2** | Open Quick Menu. Upgrades may retain **F2**. |
+| **Ctrl + F** | Search the open editor. Press **Enter** to open the selected page. |
+| **Ctrl + Z / Ctrl + Y** | Undo or redo supported build edits in the editor while outside text fields. |
+
+Start with **Essentials** for common actions. Open **All Tools** to browse by category or use the star to find favorite pages. Right-click a supported action to pin it to Home. **Shift + right-click** adds it to an empty Quick Menu slot.
+
+For undo and redo, open **Build History** if the shortcuts do not respond. Inventory, currency and world changes require a separate backup.
+
 ## What you can do
 
 | Area | Examples |
@@ -31,7 +45,7 @@ Ascension Menu is an unofficial English-language mod for single-player journeys.
 2. **Create a character or load a save.** For a new character, choose point-buy creation and press **F1**. Select your attributes, gifts and roots, then click **Apply**. For an existing character, go straight to the next step.
 3. **Make your first edit.** Close any game dialogs and press **Insert**. Choose **Backup**, open **Character**, change an attribute such as Luck, review the difference and click **Apply Attributes**. Switches take effect immediately.
 4. **Set up shortcuts.** Press **Ctrl + F** to find a tool. Right-click a supported action to pin it to Home. In **Settings**, choose your Quick Menu actions and click **Apply Controls**. Press **Shift + F2** during play to open them. Upgrades from v0.9 may retain **F2**.
-5. **Undo or recover.** Use **Ctrl + Z** and **Ctrl + Y** inside the editor for supported build edits. Inventory, currency and world changes require a backup. To recover a compatible snapshot, open **All Tools → System → Archives**, select a snapshot and select **Restore to Empty Slot** and confirm, then load that slot through the game.
+5. **Undo or recover.** Use **Ctrl + Z** and **Ctrl + Y** inside the editor for supported build edits. Inventory, currency and world changes require a backup. To recover a compatible snapshot, open **All Tools → System → Archives**, choose a snapshot, select **Restore to Empty Slot** and confirm, then load that slot through the game.
 
 ## Download verification
 
