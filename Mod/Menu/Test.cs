@@ -110,6 +110,25 @@ public sealed partial class Editor {
      void Push(Control modal,string action){
       foreach(var x in modal.FindChildren("*","Button",true,false).OfType<Button>().Where(x=>x.Text==action).ToList())x.EmitSignal(BaseButton.SignalName.Pressed);
      }
+     if(args.Contains("--case=cycle101")){
+      int k=0;long total=0;
+      void Cycle(){
+       try{
+        if(game.GetType().GetField("overlay",Flags).GetValue(game) is Control tutorial&&!tutorial.HasMeta("ascension_mod")){
+         tutorial.GetType().GetMethod("Close").Invoke(tutorial,null);game.GetTree().CreateTimer(.12).Timeout+=Cycle;return;}
+        if(k==200){GD.Print("PASS 100 menu cycles and 100 quick cycles. Mean menu build ms ",total/100);game.GetTree().Quit();return;}
+        bool quick=k%2==1;var sw=System.Diagnostics.Stopwatch.StartNew();
+        var input=new InputEventKey{Pressed=true,Keycode=quick?Key.F2:Key.Insert,ShiftPressed=quick&&config.ShiftQuick};
+        GameInput(game,input);var active=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
+        if(active==null||!active.HasMeta("ascension_mod"))throw new Exception("No menu");
+        if(!quick)total+=sw.ElapsedMilliseconds;
+        GameInput(game,input);k++;
+        if(k%20==0)GD.Print("CYCLE ",k," managed MB ",GC.GetTotalMemory(false)/1048576," nodes ",game.GetTree().GetNodeCount());
+        game.GetTree().CreateTimer(.02).Timeout+=Cycle;
+       }catch(Exception ex){GD.PrintErr("FAIL cycle ",k," ",ex.Message);game.GetTree().Quit();}
+      }
+      Cycle();return;
+     }
      var first=Live();Push(first,"Clear");Push(first,"Apply");
      Assert(Current().AscensionLines==null&&Current().AscensionBodies==null&&Current().Attributes.AscensionBonus==null,"live clear");
      int basic=Current().Attributes.Strength;
@@ -156,20 +175,3 @@ public sealed partial class Editor {
   }catch(Exception ex){GD.PrintErr(ex.ToString());}
  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -38,6 +38,7 @@ public sealed partial class Editor {
    foreach(var (g,b) in entries)if(b.Visible&&!b.Disabled){if(enable)result.Picked.Add(g.Id);else result.Picked.Remove(g.Id);}
    Refresh();
   }
+  Add(header,Btn("Roll One",()=>{var pool=entries.Where(x=>x.box.Visible&&!x.box.Disabled&&!result.Picked.Contains(x.gift.Id)).ToArray();if(pool.Length>0)result.Picked.Add(pool[Random.Shared.Next(pool.Length)].gift.Id);Refresh();}));
   Add(header,Btn("Select All",()=>Change(true)));Add(header,Btn("Clear",()=>Change(false)));
   foreach(var item in items){
    var box=Check(list,item.Name,false);box.TooltipText=item.Hint;box.ClipText=true;

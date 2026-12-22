@@ -169,6 +169,10 @@ static class Simulation {
   After("PuppetWorks","GuardChance","GuardFive");After("PuppetWorks","Upkeep","UpkeepFive");After("PuppetBodies","ControlCap","ControlFive");
   After("Reincarnation","Reincarnate","Reborn");After("Reincarnation","ReincarnateBeast","Reborn");
   After("Processing","Revealed","Recipe");
+  After("Exploration","TravelSpeed","Travel101",2);After("Exploration","SeekChance","Seek101",3);
+  var craft101=T(m,"CraftingSystem").Methods.Single(x=>x.Name=="PlayerActionsTime");
+  var il101=craft101.Body.GetILProcessor();var first101=craft101.Body.Instructions.First();
+  foreach(var op in new[]{il101.Create(OpCodes.Ldarg_1),il101.Create(OpCodes.Ldarg_2),il101.Create(OpCodes.Call,Six("Craft101")),il101.Create(OpCodes.Starg,craft101.Parameters[2])})il101.InsertBefore(first101,op);
   After("ArtStats","Learning","Study10",3);
   After("LifeSystem","HealRate","Recover10",3);
   After("CraftStanding","QualityFactor","Quality10",3);
@@ -233,24 +237,3 @@ static class Simulation {
   After("BloodGifts","Ward","Ward");After("BloodGifts","AtStart","AtStart");
  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

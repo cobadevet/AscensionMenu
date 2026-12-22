@@ -99,11 +99,34 @@ public sealed partial class Editor {
   var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
   if(which!=null){
    Press("World");
-   if(which is "nine" or "overview9" or "undo9" or "profile9" or "active9"){
+   if(which=="years101"){
+    var copy=SaveSystem.Deserialize(SaveSystem.Serialize(world));var who=copy.Player;who.AscensionImmortal=true;
+    who.ModFive=["Auto Heal","Auto Refill Qi","Auto Restore Dao Heart","Lock Stones = 9000"];
+    var start101=copy.Date.TotalMonths;
+    for(int month=1;month<=1200;month++){
+     WorldSimulation.AdvanceMonth(copy);
+     if(month%120==0){WorldSimulation.FinishYear(copy);copy=SaveSystem.Deserialize(SaveSystem.Serialize(copy));Assert(copy.Date.TotalMonths==start101+month&&copy.Player!=null,"simulation and reload year "+month/12);}
+    }
+    return;
+   }
+   if(which=="history101"){var tester=new Manager(game,c,tabs,()=>{});Assert(tester.HistoryTest101(),"25 undo and redo");return;}
+   if(which=="stress101"){
+    var sw=System.Diagnostics.Stopwatch.StartNew();int changes=0;
+    var destinations=new[]{"Character","Combat","Cultivation","Identity","Overview"};
+    for(int i=0;i<500;i++){var name=destinations[i%5];Press(name);if(tabs.GetTabTitle(tabs.CurrentTab)==name)changes++;}
+    Assert(changes==500,"500 page changes");
+    foreach(var term in Enumerable.Range(0,100).Select(i=>new[]{"money","immortal","gear","travel speed","healing"}[i%5])){filter.Text=term;filter.EmitSignal(LineEdit.SignalName.TextChanged,term);}
+    filter.Text="";filter.EmitSignal(LineEdit.SignalName.TextChanged,"");Assert(filter.Text=="","100 queries");
+    bool prev=c.ModDodge;for(int j=0;j<200;j++)Run9(game,c,11);Assert(prev==c.ModDodge,"100 toggle pairs");
+    GD.Print("STRESS actions ms ",sw.ElapsedMilliseconds);return;
+   }
+   if(which is "core101" or "nine" or "overview9" or "undo9" or "profile9" or "active9"){
     Group("Player","Overview");var purse=c.SpiritStones;Press("+10k Stones");Assert(c.SpiritStones==purse+10000,"quick money");
     Group("Player","Automation");Tick("Auto Heal");Tick("Auto Refill Qi");Tick("Auto Restore Dao Heart");
     Set("Lock9",2400);Press("Set Monthly Lock");c.DaoHeart=20;c.Body.Blood=62;Stacks.Month9(world,world.Date.AddMonths(1));
     Assert(c.Body.Blood==100&&c.DaoHeart==100&&c.Attributes.Strength==2400,"monthly lock and care");
+    var baseTravel=Exploration.TravelSpeed(world,c);Set("RateTravelspeed",2);Set("RateCraftingspeed",2);Press("Apply Travel speed Settings");
+    Assert(Math.Abs(Exploration.TravelSpeed(world,c)-2*baseTravel)<.001&&Stacks.Craft101(c,6)==3,"travel and crafting rates");
     var healing10=LifeSystem.HealRate(c,true,world);var art10=ArtStats.Learning(c,default(TechniqueKind),default(TechniqueForm));
     Set("RateArtlearning",2);Set("RateRecovery",2);Press("Apply Art learning Settings");
     Assert(Math.Abs(ArtStats.Learning(c,default(TechniqueKind),default(TechniqueForm))-2*art10)<.001&&art10>0,"native learning multiplier");
@@ -122,7 +145,8 @@ public sealed partial class Editor {
     row9.GetChild<Button>(1).EmitSignal(BaseButton.SignalName.Pressed);Assert(!Stacks.Has(c,"Auto Heal"),"single switch off");Press("OFF");Assert(Stacks.Has(c,"Auto Heal"),"single switch on");
     var restored9=SaveSystem.Deserialize(SaveSystem.Serialize(world));Assert(Stacks.Has(restored9.Player,"Auto Heal")&&Stacks.Income9(restored9.Player,100)==200,"v0.9 world round trip");
     if(which=="profile9"){c.ModFive=null;Group("System","Profiles");Press("Load Cheat Profile");Press("Load Cheat Profile");Assert(Stacks.Has(c,"Auto Heal"),"restore profile");}
-    if(which=="undo9"){var before9=c.Attributes.Luck;Group("Player","Character");Set("PlayerLuck",7777);Press("Apply Attributes");Group("System","Builds");Press("Undo Last Build Edit");Assert(c.Attributes.Luck==before9,"reverse attributes");}
+    if(which=="core101"){var original=c.CoreQuality;Group("Powers","Golden Core");Set("CoreQuality",original==.43?82:43);Press("Apply Golden Core");Assert(c.CoreQuality!=original,"changed core");Group("System","Builds");Press("Undo Last Build Edit");Assert(c.CoreQuality==original,"undo core");return;}
+   if(which=="undo9"){var before9=c.Attributes.Luck;Group("Player","Character");Set("PlayerLuck",7777);Press("Apply Attributes");Group("System","Builds");Press("Undo Last Build Edit");Assert(c.Attributes.Luck==before9,"reverse attributes");}
     if(which=="nine")Group("Player","Automation");
     Group("System","Active Cheats");var before10=c.ModFive?.ToArray()??[];Press("Pause Cheats");Assert((c.ModFive?.Length??0)==0,"pause overrides");Press("Resume Cheats");Assert(before10.SequenceEqual(c.ModFive),"resume overrides");
     Group("Player","Automation");Tick("Pause Automation");c.DaoHeart=31;Stacks.Month9(world,world.Date.AddMonths(1));Assert(c.DaoHeart==31,"suspend care");Tick("Pause Automation",false);
@@ -205,7 +229,7 @@ public sealed partial class Editor {
       Shops.Buy(world,c,shop,good,1);Assert(!shop.Wares.Contains(good)&&funds==c.SpiritStones,"free NPC shop purchase");
       Press("Max Trade Profit");Assert(Shops.Price(world,shop,good,c)>0&&Shops.Offer(world,shop,good,c)>=0,"quotes");
      }
-     Group("System","Active Cheats");Press("Backup");Group("System","Archives");Press("Verify Snapshot");Confirm("Restore to Empty Slot");Assert(File.Exists(Path.Combine(folder,"Test","v10","recovery.sav")),"native snapshot export");
+     Group("System","Active Cheats");Press("Backup");Group("System","Archives");Press("Verify Snapshot");Confirm("Restore to Empty Slot");Assert(File.Exists(Path.Combine(folder,"Test","v101","recovery.sav")),"native snapshot export");
     }
     var archive=SaveSystem.Deserialize(SaveSystem.Serialize(world));Assert(archive.Player.Flame?.Natures.Count==11&&Stacks.Has(archive.Player,"Guaranteed Possession"),"v0.6 world round trip");
     if(which=="six")Group("Powers","Spirit Flames");else Group("Player","Overview");
@@ -289,28 +313,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

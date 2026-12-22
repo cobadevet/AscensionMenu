@@ -84,24 +84,20 @@ public sealed partial class Editor {
    if(actionsPanel==null)return;
    Empty(actionsPanel);Empty(recentPanel);
    if(config.Pins.Count>0)Header(actionsPanel,"PINNED ACTIONS");foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>Pinned9(tag)));}
-   if(recent.Count>0)Header(recentPanel,"RECENTLY USED");
+   if(recent.Count>0){var head=Row(recentPanel);Name(head,"RECENTLY USED");Add(head,Btn("Clear Recent",()=>{recent.Clear();RefreshShortcuts();}));}
    var strip=Row(recentPanel);foreach(var tag in recent.Reverse().Distinct().Take(3)){var bits=tag.Split('|',2);var b=Add(strip,Btn("›  "+bits[1],()=>Pinned9(tag)));Grow(b);b.ClipText=true;b.TooltipText=tag;b.SetMeta("recent10",true);}
   }
   void TrackSix(Button b,string caption){
    string Tag(){for(int i=0;i<tabs.GetTabCount();i++)if(tabs.GetTabControl(i).IsAncestorOf(b))return tabs.GetTabTitle(i)+"|"+caption;return null;}
    b.Pressed+=()=>{var tag=Tag();if(tag==null)return;recent.Enqueue(tag);if(recent.Count>20)recent.Dequeue();RefreshShortcuts();};
    b.GuiInput+=e=>{if(e is InputEventMouseButton{Pressed:true,ButtonIndex:MouseButton.Right}&&Tag() is string tag){
+    if(((InputEventMouseButton)e).ShiftPressed){
+     int id=Array.IndexOf(Actions9,caption=="Restore Health"?"Heal Body":caption);
+     if(id<=0){Status.Text="Only supported quick actions can be assigned.";return;}
+     var q=Bindings9();if(!q.Contains(id)){int free=Array.IndexOf(q,0);if(free<0){Status.Text="All slots are full. Choose a replacement in Settings.";return;}q[free]=id;config.Quick=q;Store();}
+     Status.Text="Available in Quick Menu.";return;}
     if(!config.Pins.Add(tag))config.Pins.Remove(tag);Store();Status.Text=config.Pins.Contains(tag)?"Pinned to Overview.":"Shortcut removed.";RefreshShortcuts();
    }};
   }
  }
 }
-
-
-
-
-
-
-
-
-

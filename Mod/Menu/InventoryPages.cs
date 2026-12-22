@@ -31,7 +31,7 @@ public sealed partial class Editor {
    var page=Page("Equipment");Header(page,"INVENTORY EDITOR");
    var fields=new VBoxContainer();
    void Edit(Item it){
-    Empty(fields);if(it==null)return;
+    Empty(fields);if(it==null)return;Gear101(fields,it);
     var grade=Number(fields,"Grade","EditGrade",it.Grade,1,7);
     var quality=Number(fields,"Quality (%)","EditQuality",it.Quality*100,0,100);
     var values=it.Effects.Select((e,i)=>Number(fields,Words(e.Type),"Effect"+i,e.Magnitude,-999999,999999,0.1)).ToList();
@@ -42,7 +42,7 @@ public sealed partial class Editor {
     });
     ActionButton(fields,"Duplicate Item",()=>{Give(CopyItem(it));return "Added one copy of "+it.Name;});
    }
-   Search(page,"Gear","Search inventory…",hero.Inventory,x=>x.Name+"   #"+x.Id,Edit);Add(page,fields);
+   Search(page,"Gear","Search inventory…",hero.Inventory,x=>x.Name+"   #"+x.Id+"  "+x.Kind+" G"+x.Grade+(config.Protected.Contains(x.Name)?" Favorite":""),Edit);Add(page,fields);
    Header(page,"CUSTOM WEAPON & ARMOR");
    var name=InputLine(page,"Name","Starfall");
    var type=Pick(page,"Item type",new[]{"Weapon","Armor"},0);
@@ -102,4 +102,3 @@ public sealed partial class Editor {
   static void Empty(Node holder){foreach(var n in holder.GetChildren()){holder.RemoveChild(n);n.QueueFree();}}
  }
 }
-

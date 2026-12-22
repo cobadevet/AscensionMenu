@@ -19,10 +19,13 @@ public sealed partial class Editor {
    if(button!=null){button.EmitSignal(BaseButton.SignalName.Pressed);g.GetViewport().SetInputAsHandled();return true;}}
   if(input is InputEventKey{Pressed:true,CtrlPressed:true,Keycode:Key.F}&&sender is Control source&&source.GetType().GetField("overlay",Flags).GetValue(source) is Control overlay&&overlay.HasMeta("search10")){
    var field=overlay.GetMeta("search10").As<LineEdit>();field.GrabFocus();field.SelectAll();source.GetViewport().SetInputAsHandled();return true;}
-  if(input is not InputEventKey{Pressed:true,Echo:false} key||(key.Keycode!=Key.F2&&key.Keycode!=MenuKey&&key.Keycode!=Key.Insert&&key.Keycode!=Key.Escape&&config.Shortcuts.GetValueOrDefault(key.Keycode)==0))return false;
+  if(input is not InputEventKey{Pressed:true,Echo:false} key)return false;
+  if(Capture101>0&&Listen101(key)){((Control)sender).GetViewport().SetInputAsHandled();return true;}
+  int custom=config.CustomKeys.Count==0?0:config.CustomKeys.FirstOrDefault(x=>x.Value==Chord101(key)).Key;
+  if(custom==0&&(key.Keycode!=Key.F2&&key.Keycode!=MenuKey&&key.Keycode!=Key.Insert&&key.Keycode!=Key.Escape&&config.Shortcuts.GetValueOrDefault(key.Keycode)==0))return false;
   bool quickKey=key.Keycode==Key.F2;
   if(quickKey&&(key.ShiftPressed!=config.ShiftQuick||key.CtrlPressed||key.AltPressed))return false;
-  if(!quickKey&&key.Keycode!=Key.Escape&&key.Keycode!=Key.Insert&&key.Keycode!=MenuKey&&((key.ShiftPressed?1:0)+(key.CtrlPressed?2:0)+(key.AltPressed?4:0))!=config.Modifier)return false;
+  if(custom==0&&!quickKey&&key.Keycode!=Key.Escape&&key.Keycode!=Key.Insert&&key.Keycode!=MenuKey&&((key.ShiftPressed?1:0)+(key.CtrlPressed?2:0)+(key.AltPressed?4:0))!=config.Modifier)return false;
   var game=(Control)sender;
   var type=game.GetType();
   var active=(Control)type.GetField("overlay",Flags).GetValue(game);
@@ -39,7 +42,7 @@ public sealed partial class Editor {
   game.GetViewport().SetInputAsHandled();
   if(key.Keycode==Key.F2){QuickPanel9(game,player);return true;}
   if(key.Keycode!=MenuKey&&key.Keycode!=Key.Insert){
-   Run9(game,player,config.Shortcuts.GetValueOrDefault(key.Keycode));
+   Run9(game,player,custom>0?custom:config.Shortcuts.GetValueOrDefault(key.Keycode));
   return true;
   }
   ShowLive(game,player);return true;
@@ -51,12 +54,12 @@ public sealed partial class Editor {
   var modal=(Control)Activator.CreateInstance(overlayType,Math.Min(Math.Clamp(config.Layout switch{1=>960,2=>1080,3=>1240,_=>config.Width==1080&&DisplayServer.WindowGetSize().X>=2400?1190:config.Width},930,1600),(int)game.GetViewportRect().Size.X-72),0,Math.Clamp(config.Shade,35,95)/100f);
   modal.SetMeta("ascension_mod",true);
   var panel=(VBoxContainer)overlayType.GetField("Body",Flags).GetValue(modal);
-  void Cancel()=>overlayType.GetMethod("Close").Invoke(modal,null);
+  void Cancel(){if(config.Remember)Store();overlayType.GetMethod("Close").Invoke(modal,null);}
   panel.AddThemeConstantOverride("separation",7);
   var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v1.0","d0aa63"));
+  Add(top,Text("v1.0.1","d0aa63")).AddThemeFontSizeOverride("font_size",15);
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search tools…  Ctrl+F",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
   Add(top,Btn("Minimize",()=>{
@@ -82,12 +85,16 @@ public sealed partial class Editor {
    type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});return;
   }
   manager.Build();
-  var summary=Add(tabs,new VBoxContainer{Name="Bonuses"});
+  var summaryScroll=Add(tabs,new ScrollContainer{Name="Bonuses",HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});var summary=Add(summaryScroll,new VBoxContainer());Grow(summary);
   var blood=Add(tabs,new VBoxContainer{Name="Bloodlines"});
   var body=Add(tabs,new VBoxContainer{Name="Physiques"});
   var p=c.Physique;
   Add(summary,Text("ACTIVE GIFTS","ffda89"));
   void Metric(string key,string value){var line=Row(summary);Name(line,key);Add(line,Text(value,"94c9ba"));}
+  var bonus101=c.Attributes.AscensionBonus;
+  if(bonus101!=null)for(int n=0;n<Math.Min(bonus101.Length,Cultivation.Sim.Characters.Attributes.Names.Length);n++){
+   var stat=Cultivation.Sim.Characters.Attributes.Names[n];int total=c.Attributes.Get(stat);Metric(stat+"    /    Base + extra gifts",$"{total-bonus101[n]}  +  {bonus101[n]}    =    {total}");
+  }
   Metric("Primary bloodline",Bloodlines.Of(c)?.Name??"None");
   Metric("Primary physique",c.BornPhysique.Name);
   Metric("Extra bloodlines / physiques",$"{c.AscensionLines?.Length??0} / {c.AscensionBodies?.Length??0}");
@@ -126,19 +133,3 @@ public sealed partial class Editor {
   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});
  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

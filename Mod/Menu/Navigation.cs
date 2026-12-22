@@ -22,7 +22,16 @@ namespace AscensionMenu;
 public sealed partial class Editor {
  sealed class Settings {
   public int Quantity{get;set;}=1;public string LastItem{get;set;}="";
-  public int Schema{get;set;}=1;
+  public int Schema{get;set;}=2;
+  public int Retain{get;set;}=10;
+  public bool Remember{get;set;}
+  public string LastPage{get;set;}="Overview";
+  public Dictionary<int,string> CustomKeys{get;set;}=new();
+  public List<string> RecentItems{get;set;}=new();
+  public float QuickDim{get;set;}=.48f;
+  public bool Compact{get;set;}
+  public float QuickX{get;set;}public float QuickY{get;set;}
+  public List<string> Searches{get;set;}=new();
   public bool ShiftQuick{get;set;}=true;
   public int Modifier{get;set;}=1;
   public bool AutoClose{get;set;}
@@ -48,11 +57,17 @@ public sealed partial class Editor {
   public Key Hotkey{get;set;}=Key.Insert;
   public string Start{get;set;}="Overview";
  }
- static string Config=>Path.Combine(OS.GetCmdlineUserArgs().Contains("--modtest")?Directory.CreateDirectory(Path.Combine(folder,"Test","v10")).FullName:folder,"settings.json");
- static Settings ReadOptions(){try{var raw=File.ReadAllText(Config);var s=JsonSerializer.Deserialize<Settings>(raw)??new();if(!raw.Contains("\"Schema\"")){s.ShiftQuick=false;s.Modifier=0;}return s;}catch{return new();}}
+ static string Config=>Path.Combine(OS.GetCmdlineUserArgs().Contains("--modtest")?Directory.CreateDirectory(Path.Combine(folder,"Test","v101")).FullName:folder,"settings.json");
+ static Settings ReadOptions(){foreach(var path in new[]{Config,Config+".bak"})try{var raw=File.ReadAllText(path);var s=JsonSerializer.Deserialize<Settings>(raw)??new();if(!raw.Contains("\"Schema\"")){s.ShiftQuick=false;s.Modifier=0;}s.Searches??=new();s.CustomKeys??=new();s.Stars??=new();s.RecentItems??=new();s.Pins??=new();s.Marks??=new();s.People??=new();s.Routes??=new();s.Names??=new();s.Shortcuts??=new();s.Protected??=new();
+    s.Modifier=Math.Clamp(s.Modifier,0,7);s.Layout=Math.Clamp(s.Layout,0,3);s.Retain=Math.Clamp(s.Retain,1,30);s.Schema=2;
+    s.Shortcuts=s.Shortcuts.Where(x=>x.Value>0&&x.Value<13).ToDictionary();s.CustomKeys=s.CustomKeys.Where(x=>x.Key>0&&x.Key<13&&!string.IsNullOrWhiteSpace(x.Value)).ToDictionary();return s;}catch{}return new();}
  static Settings config=ReadOptions();
  static Key MenuKey=>config.Hotkey;
- static void Store()=>File.WriteAllText(Config,JsonSerializer.Serialize(config));
+ static void Store(){
+  try{var data=JsonSerializer.Serialize(config);if(File.Exists(Config)&&File.ReadAllText(Config)==data)return;
+   Atomic101(Config,data);}
+  catch(Exception ex){GD.PushWarning("Settings could not be saved. "+ex.Message);}
+ }
  sealed partial class Manager {
   static readonly (string label,string pages)[] groups=[
    ("Favorites",""),("Player","Overview|Character|Identity|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path|Automation"),("Powers","Spirit Flames|Dao Authority|Dao|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
@@ -83,19 +98,24 @@ public sealed partial class Editor {
     selected=name;tabs.CurrentTab=pages[name];gifts.Visible=name is "Bloodlines" or "Physiques";
     foreach(var (n,b) in refs){
      b.ButtonPressed=name==n;b.Modulate=new Color(name==n?"ffdc86":config.Stars.Contains(n)?"e4bf79":"d4c8b1");
+     var hit=search.Text.Length<2?null:SearchCatalog.Terms(n).Split('|').FirstOrDefault(t=>t.Contains(search.Text,StringComparison.OrdinalIgnoreCase));
+     b.TooltipText=hit==null?n:n+"   /   "+hit;
+     if(hit!=null){b.Text=(name==n?"  ›  ":"    ")+hit;continue;}
      b.Text=(name==n?"  ›   ":"      ")+(full?n:n switch{"Builds"=>"Library","Items"=>"Inventory","Active Cheats"=>"Cheats","World & Time"=>"World",_=>n});
     }
     if(refs.TryGetValue(name,out var current))Callable.From(()=>{if(GodotObject.IsInstanceValid(scroll)&&current.IsVisibleInTree())scroll.EnsureControlVisible(current);}).CallDeferred();
     star.Visible=name!="Overview";star.Text=config.Stars.Contains(name)?"Unpin page":"Pin page";star.TooltipText=name;
     heading.TooltipText=groups[active].label+" / "+name;
-    Activate9(name,search.Text);
+    bool fresh=lazy9.ContainsKey(name);Activate9(name,search.Text);
+    if(fresh)words[name]=name+" "+Terms101(name)+" "+SearchCatalog.Terms(name)+" "+Index9(name);
+    if(config.Remember&&search.Text.Length==0)config.LastPage=name;
     Status.Text=gifts.Visible?"Apply commits both gift lists.":groups[active].label+"   /   "+name+"      •      Right-click to pin actions";
    }
    void ChooseGroup(int index,string page=null){
     if(!full&&index>0&&page!=null&&!basic.Contains(page)&&page!="Overview")full=true;
     mode.Text=full?"Essentials":"All Tools";
     active=index;var term=search.Text.Trim();category.Visible=full||term.Length>0;
-    if(term.Length>=3)foreach(var title in lazy9.Keys.ToArray()){Ensure9(title);words[title]=title+" "+Index9(title)+" "+(title=="Items"?"spawn loot weapons armor give":title=="NPCs"?"people inspector character finder":title=="Teleport"?"travel map move warp":"");}
+    
     heading.Text=term.Length>0?"RESULTS":full?groups[index].label.ToUpperInvariant():"ESSENTIALS";
     for(int i=0;i<categories.Count;i++)categories[i].ButtonPressed=i==index&&term.Length==0;
     string first=null;
@@ -120,7 +140,7 @@ public sealed partial class Editor {
    }
    foreach(var name in groups.Skip(1).SelectMany(x=>x.pages.Split('|'))){
     if(!pages.TryGetValue(name,out var idx))continue;
-    var b=Add(list,Btn(name,()=>Activate(name)));b.SetMeta("page10",name);b.ToggleMode=true;b.Alignment=HorizontalAlignment.Left;
+    var b=Add(list,Btn(name,()=>Activate(name)));b.SetMeta("page10",name);b.ToggleMode=true;b.Alignment=HorizontalAlignment.Left;b.TooltipText=name;
     if(name is "Character" or "Items" or "Active Cheats"){
      var sub=Add(list,Text(name=="Character"?"CHARACTER":name=="Items"?"WORLD & ITEMS":"TOOLS","ab9469"));sub.AddThemeFontSizeOverride("font_size",13);
      list.MoveChild(sub,b.GetIndex());sub.Visible=false;
@@ -132,7 +152,7 @@ public sealed partial class Editor {
      "Teleport"=>"travel map move warp", "Combat"=>"invincible kill damage cheats", "Spirit Roots"=>"elements affinity",
      "NPCs"=>"people inspector character finder", "Builds"=>"undo history", "Story Director"=>"scenes events",
      "Advanced Seclusion"=>"retreat meditation", "Rumours & Quests"=>"rumors missions", "Town & Business"=>"shop gambling bets", _=>""};
-    words[name]=name+" "+aliases+" "+string.Join(" ",tabs.GetTabControl(idx).FindChildren("*","Control",true,false).Select(n=>n is Label l?l.Text:n is Button a?a.Text:""));
+    words[name]=name+" "+Terms101(name)+" "+SearchCatalog.Terms(name)+" "+aliases+" "+string.Join(" ",tabs.GetTabControl(idx).FindChildren("*","Control",true,false).Select(n=>n is Label l?l.Text:n is Button a?a.Text:""));
    }
    jump=tag=>{var pair=tag.Split('|',2);var name=pair[0];var g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(name));if(g<1)return;search.Text="";ChooseGroup(g,name);
     if(pair.Length==2&&tabs.GetTabControl(tabs.CurrentTab) is ScrollContainer box){
@@ -140,12 +160,16 @@ public sealed partial class Editor {
      if(b!=null)Callable.From(()=>{if(GodotObject.IsInstanceValid(b)&&b.IsInsideTree()){box.EnsureControlVisible(b);b.GrabFocus();}}).CallDeferred();
     }};
    search.TextChanged+=_=>ChooseGroup(active);
-   search.TextSubmitted+=_=>{if(selected!=""&&refs[selected].Visible)jump?.Invoke(selected);};
+   search.TextSubmitted+=term=>{if(selected!=""&&refs[selected].Visible){
+    term=term.Trim();if(term.Length>0&&term.Length<65){config.Searches.Remove(term);config.Searches.Insert(0,term);config.Searches=config.Searches.Take(5).ToList();Store();}
+    var target=selected;jump?.Invoke(target);Activate9(target,term);
+   }};
    search.GuiInput+=e=>{if(e is InputEventKey{Pressed:true} k&&k.Keycode is Key.Up or Key.Down){
     var hits=refs.Where(x=>x.Value.Visible).Select(x=>x.Key).ToArray();if(hits.Length==0)return;
     Activate(hits[(Array.IndexOf(hits,selected)+(k.Keycode==Key.Up?-1:1)+hits.Length)%hits.Length]);search.AcceptEvent();}};
    star.ClipText=true;
    star.Pressed+=()=>{if(!config.Stars.Add(selected))config.Stars.Remove(selected);Store();ChooseGroup(active,selected);};
+   if(config.Remember&&pages.ContainsKey(config.LastPage))config.Start=config.LastPage;
    int g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(config.Start));if(!full&&!basic.Contains(config.Start))ChooseGroup(1,"Overview");else ChooseGroup(g>0&&pages.ContainsKey(config.Start)?g:1,config.Start);
   }
   void SystemPages(){
@@ -183,24 +207,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

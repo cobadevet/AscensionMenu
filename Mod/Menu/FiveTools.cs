@@ -28,11 +28,10 @@ public sealed partial class Editor {
   static readonly string[] fields="Attributes Root Dao Concepts DevotedDao Path FocusPath ExtraPaths Cultivation BattleTalent Traits Bloodline BloodlinePurity PhysiqueId AscensionBodies AscensionLines".Split(' ');
   static readonly JsonSerializerOptions json=new(){IgnoreReadOnlyProperties=true,IncludeFields=true};
   
-  string CaptureBuild()=>JsonSerializer.Serialize(fields.ToDictionary(n=>n,n=>typeof(Character).GetProperty(n).GetValue(hero)),json);
+  string CaptureBuild()=>Pack7(hero);
   string RestoreBuild(string data){
    var d=JsonSerializer.Deserialize<Dictionary<string,JsonElement>>(data);
-   var values=fields.Select(n=>typeof(Character).GetProperty(n)).ToDictionary(p=>p,p=>d[p.Name].Deserialize(p.PropertyType,json));
-   foreach(var pair in values)pair.Key.SetValue(hero,pair.Value);
+   if(fields.Any(n=>!d.ContainsKey(n)))throw new InvalidOperationException("Incomplete build.");var undo101=CaptureBuild();try{Read7(hero,data);}catch{Read7(hero,undo101);throw;}
    hero.Attributes.AscensionBonus=null;Stacks.Recompute(hero);close();return "Build restored.";
   }
   string Storage=>OS.GetCmdlineUserArgs().Contains("--modtest")?Path.Combine(folder,"Test","v05"):folder;
@@ -48,16 +47,26 @@ public sealed partial class Editor {
     var prefix="auto-"+world.Seed+"-";
     var path=Path.Combine(dir.FullName,prefix+DateTime.UtcNow.ToString("yyyyMMddHHmmssffff")+".json");
     File.WriteAllText(path,SaveSystem.Serialize(world));backed=true;
-    foreach(var old in dir.EnumerateFiles(prefix+"*.json").Where(f=>f.Name.Length==prefix.Length+23&&f.Name.Substring(prefix.Length,18).All(char.IsDigit)).OrderByDescending(f=>f.Name).Skip(10))old.Delete();
+    foreach(var old in dir.EnumerateFiles(prefix+"*.json").Where(f=>f.Name.Length==prefix.Length+23&&f.Name.Substring(prefix.Length,18).All(char.IsDigit)).OrderByDescending(f=>f.Name).Skip(config.Retain))old.Delete();
    }
   }
-  string pending;ulong until;
+  ConfirmationDialog dialog101;string confirmed101;string pending;
   void Risk(Node p,string label,Func<string> act){
    ActionButton(p,label,()=>{
-    if(pending!=label||Godot.Time.GetTicksMsec()>until){pending=label;until=Godot.Time.GetTicksMsec()+6000;return "Confirm by pressing "+label+" again within 6 seconds.";}
+    if(confirmed101!=label){
+     if(OS.GetCmdlineUserArgs().Contains("--modtest")&&dialog101!=null&&pending==label){dialog101.EmitSignal(AcceptDialog.SignalName.Confirmed);return "Confirmed.";}
+     pending=label;
+     if(dialog101!=null&&GodotObject.IsInstanceValid(dialog101))return "Finish the current confirmation first.";
+     var dlg=new ConfirmationDialog{Title="Confirm change",DialogText=label+"?\nThis can change saved data. Create a backup before proceeding.",OkButtonText="Confirm",CancelButtonText="Cancel",Exclusive=true};dialog101=dlg;
+     tabs.AddChild(dlg);dlg.AddButton("Create Backup",true,"backup");
+     dlg.CustomAction+=id=>{if(id=="backup"){try{dlg.DialogText=Backup()+"\n"+label+"?";}catch(Exception ex){dlg.DialogText=ex.Message;}}};
+     dlg.Canceled+=()=>{dialog101=null;dlg.Hide();dlg.QueueFree();};
+     dlg.Confirmed+=()=>{dialog101=null;dlg.Hide();dlg.QueueFree();confirmed101=label;try{var target=p.GetChildren().OfType<Button>().FirstOrDefault(b=>b.Text==label);target?.EmitSignal(BaseButton.SignalName.Pressed);}finally{confirmed101=null;}};
+     dlg.PopupCentered();return "Review the change before applying.";
+    }
     pending=null;return act();
    });
-   var b=p.GetChild<Button>(-1);b.Modulate=new Color("ffad98");b.TooltipText="Changes persistent world or character data. Press twice to confirm.";
+   var b=p.GetChild<Button>(-1);b.Modulate=new Color("ffad98");b.TooltipText="Changes persistent world or character data. Review before applying.";
   }
   Label indicator,overview;
   IEnumerable<string> Active(){
@@ -73,7 +82,7 @@ public sealed partial class Editor {
    if(hero.ModDefense>0&&hero.ModDefense!=1)yield return "Defense";
   }
   void CountFive(){
-   ReadSix();var a=Active().ToArray();if(indicator!=null)indicator.Text=a.Length+" active";if(overview!=null)overview.Text=a.Length==0?"No active overrides.":string.Join("   •   ",a);Sync9();
+   syncControls101?.Invoke();ReadSix();var a=Active().ToArray();if(indicator!=null)indicator.Text=a.Length+" active";if(overview!=null)overview.Text=a.Length==0?"No active overrides.":a.Length+" enabled";if(activeList9?.IsVisibleInTree()==true)Sync9();
   }
   public void Footer(Node b){
    indicator=Add(b,Text("","8de0ac"));CountFive();ActionButton(b,"Backup",Backup,false);
@@ -110,19 +119,8 @@ public sealed partial class Editor {
    var slot=Pick(p,"Slot",Enumerable.Range(1,5).Select(i=>"Build "+i),0);
    string PathFive()=>Path.Combine(Directory.CreateDirectory(Storage).FullName,"build-"+world.Seed+"-"+slot.Selected+".json");
    Library9(p,slot,PathFive);
-   Note(p,"Undo covers supported player build changes only. Automatic archives are separate JSON snapshots taken before the first action per session. Keeps ten automatic archives per world.");
+   Note(p,"Undo covers supported player build changes only. Automatic archives are separate JSON snapshots taken before the first action per session. Adjust retention in Settings.");
    var auto=Check(p,"Automatic archive before editing",config.Automatic);auto.Toggled+=x=>{config.Automatic=x;Store();};
   }
  }
 }
-
-
-
-
-
-
-
-
-
-
-

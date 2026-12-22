@@ -27,7 +27,7 @@ public sealed partial class Editor {
   void ReloadList(string id){
    var field=(LineEdit)tabs.FindChild(id+"Search",true,false);field.Text="";field.EmitSignal(LineEdit.SignalName.TextChanged,"");
   }
-  void Five(){Projections();Treasures();Homes();Insects();Machines();FamilyFive();KingdomPage();Planet();Games();Utilities();}
+  void Five(){Lazy9("Avatars",Projections);Lazy9("Natal Treasures",Treasures);Lazy9("Abodes",Homes);Lazy9("Gu",Insects);Lazy9("Puppets",Machines);FamilyFive();Lazy9("Kingdoms",KingdomPage);Lazy9("World Editor",Planet);Lazy9("Minigames",Games);Utilities();}
   CheckBox Switch(Node p,string key,string help){
    var b=Check(p,key,Stacks.Has(hero,key));b.SetMeta("rule9",key);b.TooltipText=help;
    b.Modulate=new Color(b.ButtonPressed?"8ce6b0":"e5d6bc");
@@ -124,7 +124,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-
-

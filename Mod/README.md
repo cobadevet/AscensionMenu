@@ -1,4 +1,4 @@
-# Ascension Menu 1.0.0
+# Ascension Menu 1.0.1
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
@@ -11,6 +11,31 @@ Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64*
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
 The helper accepts only the two known original assemblies or a previously recorded installation. It backs up SandboxCultivation.dll and Cultivation.Sim.dll from the local game, applies changes locally using Mono.Cecil, and loads Mod/AscensionMenu.dll during play. It makes no network requests. If a build is rejected, do not bypass the checks. Restore the correct build using your own game distribution. Restoring DLLs does not undo saved edits.
+
+## New in 1.0.1
+
+Open **Essentials** with Insert. The star opens favorite pages. Use **All Tools** for advanced options. The menu loads specialized pages when you visit them. Ctrl+F searches page names, control labels and aliases. Enter opens the selected page and saves the query. Settings can remember the last page.
+
+| Task | Where to go |
+| --- | --- |
+| Save a new starting build | F1 → Attributes. Name a template before saving. Export writes creation-exchange.json. Import replaces the chosen template, leaving a .bak copy when a previous valid file exists. Review before applying. |
+| Inspect extra attributes | All Tools → Player → Bonuses. Each total includes extra gifts. The base column already includes the primary gifts. |
+| Compare items | All Tools → Inventory → Equipment. Choose an item to see the grade and quality difference relative to another carried item of its kind. A favorite protects matching names in Bulk Inventory. |
+| Edit stacks | Bulk Inventory. Filter by name, type, grade or ID. Sort and move between pages of 100 results. Review the current page selection before confirming. |
+| Edit an NPC | NPCs → Advanced character and inventory tools. Find family, nearby characters, friends, enemies, sect members or favorites. Copy a build in the same menu session. Applying it replaces cultivation and gifts, leaving the recipient's identity, relationships and inventory in place. |
+| Travel quickly | Teleport. Use nearest destinations, family or named waypoints. Distances use map coordinates. |
+| Change several effects | Cheats. Filter by switches, rates or monthly rules, mark rows and enable or disable your selection. |
+| Automate care | Monthly Care → Advanced monthly rules. Maintain Lifespan offsets monthly aging. Care for Favorites heals living favorites. Maintain Stack refills an existing material stack while it still has the same ID. |
+| Change rates | Monthly Care → Multipliers. Travel speed, material discovery and crafting speed affect supported game calculations. Crafting still takes at least one month for a positive timed action. |
+| Exchange profiles | Library → Cheat Profiles → Manage and exchange profiles. Save the source slot, export profile-exchange.json and import into a spare slot. Check the switches, rates and rules you want before loading. Appearance is stored separately. |
+| Set custom keys | Settings → Advanced controls and recovery. Click Bind, then a key combination. Esc cancels. Avoid unmodified game keys. Clear removes a custom binding. |
+| Arrange Quick Menu | On fresh installs press Shift + F2. Drag buttons to swap them. Drag the title to move the window and double-click to center it. Use Settings to adjust dimming, density and slots. Shift + right-click a supported action to fill an empty slot. |
+
+### Before making permanent changes
+
+Use **Backup** and keep a separate native save. Highlighted actions open a confirmation dialog with an optional backup. Ctrl+Z and Ctrl+Y cover supported build changes only. An undo can restore earlier cultivation progress. Changes to inventory, world state and NPCs need a separate backup.
+
+Automatic snapshots are taken before the first qualifying action per menu session. Choose a retention limit from 1 to 30 per world. Manual backups are kept separately. Profiles, creation templates and settings are local files. Review exchanged files from other players before loading.
 
 ## Quick start for 1.0
 
@@ -33,7 +58,7 @@ Open the creation editor with F1 on the point-buy screen. During a journey, clos
 8. **Automation** runs monthly. Pause Automation suspends player care and locks. It does not suspend independent world rules. Auto Repair Equipment and Auto Stop Bleeding can run separately.
 9. **Library** connects character builds, cheat profiles, presets, snapshots and character exchange. Quick Profiles replaces current player overrides. Power Profiles can permanently change a character.
 10. **Build History** retains up to 25 supported build snapshots in memory. Ctrl+Z and Ctrl+Y operate outside text fields. Restoring a build can reverse cultivation gained since the edit. It cannot undo changes to money, inventory, relationships or the world.
-11. **Archives** can restore a snapshot from this world into the first empty native slot. It does not overwrite occupied slots. Open Save Slots to load the copy. Ironman and disabled saving are excluded. Automatic archives keep the ten latest automatic copies per world. Manual backups are separate.
+11. **Archives** can restore a snapshot from this world into the first empty native slot. It does not overwrite occupied slots. Open Save Slots to load the copy. Ironman and disabled saving are excluded. Automatic archives keep the configured number of latest automatic copies per world. Manual backups are separate.
 12. **Settings** shows the target build and display details. Export Diagnostics writes a local text file. The patcher checks the two game assemblies before installation. After a game update, wait for a verified compatible release.
 
 Some pages cache values. Reopen after switching profiles or making edits elsewhere. The sections below describe features introduced in earlier releases. The 1.0 controls above take precedence.
@@ -74,7 +99,7 @@ Normal location, faction and story requirements still apply. Reopen the menu aft
 
 ## Version 0.7
 
-Press **Insert** while playing. Search by page or control name. Pin a page from the sidebar or right-click an action for Overview. The colored bars show the current stage within each realm. Red actions require two presses within six seconds.
+Press **Insert** while playing. Search by page or control name. Pin a page from the sidebar or right-click an action for Overview. The colored bars show the current stage within each realm. Highlighted actions ask for confirmation.
 
 | Menu | New pages | What to try |
 | --- | --- | --- |
@@ -112,7 +137,7 @@ The contract is generated locally from the game. Keep game assemblies and person
 - **Inventory / Storage Rings** previews and edits sealed contents. Free unsealing transfers items. Ring rewards and combat drops have separate controls. Combat quantity applies to recorded material spoils. Extra treasure is granted on eligible loot calls.
 - **People / Justice** edits bounties, clears notices, prevents karma or fame loss and manages prisons. Expand existing player prisons separately. Imprisonment uses normal eligibility. Prison release requires access to the journey screen.
 - **Inventory / Economy** edits NPC shop prices, tills, stock, black market access and personal shop finances. Market checkout prices can differ from displayed prices. Select a catalogue entry to stock it. Always Win Bids makes rivals yield but you still pay for the lot. Finish open events before requesting a new auction.
-- **System / Profiles** adds one of six profiles. Use Exchange slots for portable attribute and protection JSON files. World-specific builds stay separate. Archives can inspect JSON backups. For playable reloads use native slots. New action buttons with coral text require two presses within six seconds. Some lists refresh on reopening the menu.
+- **System / Profiles** adds one of six profiles. Use Exchange slots for portable attribute and protection JSON files. World-specific builds stay separate. Archives can inspect JSON backups. For playable reloads use native slots. Highlighted actions ask for confirmation. Some lists refresh on reopening the menu.
 
 ## Development
 
@@ -129,7 +154,7 @@ Tests use the game's development launch options on disposable worlds. Never dist
 
 ## Earlier features
 
-Press **Insert** on the journey screen, **Esc** to close, or **F1** during point-buy character creation. Scroll the page list to see more sections. Gold text identifies favorites. Green checks on new pages apply immediately. Coral buttons require a second press within six seconds. Keep a separate native save before changing a world. Refresh the menu after a major change.
+Press **Insert** on the journey screen, **Esc** to close, or **F1** during point-buy character creation. Scroll the page list to see more sections. Gold text identifies favorites. Green checks on new pages apply immediately. Coral buttons open a confirmation dialog. Keep a separate native save before changing a world. Refresh the menu after a major change.
 
 ### Player
 - **Avatars** creates a projection for free, raises capacity to 9,999, changes the shared realm and Qi contribution, and protects against the normal fall action. Recovery restores lost lifespan and checks control state. Realm crossings and direct control still use game checks.
@@ -234,11 +259,4 @@ Press **Insert** from the main game screen with no dialog open. Close other menu
 ## Restore or reinstall
 
 Exit the game before running Restore.cmd or Install.cmd. Restore first if removing the Mod folder. Keep this folder next to AscensionSandbox.exe while installed. Both original assemblies are kept locally in Original after installation. This release patches the UI and simulation DLLs. The installer checks the game version by file hash. Do not replace newer game files with this backup after a game update. The helper uses the installed .NET 10 runtime.
-
-
-
-
-
-
-
 

@@ -34,7 +34,7 @@ public sealed partial class Editor {
      if(SaveSystem.WritingOut){Status.Text="Saving in progress. Please retry.";return;}
      if(world.Player!=hero||!hero.Alive){close();return;}
      if(caption!="Backup"&&caption!="Create World Snapshot")BeforeEdit();
-     bool track=caption is "Apply Roots" or "Apply Attributes" or "Apply Cultivation" or "Instant Breakthrough" or "Apply Golden Core" or "Apply Concepts" or "Max All Daos" or "Set Realm & Stage" or "Max Selected Categories" or "Load Build" or "Apply Profile" or "Import Preset" or "Perfect All Daos & Fusions";
+     bool track=caption is "Apply Copied NPC Build" or "Apply Roots" or "Apply Attributes" or "Apply Cultivation" or "Instant Breakthrough" or "Apply Golden Core" or "Apply Concepts" or "Max All Daos" or "Set Realm & Stage" or "Max Selected Categories" or "Load Build" or "Apply Profile" or "Import Preset" or "Perfect All Daos & Fusions";
      var old=track?CaptureBuild():null;
      var result=action();
      if(track&&old!=CaptureBuild())Remember9(caption,old);
@@ -76,6 +76,7 @@ public sealed partial class Editor {
    var god=Check(page,"God Mode   /   block physical and spiritual damage",hero.Body.AscensionShield);
    var qi=Check(page,"Infinite Qi   /   keep combat Qi full",hero.AscensionQi);
    var immortal=Check(page,"Immortality   /   prevent death and lifespan expiry",hero.AscensionImmortal);
+   Bind101(god,()=>hero.Body.AscensionShield);Bind101(qi,()=>hero.AscensionQi);Bind101(immortal,()=>hero.AscensionImmortal);
    ActionButton(page,"Apply Protection",()=>{
     hero.Body.AscensionShield=god.ButtonPressed;hero.AscensionQi=qi.ButtonPressed;hero.AscensionImmortal=immortal.ButtonPressed;
     return "Protection settings saved for this character.";
@@ -91,7 +92,7 @@ public sealed partial class Editor {
    ActionButton(page,"Heal Body",()=>{hero.Body.Heal(10000);return "Healed injuries and bleeding. Lost parts stay lost.";});
    Header(page,"ATTRIBUTES");
    Note(page,"Values include current equipment and gift bonuses.");
-   var stats=Stats(page,hero,"Player");
+   Risk(page,"Apply Copied NPC Build",()=>Replace101(hero,copiedBuild101));var stats=Stats(page,hero,"Player");
    ActionButton(page,"Apply Attributes",()=>{stats();return "Updated player attributes.";});
   }
   void CultivationPage(){
@@ -161,8 +162,12 @@ public sealed partial class Editor {
     if(first.Stackable)first.Count=n;
     Inventory.Add(world,hero.Inventory,first);
     if(!first.Stackable)for(int i=1;i<n;i++)Inventory.Add(world,hero.Inventory,entry.Make(quality.Value/100));
-    config.Quantity=n;config.LastItem=entry.Title;Store();return $"Added {n} × {first.Name}.";
+    config.Quantity=n;config.LastItem=entry.Title;config.RecentItems.Remove(entry.Title);config.RecentItems.Insert(0,entry.Title);config.RecentItems=config.RecentItems.Take(6).ToList();Store();return $"Added {n} × {first.Name}.";
    });
+   if(config.RecentItems.Count>0){
+    var recentItems=Pick(page,"Recently spawned",config.RecentItems,0);
+    Add(page,Btn("Find Recent Item",()=>{var q=page.FindChild("ItemSearch",true,false) as LineEdit;if(q!=null){q.Text=config.RecentItems[recentItems.Selected];q.EmitSignal(LineEdit.SignalName.TextChanged,q.Text);}}));
+   }
    ActionButton(page,"Spawn Again",()=>{
     var product=Catalog().FirstOrDefault(x=>x.Title==config.LastItem);if(product==null)return "Spawn a catalog item first.";
     var item=product.Make(quality.Value/100);var qty=Math.Clamp(config.Quantity,1,item.Stackable?999:50);
@@ -208,7 +213,7 @@ public sealed partial class Editor {
     var card=Row(fields);Face8(card,npc);var info=Add(card,new VBoxContainer());Grow(info);
     Header(info,npc.FullName+"   /   "+npc.RealmTitle);
     Note(info,$"Age {npc.AgeYears(world.Date)}    •    {npc.Race}    •    {npc.SpiritStones:N0} stones    •    {npc.Inventory.Count} items");
-    Inspect9(fields,npc);Npc10(fields,npc);var opinion=Number(fields,"Their opinion of you","Opinion",npc.OpinionOf(hero.Id),-100,100);
+    Inspect9(fields,npc);Npc10(fields,npc);NpcTools101(fields,npc);var opinion=Number(fields,"Their opinion of you","Opinion",npc.OpinionOf(hero.Id),-100,100);
     var trust=Number(fields,"Their trust in you","Trust",npc.Relations.GetValueOrDefault(hero.Id)?.Trust??0,0,100);
     var money=Number(fields,"Spirit stones","NpcStones",npc.SpiritStones,0,Math.Max(999999999999L,npc.SpiritStones));
     var realm=Realm(fields,npc,"Npc",out var stage);
@@ -221,7 +226,7 @@ public sealed partial class Editor {
     var stats=Stats(fields,npc,"Npc");
     ActionButton(fields,"Apply NPC Attributes",()=>{stats();return "Updated attributes for "+npc.FullName;});
    }
-   Search(page,"Npc","Search name, realm or ID…",world.Living.Where(x=>x!=hero&&!x.IsBeast&&x.ActiveState!=null),x=>$"{x.FullName}   •   {x.RealmTitle}   #{x.Id}",Show);
+   Search(page,"Npc","Name, ID, family, nearby, sect, friend, enemy or favorite…",world.Living.Where(x=>x!=hero&&!x.IsBeast&&x.ActiveState!=null),Describe101,Show);
    Add(page,fields);
   }
   void WorldPage(){
@@ -244,17 +249,3 @@ public sealed partial class Editor {
   public void Build(){CharacterPage();CultivationPage();Lazy9("Items",ItemPage);Lazy9("Skills",SkillPage);Lazy9("NPCs",NpcPage);WorldPage();ExtraPages();}
  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -37,7 +37,7 @@ public sealed partial class Editor {
   panel.CustomMinimumSize=new Vector2(Math.Min(800,size.X-32),Math.Min(660,size.Y-28));
   panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("152327"),BorderColor=new Color("ad9058"),BorderWidthTop=2,BorderWidthBottom=2,ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=15,ContentMarginBottom=15});
   var col=Add(panel,new VBoxContainer());col.AddThemeConstantOverride("separation",9);
-  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0","ffda89")));Add(title,Btn("Close",Close));
+  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.1","ffda89")));Add(title,Btn("Close",Close));
   var tabs=Add(col,new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill});
   VBoxContainer Page(string name){
    var scroll=Add(tabs,new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
@@ -102,10 +102,19 @@ public sealed partial class Editor {
   Add(randomRow,Btn("Clear Extras",()=>{extraLines.Picked.Clear();extraBodies.Picked.Clear();extraLines.Refresh();extraBodies.Refresh();}));
   var plan=Pick(stats,"Creation template",Enumerable.Range(1,5).Select(n=>"Slot "+n),0);
   string TemplatePath()=>Path.Combine(Path.GetDirectoryName(Config),"creation-"+plan.Selected+".json");
+  var templateName=Add(stats,new LineEdit{PlaceholderText="Template name",MaxLength=35});
+  var summary101=Add(stats,Text("","a6d4be"));summary101.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+  void ReadSlot(){templateName.Text=config.Names.GetValueOrDefault("creator-"+plan.Selected,"");try{var t=System.Text.Json.JsonSerializer.Deserialize<Template10>(File.ReadAllText(TemplatePath()));summary101.Text=t.Body+"   /   "+t.Line+"   •   "+t.Lines.Length+" extra lines   •   "+t.Bodies.Length+" extra bodies";}catch{summary101.Text="No readable template";}}
+  plan.ItemSelected+=_=>ReadSlot();ReadSlot();
   var buttons10=Row(stats);
+  var exchange=Path.Combine(Path.GetDirectoryName(Config),"creation-exchange.json");
+  Add(buttons10,Btn("Export",()=>{try{Atomic101(exchange,File.ReadAllText(TemplatePath()));status.Text="Saved creation-exchange.json";}catch{status.Text="Save a template first.";}}));
+  Add(buttons10,Btn("Import",()=>{try{if(new FileInfo(exchange).Length>65536)throw new Exception();var data=File.ReadAllText(exchange);var parsed=System.Text.Json.JsonSerializer.Deserialize<Template10>(data);if(parsed?.Version!=1||parsed.Values==null||parsed.Lines==null||parsed.Bodies==null||parsed.Roots==null)throw new Exception();Atomic101(TemplatePath(),data);ReadSlot();status.Text="Imported. Load to review choices.";}catch{status.Text="Check creation-exchange.json.";}}));
+  Add(randomRow,Btn("Roll Roots",()=>{foreach(var b in affinities.Values)b.Value=0;affinities.Values.ElementAt(Random.Shared.Next(affinities.Count)).Value=Random.Shared.Next(20,101);custom.ButtonPressed=true;Describe();}));
+  Add(buttons10,Btn("Archive Slot",()=>{if(File.Exists(TemplatePath())){File.Move(TemplatePath(),TemplatePath()+"."+DateTime.UtcNow.Ticks+".archive");config.Names.Remove("creator-"+plan.Selected);Store();ReadSlot();}}));
   Add(buttons10,Btn("Save Template",()=>{try{
    var record=new Template10(1,entries.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),exact.ButtonPressed,bodies[body.Selected].Id,blood.Selected==0?"":lines[blood.Selected-1].Species,extraLines.Picked.ToArray(),extraBodies.Picked.ToArray(),affinities.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),custom.ButtonPressed,(int)bp.Value,(int)rp.Value,realm.Selected,talent.Selected);
-   File.WriteAllText(TemplatePath(),System.Text.Json.JsonSerializer.Serialize(record));status.Text="Saved attributes, gifts, roots, realm and talent.";
+   Atomic101(TemplatePath(),System.Text.Json.JsonSerializer.Serialize(record));config.Names["creator-"+plan.Selected]=templateName.Text.Trim();Store();ReadSlot();status.Text="Saved attributes, gifts, roots, realm and talent.";
   }catch(Exception e){status.Text=e.Message;}}));
   Add(buttons10,Btn("Load Template",()=>{try{
    var t=System.Text.Json.JsonSerializer.Deserialize<Template10>(File.ReadAllText(TemplatePath()));
@@ -150,18 +159,3 @@ public sealed partial class Editor {
  }
  
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

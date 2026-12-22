@@ -13,7 +13,7 @@ public sealed partial class Editor {
   void Verify(bool ok,string name){GD.Print((ok?"PASS ":"FAIL ")+name);}
   T Find<T>(string key)where T:Control=>(T)menu.FindChild(key,true,false);
   void Set(string key,double value)=>Find<SpinBox>(key).Value=value;
-  void Push(string name)=>menu.FindChildren("*","Button",true,false).OfType<Button>().First(b=>b.Text.Trim(' ','›')==name).EmitSignal(BaseButton.SignalName.Pressed);
+  void Push(string name)=>menu.FindChildren("*","Button",true,false).OfType<Button>().First(b=>!b.HasMeta("recent10")&&(b.HasMeta("page10")?b.GetMeta("page10").AsString():b.Text.Trim(' ','›'))==name).EmitSignal(BaseButton.SignalName.Pressed);
   void Query(string key,string q){
    var input=Find<LineEdit>(key+"Search");input.Text=q;input.EmitSignal(LineEdit.SignalName.TextChanged,q);
   }
@@ -87,5 +87,3 @@ public sealed partial class Editor {
   }catch(Exception ex){GD.PrintErr("SUITE FAILED ",ex.ToString());}
  }
 }
-
-

@@ -24,7 +24,7 @@ namespace AscensionMenu;
 public sealed partial class Editor {
  sealed partial class Manager {
 
-  void Six(){FireSix();SeatsSix();SoulsSix();ArraysSix();TravelSix();StormsSix();RingsSix();PrisonSix();MarketSix();DashSix();}
+  void Six(){Lazy9("Spirit Flames",FireSix);Lazy9("Dao Authority",SeatsSix);Lazy9("Souls",SoulsSix);Lazy9("Formations",ArraysSix);Lazy9("Crossings",TravelSix);Lazy9("Calamities",StormsSix);Lazy9("Storage Rings",RingsSix);Lazy9("Justice",PrisonSix);Lazy9("Economy",MarketSix);DashSix();}
   void Rates(Node p,params string[] keys){
    var entries=keys.ToDictionary(k=>k,k=>Number(p,k+" ×","Rate"+k.Replace(" ",""),Stacks.SixValue(hero,k),.01,100,.01));
    foreach(var spin in entries.Values)Steps10(spin);
@@ -125,6 +125,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-

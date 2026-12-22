@@ -29,7 +29,7 @@ public sealed partial class Editor {
   void ResetRates10(){
    hero.ModDamage=hero.ModDefense=hero.ModSpeed=hero.AscensionRate=1;
    hero.ModProduction=hero.ModProjection=hero.ModShare=0;
-   hero.ModFive=(hero.ModFive??[]).Where(t=>!t.Contains(" = ")||t.StartsWith("Lock ")).ToArray();
+   hero.ModFive=(hero.ModFive??[]).Where(t=>!t.Contains(" = ")||t.StartsWith("Minimum #")||t.StartsWith("Lock ")).ToArray();
   }
   void Presets10(Node p){
    Header(p,"QUICK PROFILES");
@@ -127,8 +127,10 @@ public sealed partial class Editor {
     SaveSystem.Save(w,temp);var check=SaveSystem.Load(temp);
     if(check.Seed!=w.Seed||check.Player?.Id!=actor.Id)return "Snapshot verification failed.";
     var data=JsonSerializer.Serialize(new{Slot=slot,Character=actor.FullName,Realm=actor.RealmTitle,WorldName=w.Name,Year=w.Date.Year,Generation=w.PlayerLineage.Count,Alive=actor.Alive,Saved=DateTime.Now});
-    File.Move(temp,dest,trial);
-    using(var stream=new StreamWriter(new FileStream(meta,trial?FileMode.Create:FileMode.CreateNew,System.IO.FileAccess.Write)))stream.Write(data);
+    var stage=temp+".metadata";bool moved=false;
+    try{File.WriteAllText(stage,data);File.Move(temp,dest,trial);moved=true;File.Move(stage,meta,trial);}
+    catch{if(moved&&!trial&&File.Exists(dest))File.Move(dest,temp);throw;}
+    finally{if(File.Exists(stage))File.Delete(stage);if(File.Exists(temp))File.Delete(temp);}
     return "Restored to slot "+n+". Open Save Slots to load.";
    }
    return "No empty slots. Existing saves were left intact.";
@@ -137,18 +139,14 @@ public sealed partial class Editor {
    Header(p,"COMPATIBILITY");
    string Report(){
     
-    return "Ascension Menu 1.0.0   /   Target 0.14.8 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
+    return "Ascension Menu 1.0.1   /   Target 0.14.8 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
    }
    Note(p,Report());
    ActionButton(p,"Export Diagnostics",()=>{File.WriteAllText(Path.Combine(Path.GetDirectoryName(Config),"diagnostics.txt"),Report());return "Saved diagnostics.txt beside settings.";},false);
    Add(p,Btn("Open Mod Folder",()=>OS.ShellOpen(folder)));
    var bar=Row(p);Go8(bar,"Save Manager","Save Manager");Go8(bar,"Backups","Archives");
    Add(bar,Btn("GitHub",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu")));
-   Add(bar,Btn("Release & Scan",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.0")));
+   Add(bar,Btn("Release & Scan",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.1")));
   }
  }
 }
-
-
-
-

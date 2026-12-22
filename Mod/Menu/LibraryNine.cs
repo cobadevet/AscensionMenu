@@ -62,11 +62,13 @@ public sealed partial class Editor {
    var amount=Number(p,"Units per stack","Units9",10,1,99999);
    var bar=Row(p);var list=new VBoxContainer();var selected=new HashSet<Item>();
    bool Eligible(Item i)=>!config.Protected.Contains(i.Name)&&i.Stackable&&!i.Equippable&&i.Count>0&&i.SpiritId==null&&i.NatalBond<=0&&i.Sealed==null&&i.Egg==null&&i.BoundSouls==0&&i.TotemSoul==null&&(i.Souls?.Count??0)==0&&Inventory.CannotPart(hero,i,"edit")==null;
-   Item[] Shown()=>hero.Inventory.Where(i=>Eligible(i)&&($"{i.Kind} {i.Name}").Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)).Take(100).ToArray();
+   var order=Pick(p,"Sort stacks",new[]{"Inventory order","Name","Grade","Quantity"},0);int offset=0;
+   IEnumerable<Item> Matches()=>hero.Inventory.Where(i=>Eligible(i)&&($"{i.Kind} {i.Name} G{i.Grade} #{i.Id}").Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase));
+   Item[] Shown(){var all=Matches();return (order.Selected switch{1=>all.OrderBy(i=>i.Name),2=>all.OrderByDescending(i=>i.Grade),3=>all.OrderByDescending(i=>i.Count),_=>all}).Skip(offset).Take(100).ToArray();}
    var count=Add(p,Text("","9dd5c0"));
    void Draw(){
     Empty(list);var rows=Shown();selected.IntersectWith(rows);
-    void Info()=>count.Text=$"{selected.Count} selected    /    {rows.Length} shown    •    First 100 matches";
+    void Info()=>count.Text=$"{selected.Count} selected    /    {rows.Length} shown    •    Page {1+offset/100}";
     foreach(var i in rows){var b=Check(list,$"{i.Kind}    /    {i.Name}    ×{i.Count}",selected.Contains(i));b.Toggled+=v=>{if(v)selected.Add(i);else selected.Remove(i);pending=null;Info();};}Info();
    }
    Add(bar,Btn("Select Shown",()=>{pending=null;selected.UnionWith(Shown());Draw();}));Add(bar,Btn("Clear Picks",()=>{pending=null;selected.Clear();Draw();}));
@@ -75,7 +77,12 @@ public sealed partial class Editor {
     int n=(int)amount.Value;if(op=="Add"&&targets.Any(i=>i.Count>int.MaxValue-n))return "Stack limit reached.";
     foreach(var i in targets){if(op=="Remove")Inventory.Take(world,hero.Inventory,i,Math.Min(n,i.Count));else i.Count=op=="Add"?i.Count+n:n;}
     Draw();return targets.Length+" stacks updated.";});
-   Add(p,list);bulkRefresh9=Draw;search.TextChanged+=_=>{pending=null;Draw();};amount.ValueChanged+=_=>pending=null;
+   var pager=Row(p);
+   void ChangePage(int n){offset=n;selected.Clear();pending=null;Draw();}
+   Add(pager,Btn("Previous Stacks",()=>ChangePage(Math.Max(0,offset-100))));
+   Add(pager,Btn("Next Stacks",()=>{if(Matches().Skip(offset+100).Any())ChangePage(offset+100);}));
+   order.ItemSelected+=_=>ChangePage(0);
+   Add(p,list);bulkRefresh9=Draw;search.TextChanged+=_=>{offset=0;pending=null;Draw();};amount.ValueChanged+=_=>pending=null;
   }
   sealed record Change9(string Label,string Data);
   sealed class History9{public List<Change9> Past=new(),Future=new();}
@@ -83,19 +90,28 @@ public sealed partial class Editor {
   History9 Log9=>changes9.GetOrCreateValue(hero);
   Action displayHistory9;
   void Remember9(string caption,string old){
-   Log9.Past.Add(new(caption,old));if(Log9.Past.Count>25)Log9.Past.RemoveAt(0);Log9.Future.Clear();displayHistory9?.Invoke();
+   Log9.Past.Add(new(DateTime.Now.ToString("HH:mm")+"  "+caption,old));if(Log9.Past.Count>25)Log9.Past.RemoveAt(0);Log9.Future.Clear();displayHistory9?.Invoke();
   }
   string Undo9(bool redo){
    var a=redo?Log9.Future:Log9.Past;var b=redo?Log9.Past:Log9.Future;
    if(a.Count==0)return redo?"Nothing to redo.":"No recorded build edits.";
    var item=a[^1];var now=CaptureBuild();var result=RestoreBuild(item.Data);a.RemoveAt(a.Count-1);b.Add(new(item.Label,now));return result;
   }
+  public bool HistoryTest101(){
+   if(!OS.GetCmdlineUserArgs().Contains("--modtest"))return false;
+   Log9.Past.Clear();Log9.Future.Clear();int start=hero.Attributes.Luck;
+   for(int i=1;i<=25;i++){Remember9("test",CaptureBuild());hero.Attributes.Luck=start+i;}
+   for(int i=24;i>=0;i--){Undo9(false);if(hero.Attributes.Luck!=start+i)return false;}
+   for(int i=1;i<=25;i++){Undo9(true);if(hero.Attributes.Luck!=start+i)return false;}
+   return Log9.Future.Count==0&&Log9.Past.Count==25;
+  }
   void HistoryPanel9(Node p){
    Header(p,"BUILD HISTORY    /    LAST 25");
    Note(p,"Undo restores a full build snapshot including cultivation progress. It can rewind progress earned after that edit. Excludes items, money, world, relationships and cheat switches.");
    var bar=Row(p);ActionButton(bar,"Undo Last Build Edit",()=>Undo9(false));ActionButton(bar,"Redo Build Edit",()=>Undo9(true));
    var label=Add(p,Text(""));label.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-   displayHistory9=()=>label.Text="Undo    "+string.Join("   ·   ",Log9.Past.AsEnumerable().Reverse().Select(x=>x.Label).DefaultIfEmpty("Empty"))+"\nRedo    "+string.Join("   ·   ",Log9.Future.AsEnumerable().Reverse().Select(x=>x.Label).DefaultIfEmpty("Empty"));displayHistory9();
+   Add(bar,Btn("Clear History",()=>{Log9.Past.Clear();Log9.Future.Clear();displayHistory9();}));
+   displayHistory9=()=>{bar.GetChild<Button>(0).Disabled=Log9.Past.Count==0;bar.GetChild<Button>(1).Disabled=Log9.Future.Count==0;label.Text="Undo    "+string.Join("   ·   ",Log9.Past.AsEnumerable().Reverse().Select(x=>x.Label).DefaultIfEmpty("Empty"))+"\nRedo    "+string.Join("   ·   ",Log9.Future.AsEnumerable().Reverse().Select(x=>x.Label).DefaultIfEmpty("Empty"));};displayHistory9();
   }
   void Library9(Node p,OptionButton slot,Func<string> path){
    var title=Add(p,new LineEdit{PlaceholderText="Build name",MaxLength=40});
@@ -116,7 +132,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-
-

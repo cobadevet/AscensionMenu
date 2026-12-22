@@ -24,7 +24,7 @@ namespace AscensionMenu;
 public sealed partial class Editor {
  sealed partial class Manager {
 
-  void Seven(){ForgeDao7();Stages7();Art7();Anatomy7();Forms7();Sky7();Upper7();Empire7();Styles7();Creator7();Simulation7();Menu7();}
+  void Seven(){Lazy9("Custom Dao",ForgeDao7);Lazy9("Advanced Path",Stages7);Lazy9("Art Workshop",Art7);Lazy9("Anatomy",Anatomy7);Lazy9("Other Lives",Forms7);Lazy9("Heaven & Abyss",Sky7);Lazy9("Immortal Sects",Upper7);Lazy9("Sect Empire",Empire7);Lazy9("Martial Arts",Styles7);Lazy9("NPC Studio",Creator7);Lazy9("Simulation",Simulation7);Lazy9("Interface",Menu7);}
   void ForgeDao7(){
    var p=Page("Custom Dao");Header(p,"GREAT COMPLETION    /    FORGED DAO");
    var title=Add(p,new LineEdit{Text=hero.ForgedDao?.Name??"Dao of Eternity",MaxLength=64});

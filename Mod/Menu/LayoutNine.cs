@@ -30,7 +30,7 @@ public sealed partial class Editor {
   void Ensure9(string name){
    if(!lazy9.Remove(name,out var entry))return;
    Empty(entry.holder);building9=entry.holder;
-   try{entry.build();}finally{building9=null;}
+   try{entry.build();if(config.Font!=17)foreach(var n in entry.holder.FindChildren("*","Control",true,false).OfType<Control>())if(n is Button or Label or LineEdit)n.AddThemeFontSizeOverride("font_size",Math.Clamp(config.Font,14,20));}catch{Empty(entry.holder);lazy9[name]=entry;throw;}finally{building9=null;}
   }
   void Invalidate9(string action){
    if(action.Contains("Item")||action.Contains("Units")||action.Contains("Craft")||action.Contains("Loot")||action.Contains("Stock")||action.Contains("Treasure"))foreach(var n in new[]{"Equipment","Items"})if(factories9.ContainsKey(n))lazy9[n]=factories9[n];
@@ -84,7 +84,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-
-

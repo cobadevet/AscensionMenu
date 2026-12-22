@@ -41,18 +41,32 @@ public sealed partial class Editor {
  static int[] Bindings9()=>config.Quick?.Length is 4 or 6 or 8 or 12?config.Quick.Select(x=>Math.Clamp(x,0,Actions9.Length-1)).ToArray():new Settings().Quick;
  static void QuickPanel9(Control game,Character c){
   var type=game.GetType();var ot=type.Assembly.GetType("SandboxCultivation.Ui.Overlays.Overlay");
-  var modal=(Control)Activator.CreateInstance(ot,440,0,.48f);modal.SetMeta("ascension_mod",true);modal.Name="QuickMenu9";
+  var modal=(Control)Activator.CreateInstance(ot,440,0,config.QuickDim);modal.SetMeta("ascension_mod",true);modal.Name="QuickMenu9";
   var p=(VBoxContainer)ot.GetField("Body",Flags).GetValue(modal);
-  var r=Row(p);Grow(Add(r,new Label{Text="Quick Menu",ThemeTypeVariation="HeaderLabel"}));
+  var r=Row(p);var title=Add(r,new Label{Text="Quick Menu",ThemeTypeVariation="HeaderLabel"});Grow(title);
+  var parent=p.GetParent();while(parent!=null&&parent is not CenterContainer)parent=parent.GetParent();
+  if(parent is CenterContainer host){
+   void Move(Vector2 xy){var limit=((game.GetViewportRect().Size-host.GetChild<Control>(0).Size)/2).Max(Vector2.Zero);host.Position=xy.Clamp(-limit,limit);}
+   Callable.From(()=>{if(GodotObject.IsInstanceValid(host))Move(new Vector2(config.QuickX,config.QuickY));}).CallDeferred();
+   title.MouseFilter=Control.MouseFilterEnum.Stop;title.MouseDefaultCursorShape=Control.CursorShape.Move;title.TooltipText="Drag to position. Double-click to center.";
+   title.GuiInput+=ev=>{if(ev is InputEventMouseMotion m&&(m.ButtonMask&MouseButtonMask.Left)!=0)Move(host.Position+m.Relative);
+    if(ev is InputEventMouseButton b){if(b.DoubleClick)Move(Vector2.Zero);if(!b.Pressed){config.QuickX=host.Position.X;config.QuickY=host.Position.Y;Store();}}};
+  }
   void Close()=>ot.GetMethod("Close").Invoke(modal,null);
   Add(r,Btn("Full Menu",()=>{Close();Callable.From(()=>{if(GodotObject.IsInstanceValid(game))ShowLive(game,c);}).CallDeferred();}));
   Add(r,Btn(config.ShiftQuick?"Shift+F2":"F2",Close));
   var grid=Add(p,new GridContainer{Columns=2});var feedback=Add(p,Text("Choose actions in Settings.","94c9ba"));feedback.ClipText=true;
   var refresh=new List<Action>();
-  foreach(int id in Bindings9()){
+  var slots=Bindings9();int idx=0;
+  foreach(int initial in slots){
+   int place=idx++;int id=initial;
    var b=Add(grid,Btn("",()=>{feedback.Text=Run9(game,c,id);foreach(var draw in refresh)draw();if(config.AutoClose)Close();}));
-   b.Disabled=id==0;b.CustomMinimumSize=new Vector2(200,48);Grow(b);b.ClipText=true;
-   void Draw(){var on=State9(c,id);b.Text=Actions9[id]+(on==null?"":on.Value?"   ON":"   OFF");b.Modulate=new Color(on==true?"8ee7ba":"f4d79a");}
+   b.Disabled=id==0;b.CustomMinimumSize=new Vector2(200,config.Compact?32:48);Grow(b);b.ClipText=true;
+   b.TooltipText="Drag to swap actions";
+   b.SetDragForwarding(Callable.From<Vector2,Variant>(pos=>{b.SetDragPreview(new Label{Text=Actions9[id]});return "quick:"+place;}),
+    Callable.From<Vector2,Variant,bool>((pos,data)=>data.AsString().StartsWith("quick:")),
+    Callable.From<Vector2,Variant>((pos,data)=>{if(!int.TryParse(data.AsString()[6..],out int src)||src<0||src>=slots.Length)return;(slots[src],slots[place])=(slots[place],slots[src]);config.Quick=slots;Store();foreach(var draw in refresh)draw();}));
+   void Draw(){id=slots[place];var on=State9(c,id);b.Text=Actions9[id]+(on==null?"":on.Value?"   ON":"   OFF");b.Modulate=new Color(on==true?"8ee7ba":"f4d79a");}
    refresh.Add(Draw);Draw();
   }
   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});
@@ -79,10 +93,9 @@ public sealed partial class Editor {
    var inputs=keys.ToDictionary(k=>k,k=>Pick(p,k.ToString(),Actions9,Math.Clamp(config.Shortcuts.GetValueOrDefault(k),0,Actions9.Length-1)));
    ActionButton(p,"Apply Controls",()=>{config.Layout=layout.Selected;config.Motion=motion.ButtonPressed;config.Shade=(int)shade.Value;config.ShiftQuick=shift.ButtonPressed;config.Modifier=mod.Selected;config.AutoClose=after.ButtonPressed;config.Quick=quick.Take(sizes[size.Selected]).Select(x=>x.Selected).ToArray();config.Accent=tone.Selected;config.Shortcuts=inputs.Where(x=>x.Key!=MenuKey&&x.Value.Selected>0).ToDictionary(x=>x.Key,x=>x.Value.Selected);Store();return "Saved. Reopen for theme changes. The menu key has priority.";},false);
    Add(p,Btn("Clear Direct Bindings",()=>{foreach(var b in inputs.Values)b.Selected=0;mod.Selected=1;shift.ButtonPressed=true;Warn();Status.Text="Press Apply Controls to save."; }));
-   Diagnostics10(p);
+   Settings101(p);Diagnostics10(p);
    Go8(p,"Character exchange and version","Interface");
    Risk(p,"Reset Menu Settings",()=>{config=new();Store();return "Defaults restored. Open with Insert.";});
   }
  }
 }
-

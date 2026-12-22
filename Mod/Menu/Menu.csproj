@@ -4,16 +4,17 @@
 <Reference Include="GodotSharp"><HintPath>../../data_SandboxCultivation_windows_x86_64/GodotSharp.dll</HintPath><Private>false</Private></Reference>
 <Reference Include="Cultivation.Sim"><HintPath>../Contract/Cultivation.Sim.dll</HintPath><Private>false</Private></Reference>
 </ItemGroup><PropertyGroup>
-  <Version>1.0.0</Version>
+  <Version>1.0.1</Version>
   <AssemblyTitle>Ascension Menu</AssemblyTitle>
   <Company>cobadevet</Company>
   <Product>Ascension Menu</Product>
   <Description>Single-player character creator and in-game editor</Description>
   <RepositoryUrl>https://github.com/cobadevet/AscensionMenu</RepositoryUrl>
-  <AssemblyVersion>1.0.0.0</AssemblyVersion>
-  <FileVersion>1.0.0.0</FileVersion>
+  <AssemblyVersion>1.0.1.0</AssemblyVersion>
+  <FileVersion>1.0.1.0</FileVersion>
 </PropertyGroup>
 </Project>
+
 
 
 

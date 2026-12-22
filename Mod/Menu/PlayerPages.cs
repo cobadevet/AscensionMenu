@@ -160,6 +160,7 @@ public sealed partial class Editor {
    var cooldown=Check(page,"No Soul or Natal Cooldowns",hero.ModRecharge);
    var infinite=Check(page,"Infinite combat Qi & Sense",hero.ModUnlimited);
    var win=Check(page,"Instant Win   /   opponents concede on the next round",hero.ModWin);
+   Bind101(slay,()=>hero.ModSlay);Bind101(crit,()=>hero.ModCrit);Bind101(dodge,()=>hero.ModDodge);Bind101(cooldown,()=>hero.ModRecharge);Bind101(infinite,()=>hero.ModUnlimited);Bind101(win,()=>hero.ModWin);
    ActionButton(page,"Apply Combat Rules",()=>{
     hero.ModDamage=dmg.Value;hero.ModDefense=def.Value;hero.ModSpeed=speed.Value;hero.ModSlay=slay.ButtonPressed;hero.ModCrit=crit.ButtonPressed;
     hero.ModDodge=dodge.ButtonPressed;hero.ModRecharge=cooldown.ButtonPressed;hero.ModUnlimited=infinite.ButtonPressed;hero.ModWin=win.ButtonPressed;
@@ -169,10 +170,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-
-
-
-
-

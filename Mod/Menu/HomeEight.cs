@@ -50,13 +50,15 @@ public sealed partial class Editor {
  }
  sealed partial class Manager{
   Color Tone8()=>new Color(Accents[Math.Clamp(config.Accent,0,3)]);
+  static readonly Dictionary<(int,bool,string),StyleBoxFlat> styles101=new();
   void Style8(Button b,bool flat){
    var tone=Tone8();
    foreach(var state in new[]{"normal","hover","pressed","hover_pressed","focus"}){
+    var key=(config.Accent,flat,state);if(styles101.TryGetValue(key,out var existing)){b.AddThemeStyleboxOverride(state,existing);continue;}
     var s=new StyleBoxFlat{BgColor=new Color(tone,state=="normal"?(flat?0:.045f):state=="focus"?0:.14f),BorderColor=new Color(tone,.8f),ContentMarginLeft=6,ContentMarginRight=6,ContentMarginTop=5,ContentMarginBottom=5};
     if(state.Contains("pressed")){if(flat)s.BorderWidthLeft=3;else s.BorderWidthBottom=2;}
     if(state=="focus")s.BorderWidthBottom=1;
-    b.AddThemeStyleboxOverride(state,s);
+    styles101[key]=s;b.AddThemeStyleboxOverride(state,s);
    }
   }
   void Flash8(){
@@ -80,8 +82,3 @@ public sealed partial class Editor {
   }
  }
 }
-
-
-
-
-

@@ -22,6 +22,9 @@ namespace AscensionMenu;
 public static partial class Stacks {
  public static bool Recipe(bool result,Character c)=>result||c.ModRecipes;
  static double Factor(double n)=>n>0?Math.Clamp(n,.1,1000):1;
+ public static double Travel101(double value,World w,Character c)=>value*SixValue(c,"Travel speed");
+ public static double Seek101(double value,World w,Character c)=>Math.Clamp(value*SixValue(c,"Material discovery"),0,1);
+ public static int Craft101(Character c,int months)=>months<=0?months:Math.Max(1,(int)Math.Ceiling(months/SixValue(c,"Crafting speed")));
  public static double Study10(double value,Character c)=>value*SixValue(c,"Art learning");
  public static double Recover10(double value,Character c)=>value*SixValue(c,"Recovery");
  public static double Quality10(double value,World w,Character c)=>value*SixValue(c,"Craft quality");
@@ -49,8 +52,3 @@ public static partial class Stacks {
   foreach(var c in w.Living)if(!w.IsPlayer(c))c.BirthDate=c.BirthDate.AddMonths(1);
  }
 }
-
-
-
-
-

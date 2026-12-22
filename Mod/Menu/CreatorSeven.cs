@@ -25,11 +25,11 @@ public sealed partial class Editor {
  sealed partial class Manager {
 
   static T Copy7<T>(T obj)=>JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(obj,json),json);
-  static string[] build7=>fields.Concat("CoreQuality GoldenCore CoreFusion Fusions ForgedDao DomainDao BonusLifespan".Split(' ')).Distinct().ToArray();
+  static string[] build7=>fields.Concat("CoreAim CoreAimFusion CoreQuality GoldenCore CoreFusion Fusions ForgedDao DomainDao BonusLifespan".Split(' ')).Distinct().ToArray();
   string Pack7(Character c)=>JsonSerializer.Serialize(build7.ToDictionary(n=>n,n=>typeof(Character).GetProperty(n).GetValue(c)),json);
   void Read7(Character c,string data){
    var dict=JsonSerializer.Deserialize<Dictionary<string,JsonElement>>(data);
-   var values=build7.Select(n=>typeof(Character).GetProperty(n)).ToDictionary(x=>x,x=>dict[x.Name].Deserialize(x.PropertyType,json));
+   var values=build7.Where(dict.ContainsKey).Select(n=>typeof(Character).GetProperty(n)).ToDictionary(x=>x,x=>dict[x.Name].Deserialize(x.PropertyType,json));
    var state=(CultivationState)values[typeof(Character).GetProperty("Cultivation")];
    if(state==null||!Enum.IsDefined(state.Realm)||state.Stage<1||state.Stage>state.Info.Stages||!GameData.Physiques.Any(x=>x.Id==(string)values[typeof(Character).GetProperty("PhysiqueId")]))throw new InvalidOperationException("Incompatible build.");
    foreach(var pair in values)pair.Key.SetValue(c,pair.Value);
@@ -120,4 +120,3 @@ public sealed partial class Editor {
   }
  }
 }
-
