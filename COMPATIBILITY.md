@@ -15,6 +15,10 @@ The installer requires the x64 .NET 10 Runtime. Each version checks the exact ga
 
 - Separately tested merging the v1.0.5 ZIP directly over v1.0.4 on 0.14.9. The original DLLs, settings, character preset, build and cheat profile retained their hashes. All three deployed DLLs matched the restore-first installation. The 1366×768 pill run passed 134 checks and Restore returned both game DLLs to their original hashes.
 
+### Meridian Companion 1.0.5 Preview
+
+A separate combined installation ran on game 0.14.9 with Meridian 0.3.3, the full 1.0.5 editor and Heaven Defier disabled. An automated 1600×900 in-game run passed 136 checks including the two Companion switches and both clearing actions. These results apply to the combined setup.
+
 ## 1.0.4 on game 0.14.9
 
 - Installed 1.0.3 on a fresh copy, restored the game, installed the 1.0.4 release ZIP, restored and reinstalled. Both restores reproduced both original DLL hashes. All three deployed DLLs matched the tested build.

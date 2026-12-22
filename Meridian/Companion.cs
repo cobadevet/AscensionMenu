@@ -56,6 +56,32 @@ public sealed class Companion : Mod
         Field(main,"Fame",0,1000000,c=>c.Fame,(c,n)=>c.Fame=n);
         Field(main,"Infamy",0,1000000,c=>c.Infamy,(c,n)=>c.Infamy=n);
 
+        var pills = page.Section("Pill Management", "Reset and Purge clear stored values immediately.");
+        pills.Text(() => Player is { } c
+            ? $"Tolerance entries {c.PillTolerance.Count}  •  Toxicity {c.PillToxin:0.##}/100  •  Toxin-adjusted potency {PillToxicity.Factor(c)*100:0.#}%  •  Breakthrough penalty {PillToxicity.BreakthroughPenalty(c)*100:0.#}%"
+            : "Load a journey.");
+        pills.Button("Reset Pill Tolerance", "Clear all recorded doses once.", "Reset", () => Change(c => c.PillTolerance.Clear()));
+        pills.Button("Purge Pill Toxicity", "Remove existing pill toxins once.", "Purge", () => Change(c => c.PillToxin = 0));
+
+        // The standalone installer supplies the saved rule list and both simulation hooks.
+        var rules = typeof(Character).GetProperty("ModFive");
+        var hooks = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "AscensionMenu")?.GetType("AscensionMenu.Stacks");
+        if (rules?.PropertyType == typeof(string[]) && rules.CanWrite &&
+            hooks?.GetMethod("NoTolerance105") != null && hooks.GetMethod("NoToxin105") != null)
+        {
+            string[] Read(Character c) => rules.GetValue(c) as string[] ?? [];
+            void Rule(string key, string help) => pills.Toggle(key, help,
+                () => Player is { } c && Read(c).Contains(key),
+                on => Change(c => {
+                    var values = Read(c).ToHashSet();
+                    if (on) values.Add(key); else values.Remove(key);
+                    rules.SetValue(c, values.ToArray());
+                }));
+            Rule("No Pill Tolerance", "Ignore stored doses and prevent new counts.");
+            Rule("No Pill Toxicity", "Block new toxins and suppress penalties while toxins decay.");
+        }
+        else pills.Text(() => "Install the full v1.0.5 editor before Meridian to enable both switches.");
+
         var stats = page.Section("Attributes", "Base values. The game's current caps apply.");
         foreach (var name in Cultivation.Sim.Characters.Attributes.Names)
             Field(stats,name,1,1000,c=>c.Attributes.Own(name),(c,n)=>{

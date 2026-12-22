@@ -16,9 +16,13 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 ## Meridian Manager users
 
-**[Download the Meridian preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.4-preview/AscensionMenu-Meridian-1.0.4.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
+**[Download Meridian Companion v1.0.5 Preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.5-preview/AscensionMenu-Meridian-1.0.5.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
 
-Use **Install from .zip** for the native Companion page. Press **Home → Ascension → Ascension Menu** during a journey. This preview bundles the older v1.0.4 editor. Pill Management is in the standalone v1.0.5 ZIP above. The full editor must be installed **before** Meridian. The new build has only been tested standalone. Disable Heaven Defier when using the full editor because of a One Hit Kill conflict. The VirusTotal report linked above covers the standalone ZIP only.
+**Companion only** · Import the outer ZIP with **Install from .zip**. During a journey open **Home → Ascension → Ascension Menu → Pill Management** to inspect pill effects, reset tolerance or purge toxicity.
+
+**With the full editor** · The included standalone v1.0.5 ZIP adds **No Pill Tolerance** and **No Pill Toxicity**. Both switches share settings with the Insert menu. Install the full editor **before** Meridian and keep Heaven Defier disabled due to a One Hit Kill conflict. Follow the [upgrade instructions](Meridian/README.md) if both are already installed.
+
+[Companion release](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.5-preview) · [VirusTotal report for the outer ZIP](https://www.virustotal.com/gui/file/ff0423757384bfb408ec710effcdaa5c44cbaaaae85dfe965e87dfaaa6f66cb1) · **0 of 68** reporting vendors flagged the Companion archive at verification.
 
 ## What's new in v1.0.5 · Pill Management
 
@@ -78,7 +82,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 2. Extract **AscensionMenu-1.0.5-win-x64.zip** into the game folder. Merge the `Mod` folders and replace matching files. Keep `Mod/Original`, `installed.txt`, `simulation.txt` and your personal files. Avoid creating `Mod/Mod`.
 3. Run **Mod/Install.cmd** again. No restore is needed for this update. Start the game and check for **v1.0.5** at the top of the Insert menu.
 
-**Meridian installed?** Uninstall Meridian first, even if the Companion is disabled. Follow the [installation order](https://github.com/cobadevet/AscensionMenu/blob/v1.0.5/Meridian/README.md). The Companion does not automatically update the standalone editor.
+**Meridian installed?** Uninstall Meridian first, even if the Companion is disabled. Follow the [installation order](Meridian/README.md). The Companion does not automatically update the standalone editor.
 
 **Older standalone version on 0.14.9?** Run the old `Mod/Restore.cmd` before merging the new files. If the installer reports unknown files, check your game version and other DLL mods before proceeding.
 
