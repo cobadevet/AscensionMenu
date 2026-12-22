@@ -14,6 +14,12 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 [Install or update](#install-or-update) · [Controls](#controls-and-navigation) · [First edit](#your-first-edit) · [Features](#what-you-can-do) · [Screenshots](#screenshots) · [Verification](#download-verification) · [Help](#help-and-recovery)
 
+## Meridian Manager users
+
+**[Download the Meridian preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.4-preview/AscensionMenu-Meridian-1.0.4.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
+
+Use **Install from .zip** for the native Companion page. Press **Home → Ascension → Ascension Menu** during a journey. The full editor is bundled as a separate inner ZIP and requires installation **before** Meridian. Disable Heaven Defier when using the full editor because of a One Hit Kill conflict. The VirusTotal report linked above covers the standalone ZIP only.
+
 ## What's new in v1.0.4
 
 Open **Insert → All Tools** and expand the section you need. The new sections load on demand. Essentials and Quick Menu keep their existing layouts.

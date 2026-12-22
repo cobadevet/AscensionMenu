@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Version>1.0.4</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <DataDir>$(GameDir)/data_SandboxCultivation_windows_x86_64</DataDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Meridian" HintPath="$(GameDir)/Meridian/Meridian.dll" Private="false"/>
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false"/>
+    <Reference Include="Cultivation.Sim" HintPath="$(DataDir)/Cultivation.Sim.dll" Private="false"/>
+    <Reference Include="SandboxCultivation" HintPath="$(DataDir)/SandboxCultivation.dll" Private="false"/>
+    <None Update="manifest.json" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>
