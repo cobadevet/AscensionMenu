@@ -169,6 +169,9 @@ static class Simulation {
   After("PuppetWorks","GuardChance","GuardFive");After("PuppetWorks","Upkeep","UpkeepFive");After("PuppetBodies","ControlCap","ControlFive");
   After("Reincarnation","Reincarnate","Reborn");After("Reincarnation","ReincarnateBeast","Reborn");
   After("Processing","Revealed","Recipe");
+  After("ArtStats","Learning","Study10",3);
+  After("LifeSystem","HealRate","Recover10",3);
+  After("CraftStanding","QualityFactor","Quality10",3);
   After("CombatSystem","Damage","Harm",6);
   After("CombatSystem","DefensePower","Guard",6);
   After("CombatSystem","Speed","Haste",2);
@@ -230,6 +233,7 @@ static class Simulation {
   After("BloodGifts","Ward","Ward");After("BloodGifts","AtStart","AtStart");
  }
 }
+
 
 
 

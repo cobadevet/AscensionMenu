@@ -150,6 +150,7 @@ public sealed partial class Editor {
   void Combat(){
    var page=Page("Combat");Header(page,"BATTLE RULES");
    var dmg=Number(page,"Damage ×","Damage",StacksValue(hero.ModDamage),0.1,1000,0.1);
+   Steps10(dmg);
    var def=Number(page,"Defense ×","Defense",StacksValue(hero.ModDefense),0.1,1000,0.1);
    var speed=Number(page,"Combat speed ×","Speed",StacksValue(hero.ModSpeed),0.1,1000,0.1);
    double StacksValue(double v)=>v>0?v:1;
@@ -168,6 +169,7 @@ public sealed partial class Editor {
   }
  }
 }
+
 
 
 

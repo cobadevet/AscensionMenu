@@ -13,34 +13,42 @@ public sealed partial class Editor {
   Callable.From(()=>{if(GodotObject.IsInstanceValid(layer)&&layer.IsInsideTree()&&viewport.IsInsideTree())layer.GetType().GetMethod("Fit",Flags).Invoke(layer,null);}).CallDeferred();
   return true;
  }
- public static void GameInput(object sender,InputEvent input){
-  if(input is not InputEventKey{Pressed:true,Echo:false} key||(key.Keycode!=Key.F2&&key.Keycode!=MenuKey&&key.Keycode!=Key.Insert&&key.Keycode!=Key.Escape&&config.Shortcuts.GetValueOrDefault(key.Keycode)==0))return;
+ public static bool GameInput(object sender,InputEvent input){
+  if(input is InputEventKey{Pressed:true,Echo:false,CtrlPressed:true} undo&&undo.Keycode is Key.Z or Key.Y&&sender is Control g&&g.GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit)&&g.GetType().GetField("overlay",Flags).GetValue(g) is Control panel10&&panel10.HasMeta("search10")){
+   var button=panel10.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b.Text==(undo.Keycode==Key.Z?"Undo Last Build Edit":"Redo Build Edit"));
+   if(button!=null){button.EmitSignal(BaseButton.SignalName.Pressed);g.GetViewport().SetInputAsHandled();return true;}}
+  if(input is InputEventKey{Pressed:true,CtrlPressed:true,Keycode:Key.F}&&sender is Control source&&source.GetType().GetField("overlay",Flags).GetValue(source) is Control overlay&&overlay.HasMeta("search10")){
+   var field=overlay.GetMeta("search10").As<LineEdit>();field.GrabFocus();field.SelectAll();source.GetViewport().SetInputAsHandled();return true;}
+  if(input is not InputEventKey{Pressed:true,Echo:false} key||(key.Keycode!=Key.F2&&key.Keycode!=MenuKey&&key.Keycode!=Key.Insert&&key.Keycode!=Key.Escape&&config.Shortcuts.GetValueOrDefault(key.Keycode)==0))return false;
+  bool quickKey=key.Keycode==Key.F2;
+  if(quickKey&&(key.ShiftPressed!=config.ShiftQuick||key.CtrlPressed||key.AltPressed))return false;
+  if(!quickKey&&key.Keycode!=Key.Escape&&key.Keycode!=Key.Insert&&key.Keycode!=MenuKey&&((key.ShiftPressed?1:0)+(key.CtrlPressed?2:0)+(key.AltPressed?4:0))!=config.Modifier)return false;
   var game=(Control)sender;
   var type=game.GetType();
   var active=(Control)type.GetField("overlay",Flags).GetValue(game);
   if(active!=null){
    if((key.Keycode==Key.F2||key.Keycode==MenuKey||key.Keycode==Key.Insert||key.Keycode==Key.Escape)&&active.HasMeta("ascension_mod")){
     game.GetViewport().SetInputAsHandled();
-    active.GetType().GetMethod("Close").Invoke(active,null);
+    active.GetType().GetMethod("Close").Invoke(active,null);return true;
    }
-   return;
+   return false;
   }
-  if(key.Keycode==Key.Escape||SaveSystem.WritingOut)return;
+  if(key.Keycode==Key.Escape||SaveSystem.WritingOut||game.GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit)return false;
   var player=(Character)type.GetProperty("Player").GetValue(game);
-  if(player==null||!player.Alive)return;
+  if(player==null||!player.Alive)return false;
   game.GetViewport().SetInputAsHandled();
-  if(key.Keycode==Key.F2){QuickPanel9(game,player);return;}
+  if(key.Keycode==Key.F2){QuickPanel9(game,player);return true;}
   if(key.Keycode!=MenuKey&&key.Keycode!=Key.Insert){
    Run9(game,player,config.Shortcuts.GetValueOrDefault(key.Keycode));
-  return;
+  return true;
   }
-  ShowLive(game,player);
+  ShowLive(game,player);return true;
  }
  static void ShowLive(Control game,Character c){
   game.GetNodeOrNull<Button>("AscensionQuick")?.QueueFree();
   var type=game.GetType();
   var overlayType=type.Assembly.GetType("SandboxCultivation.Ui.Overlays.Overlay");
-  var modal=(Control)Activator.CreateInstance(overlayType,Math.Min(Math.Clamp(config.Width,930,1600),(int)game.GetViewportRect().Size.X-72),0,0.75f);
+  var modal=(Control)Activator.CreateInstance(overlayType,Math.Min(Math.Clamp(config.Layout switch{1=>960,2=>1080,3=>1240,_=>config.Width==1080&&DisplayServer.WindowGetSize().X>=2400?1190:config.Width},930,1600),(int)game.GetViewportRect().Size.X-72),0,Math.Clamp(config.Shade,35,95)/100f);
   modal.SetMeta("ascension_mod",true);
   var panel=(VBoxContainer)overlayType.GetField("Body",Flags).GetValue(modal);
   void Cancel()=>overlayType.GetMethod("Close").Invoke(modal,null);
@@ -48,9 +56,9 @@ public sealed partial class Editor {
   var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v0.9","d0aa63"));
+  Add(top,Text("v1.0","d0aa63"));
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
-  var search=Add(top,new LineEdit{PlaceholderText="Search powers…",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
+  var search=Add(top,new LineEdit{PlaceholderText="Search tools…  Ctrl+F",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
   Add(top,Btn("Minimize",()=>{
    Cancel();var quick=Add(game,Btn("Ascension   [Ins]",()=>GameInput(game,new InputEventKey{Keycode=Key.Insert,Pressed=true})));quick.Name="AscensionQuick";quick.Position=new Vector2(16,65);quick.ZIndex=100;
   }));
@@ -63,6 +71,8 @@ public sealed partial class Editor {
   var manager=new Manager(game,c,tabs,Cancel);
   title.Modulate=new Color(Manager.Accents[Math.Clamp(config.Accent,0,3)]);
   Move8(title,panel,modal,game);
+  modal.SetMeta("search10",search);
+  modal.Resized+=()=>{if(GodotObject.IsInstanceValid(tabs))tabs.CustomMinimumSize=new Vector2(0,Math.Clamp(game.GetViewportRect().Size.Y-232,350,604));};
   var palette=Math.Clamp(config.Accent,0,3);
   var surface=new StyleBoxFlat{BgColor=new Color(new[]{"1d1a22","102624","2c191f","141e31"}[palette]),BorderColor=new Color(title.Modulate,.46f),BorderWidthTop=2,ContentMarginLeft=12,ContentMarginRight=12,ContentMarginTop=7,ContentMarginBottom=5};
   tabs.AddThemeStyleboxOverride("panel",surface);
@@ -116,6 +126,8 @@ public sealed partial class Editor {
   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});
  }
 }
+
+
 
 
 

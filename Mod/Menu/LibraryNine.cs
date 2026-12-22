@@ -43,6 +43,7 @@ public sealed partial class Editor {
    void Labels(){for(int i=0;i<5;i++)slot.SetItemText(i,config.Names.GetValueOrDefault(Owner9+"-"+i,"Slot "+(i+1)));}
    slot.ItemSelected+=_=>ShowName();Labels();ShowName();
    ActionButton(p,"Name Waypoint",()=>{if(title.Text.Trim().Length==0)config.Names.Remove(key());else config.Names[key()]=title.Text.Trim();Labels();Store();return "Waypoint renamed.";},false);
+   Risk(p,"Delete Waypoint",()=>{config.Marks.Remove(key());config.Names.Remove(key());Labels();ShowName();Store();return "Waypoint removed.";});
    var panel=Add(p,new VBoxContainer());
    routes9=()=>{
     Empty(panel);
@@ -60,7 +61,7 @@ public sealed partial class Editor {
    var search=Add(p,new LineEdit{Name="BulkQuery9",PlaceholderText="Filter carried stacks…",ClearButtonEnabled=true});
    var amount=Number(p,"Units per stack","Units9",10,1,99999);
    var bar=Row(p);var list=new VBoxContainer();var selected=new HashSet<Item>();
-   bool Eligible(Item i)=>i.Stackable&&!i.Equippable&&i.Count>0&&i.SpiritId==null&&i.NatalBond<=0&&i.Sealed==null&&i.Egg==null&&i.BoundSouls==0&&i.TotemSoul==null&&(i.Souls?.Count??0)==0&&Inventory.CannotPart(hero,i,"edit")==null;
+   bool Eligible(Item i)=>!config.Protected.Contains(i.Name)&&i.Stackable&&!i.Equippable&&i.Count>0&&i.SpiritId==null&&i.NatalBond<=0&&i.Sealed==null&&i.Egg==null&&i.BoundSouls==0&&i.TotemSoul==null&&(i.Souls?.Count??0)==0&&Inventory.CannotPart(hero,i,"edit")==null;
    Item[] Shown()=>hero.Inventory.Where(i=>Eligible(i)&&($"{i.Kind} {i.Name}").Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)).Take(100).ToArray();
    var count=Add(p,Text("","9dd5c0"));
    void Draw(){
@@ -82,7 +83,7 @@ public sealed partial class Editor {
   History9 Log9=>changes9.GetOrCreateValue(hero);
   Action displayHistory9;
   void Remember9(string caption,string old){
-   Log9.Past.Add(new(caption,old));if(Log9.Past.Count>10)Log9.Past.RemoveAt(0);Log9.Future.Clear();displayHistory9?.Invoke();
+   Log9.Past.Add(new(caption,old));if(Log9.Past.Count>25)Log9.Past.RemoveAt(0);Log9.Future.Clear();displayHistory9?.Invoke();
   }
   string Undo9(bool redo){
    var a=redo?Log9.Future:Log9.Past;var b=redo?Log9.Past:Log9.Future;
@@ -90,7 +91,7 @@ public sealed partial class Editor {
    var item=a[^1];var now=CaptureBuild();var result=RestoreBuild(item.Data);a.RemoveAt(a.Count-1);b.Add(new(item.Label,now));return result;
   }
   void HistoryPanel9(Node p){
-   Header(p,"BUILD HISTORY    /    LAST 10");
+   Header(p,"BUILD HISTORY    /    LAST 25");
    Note(p,"Undo restores a full build snapshot including cultivation progress. It can rewind progress earned after that edit. Excludes items, money, world, relationships and cheat switches.");
    var bar=Row(p);ActionButton(bar,"Undo Last Build Edit",()=>Undo9(false));ActionButton(bar,"Redo Build Edit",()=>Undo9(true));
    var label=Add(p,Text(""));label.AutowrapMode=TextServer.AutowrapMode.WordSmart;
@@ -115,4 +116,7 @@ public sealed partial class Editor {
   }
  }
 }
+
+
+
 

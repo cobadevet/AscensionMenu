@@ -43,7 +43,13 @@ public sealed partial class Editor {
   }
   bool backed;
   public void BeforeEdit(){
-   if(config.Automatic&&!backed){Backup();backed=true;}
+   if(config.Automatic&&!backed){
+    var dir=Directory.CreateDirectory(Path.Combine(Storage,"Snapshots"));
+    var prefix="auto-"+world.Seed+"-";
+    var path=Path.Combine(dir.FullName,prefix+DateTime.UtcNow.ToString("yyyyMMddHHmmssffff")+".json");
+    File.WriteAllText(path,SaveSystem.Serialize(world));backed=true;
+    foreach(var old in dir.EnumerateFiles(prefix+"*.json").Where(f=>f.Name.Length==prefix.Length+23&&f.Name.Substring(prefix.Length,18).All(char.IsDigit)).OrderByDescending(f=>f.Name).Skip(10))old.Delete();
+   }
   }
   string pending;ulong until;
   void Risk(Node p,string label,Func<string> act){
@@ -86,7 +92,7 @@ public sealed partial class Editor {
    var p=Page("Active Cheats");Header(p,"ACTIVE OVERRIDES");overview=Add(p,Text("","91deb2"));overview.AutowrapMode=TextServer.AutowrapMode.WordSmart;
    ActionButton(p,"God Mode",()=>{hero.ModUnlimited=hero.ModDodge=hero.ModSlay=hero.ModSurvive=hero.AscensionImmortal=hero.AscensionQi=hero.Body.AscensionShield=true;return "God Mode enabled. Reopen to sync controls.";});
    Risk(p,"Disable All Player Cheats",()=>{
-    foreach(var x in powers)x.SetValue(hero,false);hero.ModFive=null;hero.Body.AscensionShield=false;
+    paused10.Remove(hero);foreach(var x in powers)x.SetValue(hero,false);hero.ModFive=null;hero.Body.AscensionShield=false;
     hero.ModDamage=hero.ModDefense=hero.ModSpeed=hero.AscensionRate=1;hero.ModProduction=hero.ModProjection=hero.ModShare=0;
     hero.Body.ModBones=hero.Body.ModOrgans=false;close();return "Player overrides cleared.";});
    Note(p,"Clears player switches, monthly locks and player-held world rules. Item wards, estate limits and permanent edits stay intact.");
@@ -99,16 +105,19 @@ public sealed partial class Editor {
     if(skills.ButtonPressed)foreach(var s in Enum.GetValues<Profession>())hero.Skill(s).Level=100;
     return "Selected categories raised.";});
    Go8(p,"Configure F2 and hotkeys","Settings|Apply Controls");
-   Active9(p);p=Page("Builds");Header(p,"CHARACTER BUILDS   /   "+world.Seed);
+   Pause10(p);Active9(p);p=Page("Builds");Library10(p);Header(p,"CHARACTER BUILDS   /   "+world.Seed);
    Note(p,"Includes attributes, traits, roots, gifts, Dao and cultivation paths. Builds stay in this world. Items, techniques and relationships are separate.");
    var slot=Pick(p,"Slot",Enumerable.Range(1,5).Select(i=>"Build "+i),0);
    string PathFive()=>Path.Combine(Directory.CreateDirectory(Storage).FullName,"build-"+world.Seed+"-"+slot.Selected+".json");
    Library9(p,slot,PathFive);
-   Note(p,"Undo covers supported player build changes only. Automatic archives are separate JSON snapshots taken before the first action in each menu session.");
+   Note(p,"Undo covers supported player build changes only. Automatic archives are separate JSON snapshots taken before the first action per session. Keeps ten automatic archives per world.");
    var auto=Check(p,"Automatic archive before editing",config.Automatic);auto.Toggled+=x=>{config.Automatic=x;Store();};
   }
  }
 }
+
+
+
 
 
 

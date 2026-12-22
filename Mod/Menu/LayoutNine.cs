@@ -52,7 +52,7 @@ public sealed partial class Editor {
    }
    var term=query.Trim();
    if(term==""){
-    box.Modulate=new Color(1,1,1,.78f);box.CreateTween().TweenProperty(box,"modulate",Colors.White,.14);return;
+    if(!config.Motion)return;box.Modulate=new Color(1,1,1,.78f);box.CreateTween().TweenProperty(box,"modulate",Colors.White,.14);return;
    }
    var target=box.FindChildren("*","Control",true,false).OfType<Control>().Where(c=>Caption9(c).Contains(term,StringComparison.OrdinalIgnoreCase)).OrderByDescending(c=>Caption9(c).Equals(term,StringComparison.OrdinalIgnoreCase)?2:c is Button?1:0).FirstOrDefault();
    if(target==null)return;
@@ -63,7 +63,7 @@ public sealed partial class Editor {
   void Pinned9(string tag){
    var parts=tag.Split('|',2);if(parts.Length<2)return;
    if(parts[1] is "Heal Body" or "Restore Health" or "+10k Stones" or "Backup" or "Full Restoration"){
-    var button=tabs.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(x=>x is not OptionButton&&x.Text==parts[1]&&!x.Disabled);
+    var button=tabs.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(x=>x is not OptionButton&&!x.HasMeta("recent10")&&x.Text==parts[1]&&!x.Disabled);
     if(button!=null){button.EmitSignal(BaseButton.SignalName.Pressed);return;}
    }
    jump?.Invoke(tag);
@@ -84,5 +84,7 @@ public sealed partial class Editor {
   }
  }
 }
+
+
 
 

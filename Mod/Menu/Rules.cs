@@ -22,7 +22,10 @@ namespace AscensionMenu;
 public static partial class Stacks {
  public static bool Recipe(bool result,Character c)=>result||c.ModRecipes;
  static double Factor(double n)=>n>0?Math.Clamp(n,.1,1000):1;
- public static double Harm(double n,World w,Combatant a,Combatant b)=>a.C.ModSlay?100000000:n*Factor(a.C.ModDamage)*(a.C.ModCrit?2:1);
+ public static double Study10(double value,Character c)=>value*SixValue(c,"Art learning");
+ public static double Recover10(double value,Character c)=>value*SixValue(c,"Recovery");
+ public static double Quality10(double value,World w,Character c)=>value*SixValue(c,"Craft quality");
+ public static double Harm(double n,World w,Combatant a,Combatant b)=>a.C.ModSlay?100000000:n*SixValue(b.C,"Damage taken")*Factor(a.C.ModDamage)*(a.C.ModCrit?2:1);
  public static double Guard(double n,World w,Combatant a)=>n*Factor(a.C.ModDefense);
  public static double Haste(double n,World w,Combatant a)=>n*Factor(a.C.ModSpeed);
  public static double Aim(double n,World w,Combatant a,Combatant b)=>b.C.ModDodge?0:a.C.ModSlay?1:n;
@@ -31,7 +34,7 @@ public static partial class Stacks {
  public static double Ceiling(double n,Character c)=>c.ModNoLimit?100:n;
  public static double Survival(double n,Character c)=>c.ModSurvive?1:n;
  public static bool Survived(Character c,bool survived)=>survived||c.ModSurvive;
- public static double BreakChance(double n,World w,Character c)=>c.ModNoNeck?1:w.PlayerId!=null&&!w.IsPlayer(c)?Math.Clamp(n*SixValue(w.Player,"NPC breakthrough"),0,1):n;
+ public static double BreakChance(double n,World w,Character c)=>c.ModNoNeck?1:w.PlayerId!=null&&!w.IsPlayer(c)?Math.Clamp(n*SixValue(w.Player,"NPC breakthrough"),0,1):Math.Clamp(n*SixValue(c,"Breakthrough chance"),0,1);
  public static void ClearNeck(World w,Character c,CultivationState state){if(c.ModNoNeck){state.StageNeck=0;state.StageAsk=null;}}
  public static bool Quiet(Character c)=>c.ModQuiet;
  public static bool Victory(CombatSession session){
@@ -46,6 +49,7 @@ public static partial class Stacks {
   foreach(var c in w.Living)if(!w.IsPlayer(c))c.BirthDate=c.BirthDate.AddMonths(1);
  }
 }
+
 
 
 

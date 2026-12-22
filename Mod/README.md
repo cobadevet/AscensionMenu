@@ -1,4 +1,4 @@
-# Ascension Menu 0.9.0
+# Ascension Menu 1.0.0
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
@@ -11,6 +11,32 @@ Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64*
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
 The helper accepts only the two known original assemblies or a previously recorded installation. It backs up SandboxCultivation.dll and Cultivation.Sim.dll from the local game, applies changes locally using Mono.Cecil, and loads Mod/AscensionMenu.dll during play. It makes no network requests. If a build is rejected, do not bypass the checks. Restore the correct build using your own game distribution. Restoring DLLs does not undo saved edits.
+
+## Quick start for 1.0
+
+Open the creation editor with F1 on the point-buy screen. During a journey, close other dialogs and press **Insert**. **Shift + F2** opens the Quick Menu on a fresh install. Existing v0.9 settings retain plain F2 and previous bindings. Pick a modifier in Settings to avoid overriding the game's tab keys. Insert always works.
+
+- **Home** shows your current title, location, balance and paths. Right-click actions to pin them. Click the star for favorite pages. Arrows move through page history.
+- **Essentials** groups common pages into Character, World & Items and Tools. **All Tools** opens the full category browser. Ctrl+F focuses search. Use the arrow keys and Enter to open a result.
+- **Settings** offers Automatic, Compact, Standard and Expanded layouts. Pick a theme, dimming level, font size and page transitions. Double-click the title to center the window. Reopen for appearance changes.
+- **Quick Menu** supports 4, 6, 8 or 12 actions. Assign a supported action to each position. Direct bindings share a modifier and use F3–F12. Apply Controls saves your choices. Avoid conflicts with other software and custom game bindings.
+
+### Editing and recovery
+
+1. **Creation** includes five template slots for attribute values, primary and extra gifts, custom affinities, purity, realm and battle talent. Roll Unlocked keeps locked stats. Max Exact sets 9,999. Base values can change with game bonuses. Templates exclude vows, difficulty and story choices.
+2. **Character** previews differences. Copy Stats works between compatible character editors during the session. Choose all attributes or one target before pasting. Normalize clamps pending values to 20–100. Apply commits the preview.
+3. **Cheats** lists active overrides. Pause Cheats holds a copy in memory. Resume replaces the current switches and rates. Save a profile before reloading. Pausing leaves equipment wards and permanent edits intact.
+4. **Monthly Care** opens Automation. Use rate buttons or enter a custom value and apply the corresponding group. Art learning scales the learning stat. Craft quality scales the standing factor. Damage taken affects combat damage calculations. Recovery uses the native healing rate. Breakthrough chance remains capped. Guaranteed outcomes take priority.
+5. **Inventory** remembers spawn quantity and the last catalog title. Spawn Again uses current quality. Name protection only excludes matching names from Bulk Inventory across saves. Repair All Gear acts on carried equipment.
+6. **NPCs** offers healing, attribute copying and travel. Bring NPC Here requires free characters in the same world layer outside private realms. Moving NPCs may affect their schedules.
+7. **Teleport** includes home, previous location, named waypoints, favorite NPCs and recent locations. Some transitions still require the native game flow.
+8. **Automation** runs monthly. Pause Automation suspends player care and locks. It does not suspend independent world rules. Auto Repair Equipment and Auto Stop Bleeding can run separately.
+9. **Library** connects character builds, cheat profiles, presets, snapshots and character exchange. Quick Profiles replaces current player overrides. Power Profiles can permanently change a character.
+10. **Build History** retains up to 25 supported build snapshots in memory. Ctrl+Z and Ctrl+Y operate outside text fields. Restoring a build can reverse cultivation gained since the edit. It cannot undo changes to money, inventory, relationships or the world.
+11. **Archives** can restore a snapshot from this world into the first empty native slot. It does not overwrite occupied slots. Open Save Slots to load the copy. Ironman and disabled saving are excluded. Automatic archives keep the ten latest automatic copies per world. Manual backups are separate.
+12. **Settings** shows the target build and display details. Export Diagnostics writes a local text file. The patcher checks the two game assemblies before installation. After a game update, wait for a verified compatible release.
+
+Some pages cache values. Reopen after switching profiles or making edits elsewhere. The sections below describe features introduced in earlier releases. The 1.0 controls above take precedence.
 
 ## Version 0.9
 
@@ -208,6 +234,7 @@ Press **Insert** from the main game screen with no dialog open. Close other menu
 ## Restore or reinstall
 
 Exit the game before running Restore.cmd or Install.cmd. Restore first if removing the Mod folder. Keep this folder next to AscensionSandbox.exe while installed. Both original assemblies are kept locally in Original after installation. This release patches the UI and simulation DLLs. The installer checks the game version by file hash. Do not replace newer game files with this backup after a game update. The helper uses the installed .NET 10 runtime.
+
 
 
 

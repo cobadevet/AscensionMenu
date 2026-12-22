@@ -27,6 +27,7 @@ public sealed partial class Editor {
   void Six(){FireSix();SeatsSix();SoulsSix();ArraysSix();TravelSix();StormsSix();RingsSix();PrisonSix();MarketSix();DashSix();}
   void Rates(Node p,params string[] keys){
    var entries=keys.ToDictionary(k=>k,k=>Number(p,k+" ×","Rate"+k.Replace(" ",""),Stacks.SixValue(hero,k),.01,100,.01));
+   foreach(var spin in entries.Values)Steps10(spin);
    ActionButton(p,"Apply "+keys[0]+" Settings",()=>{var tags=(hero.ModFive??[]).Where(t=>!keys.Any(k=>t.StartsWith(k+" = "))).ToList();foreach(var (k,b) in entries)if(b.Value!=1)tags.Add(k+" = "+(int)Math.Round(b.Value*100));hero.ModFive=tags.ToArray();return "Multipliers updated.";});
   }
   void FireSix(){
@@ -124,5 +125,6 @@ public sealed partial class Editor {
   }
  }
 }
+
 
 

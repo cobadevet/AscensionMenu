@@ -33,6 +33,7 @@ public sealed partial class Editor {
    var page=Page("Teleport");Header(page,"WORLD MAP   /   "+world.LocationOf(hero).Name);
    var l=Search(page,"Place","Search city, sect, region or location…",world.Map.Locations.Where(x=>x.Type is not (LocationType.InnerWorld or LocationType.RealmChamber)),x=>$"{Words(x.Type)}   /   {x.Name}   {(x.Upper?"Upper Realm":"")} #{x.Id}");
    ActionButton(page,"Teleport to Location",()=>{Go(Require(l()).Id);return "Arrived at "+world.LocationOf(hero).Name;});
+   ActionButton(page,"Teleport Home",()=>{if(hero.HomeLocationId is not int id)return "No home assigned.";Go(id);return world.LocationOf(hero).Name;});
    ActionButton(page,"Return to Previous Location",()=>{if(hero.ModLast==0)return "No previous location.";Go(hero.ModLast-1);return world.LocationOf(hero).Name;});
    var slot=Pick(page,"Waypoint",Enumerable.Range(1,5).Select(n=>"Slot "+n),0);
    string Key()=>$"{world.Seed}-{hero.Id}-{slot.Selected}";
@@ -143,4 +144,5 @@ public sealed partial class Editor {
   }
  }
 }
+
 

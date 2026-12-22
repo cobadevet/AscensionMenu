@@ -27,7 +27,8 @@ public sealed partial class Editor {
    nums[7].Value=333;Press("Set All");Assert(nums.Take(7).All(x=>x.Value==333),"Set All");
    nums[0].Value=999;nums[8].Value=97;nums[9].Value=92;nums[10].Value=89;
    var picks=overlay.FindChildren("*","OptionButton",true,false).OfType<OptionButton>().ToArray();
-   picks[2].Selected=1;picks[3].Selected=3;picks[4].Selected=2;
+   picks[3].Selected=1;picks[4].Selected=3;picks[5].Selected=2;
+   Press("Save Template");Press("Roll Unlocked");Assert(nums[0].Value<=100,"roll unlocked");Press("Load Template");Assert(nums[0].Value==999,"creation template round trip");
    Press("Apply");
    Assert(overlay==null && Current().Attributes.Strength==999&&Current().Attributes.Charm==333,"exact stats via Apply");
    Assert(Current().BloodlinePurity==97&&Current().Root.Affinities.First().Purity==89&&Current().Foundation==92&&Current().BattleTalent==3,"purities, foundation and talent");
@@ -125,14 +126,15 @@ public sealed partial class Editor {
        game.GetTree().CreateTimer(0.15).Timeout+=()=>{
         bool quickTest=args.Contains("--case=quick9");
         var testKey=quickTest?Key.F2:Key.Insert;
-        Input.ParseInputEvent(new InputEventKey{Keycode=testKey,Pressed=true});
-        Input.ParseInputEvent(new InputEventKey{Keycode=testKey,Pressed=false});
+        Input.ParseInputEvent(new InputEventKey{Keycode=testKey,ShiftPressed=quickTest&&config.ShiftQuick,Pressed=true});
+        Input.ParseInputEvent(new InputEventKey{Keycode=testKey,ShiftPressed=quickTest&&config.ShiftQuick,Pressed=false});
         game.GetTree().CreateTimer(0.35).Timeout+=()=>{
          var menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
          if(menu==null||!menu.HasMeta("ascension_mod")){GD.PrintErr("FAIL Insert input");return;}
          if(quickTest){var wallet9=Current().SpiritStones;Push(menu,"+10k Stones");Assert(Current().SpiritStones==wallet9+10000&&menu.Name=="QuickMenu9","F2 and quick action");return;}
          GD.Print("PASS Insert through Godot input");
          if(args.Contains("--suite"))Suite(game,menu,args.Contains("--timecheck"));
+         GD.Print("DISPLAY ",DisplayServer.WindowGetMode()," ",DisplayServer.WindowGetSize()," DPI ",DisplayServer.ScreenGetDpi());
         };
        };
       };
@@ -154,6 +156,9 @@ public sealed partial class Editor {
   }catch(Exception ex){GD.PrintErr(ex.ToString());}
  }
 }
+
+
+
 
 
 

@@ -27,7 +27,7 @@ public sealed partial class Editor {
   var buttons=menu.FindChildren("*","Button",true,false).OfType<Button>().ToList();
   var tabs=menu.FindChildren("*","TabContainer",true,false).OfType<TabContainer>().First();
   void Press(string key){
-   var button=menu.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b is not OptionButton&&GodotObject.IsInstanceValid(b)&&b.Text.Trim(' ','›')==key);
+   var button=menu.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b is not OptionButton&&GodotObject.IsInstanceValid(b)&&!b.HasMeta("recent10")&&b.Text.Trim(' ','›')==key);
    if(button==null){GD.PrintErr("FAIL missing ",key);return;}
    button.EmitSignal(BaseButton.SignalName.Pressed);
   }
@@ -38,7 +38,7 @@ public sealed partial class Editor {
   }
   var mode8=buttons.FirstOrDefault(b=>b.Text=="All Tools");
   if(mode8!=null){Press("All Tools");Assert(mode8.Text=="Essentials","expanded tools");Press("Essentials");Assert(mode8.Text=="All Tools","essentials");Press("All Tools");}
-  var filter=menu.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().First(x=>x.PlaceholderText.StartsWith("Search powers"));
+  var filter=menu.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().First(x=>x.PlaceholderText.StartsWith("Search tools"));
   filter.Text="One Hit Kill";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Combat","power search");
   Group("Player","Identity");Set("Karma",132);Set("Fame",354);Set("Infamy",56);Press("Apply Identity");
   Assert(c.Karma==132&&c.Fame==354&&c.Infamy==56,"identity and reputation");
@@ -104,6 +104,10 @@ public sealed partial class Editor {
     Group("Player","Automation");Tick("Auto Heal");Tick("Auto Refill Qi");Tick("Auto Restore Dao Heart");
     Set("Lock9",2400);Press("Set Monthly Lock");c.DaoHeart=20;c.Body.Blood=62;Stacks.Month9(world,world.Date.AddMonths(1));
     Assert(c.Body.Blood==100&&c.DaoHeart==100&&c.Attributes.Strength==2400,"monthly lock and care");
+    var healing10=LifeSystem.HealRate(c,true,world);var art10=ArtStats.Learning(c,default(TechniqueKind),default(TechniqueForm));
+    Set("RateArtlearning",2);Set("RateRecovery",2);Press("Apply Art learning Settings");
+    Assert(Math.Abs(ArtStats.Learning(c,default(TechniqueKind),default(TechniqueForm))-2*art10)<.001&&art10>0,"native learning multiplier");
+    Assert(Math.Abs(LifeSystem.HealRate(c,true,world)-2*healing10)<.001&&healing10>0,"native recovery multiplier");
     Set("RateLedgerincome",2);Set("RateProfessionXP",3);Set("RateCombatmaterialloot",4);Press("Apply Ledger income Settings");
     Assert(Stacks.Income9(c,200)==400&&Stacks.Practice9(c,2)==6&&Stacks.Income9(opponent,100)==100,"income and experience");
     var testStack=Inventory.Add(world,c.Inventory,new Item{Name="Nine Supplies",Kind=ItemKind.TradeGood,Count=8});
@@ -120,7 +124,9 @@ public sealed partial class Editor {
     if(which=="profile9"){c.ModFive=null;Group("System","Profiles");Press("Load Cheat Profile");Press("Load Cheat Profile");Assert(Stacks.Has(c,"Auto Heal"),"restore profile");}
     if(which=="undo9"){var before9=c.Attributes.Luck;Group("Player","Character");Set("PlayerLuck",7777);Press("Apply Attributes");Group("System","Builds");Press("Undo Last Build Edit");Assert(c.Attributes.Luck==before9,"reverse attributes");}
     if(which=="nine")Group("Player","Automation");
-    if(which=="overview9"){Press("Essentials");Press("Home");}
+    Group("System","Active Cheats");var before10=c.ModFive?.ToArray()??[];Press("Pause Cheats");Assert((c.ModFive?.Length??0)==0,"pause overrides");Press("Resume Cheats");Assert(before10.SequenceEqual(c.ModFive),"resume overrides");
+    Group("Player","Automation");Tick("Pause Automation");c.DaoHeart=31;Stacks.Month9(world,world.Date.AddMonths(1));Assert(c.DaoHeart==31,"suspend care");Tick("Pause Automation",false);
+    if(which=="nine")Group("Player","Automation");if(which=="active9")Group("System","Active Cheats");if(which=="overview9"){Press("Essentials");Press("Home");}
    }
    if(which is "eight" or "home8"){
     Group("Player","Overview");var wallet=c.SpiritStones;Press("+10k Stones");Assert(c.SpiritStones==wallet+10000,"quick stones");
@@ -199,7 +205,7 @@ public sealed partial class Editor {
       Shops.Buy(world,c,shop,good,1);Assert(!shop.Wares.Contains(good)&&funds==c.SpiritStones,"free NPC shop purchase");
       Press("Max Trade Profit");Assert(Shops.Price(world,shop,good,c)>0&&Shops.Offer(world,shop,good,c)>=0,"quotes");
      }
-     Group("System","Active Cheats");Press("Backup");Group("System","Archives");Press("Verify Snapshot");
+     Group("System","Active Cheats");Press("Backup");Group("System","Archives");Press("Verify Snapshot");Confirm("Restore to Empty Slot");Assert(File.Exists(Path.Combine(folder,"Test","v10","recovery.sav")),"native snapshot export");
     }
     var archive=SaveSystem.Deserialize(SaveSystem.Serialize(world));Assert(archive.Player.Flame?.Natures.Count==11&&Stacks.Has(archive.Player,"Guaranteed Possession"),"v0.6 world round trip");
     if(which=="six")Group("Powers","Spirit Flames");else Group("Player","Overview");
@@ -283,6 +289,11 @@ public sealed partial class Editor {
   }
  }
 }
+
+
+
+
+
 
 
 

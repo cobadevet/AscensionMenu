@@ -33,22 +33,22 @@ public sealed partial class Editor {
    var p=Page("Overview");Header(p,"YOUR JOURNEY    /    "+world.Date);
    var bio=Row(p);bio.AddThemeConstantOverride("separation",15);Face8(bio,hero,4);
    var summary=Add(bio,new GridContainer{Columns=3});Grow(summary);summary.AddThemeConstantOverride("h_separation",22);
-   foreach(var (label,get) in new (string,Func<string>)[]{("REALM",()=>hero.RealmName),("LOCATION",()=>world.LocationOf(hero).Name),("SPIRIT STONES",()=>hero.SpiritStones.ToString("N0")),("AVATARS",()=>hero.Avatars.Count.ToString()),("DAO SEATS",()=>hero.SeatsHeld.ToString()),("ACTIVE POWERS",()=>Active().Count().ToString())}){
-    var box=Add(summary,new VBoxContainer());Grow(box);Add(box,Text(label,"d5ae63")).AddThemeFontSizeOverride("font_size",14);var v=Add(box,Text(get()));v.ClipText=true;v.AddThemeFontSizeOverride("font_size",19);readings.Add(()=>v.Text=v.TooltipText=get());
+   foreach(var (label,get) in new (string,Func<string>)[]{("REALM",()=>hero.RealmTitle),("LOCATION",()=>world.LocationOf(hero).Name),("SPIRIT STONES",()=>hero.SpiritStones.ToString("N0")),("AVATARS",()=>hero.Avatars.Count.ToString()),("DAO SEATS",()=>hero.SeatsHeld.ToString()),("ACTIVE POWERS",()=>Active().Count().ToString())}){
+    var box=Add(summary,new VBoxContainer());Grow(box);Add(box,Text(label,"d5ae63")).AddThemeFontSizeOverride("font_size",14);var v=Add(box,Text(get()));v.AutowrapMode=TextServer.AutowrapMode.WordSmart;v.AddThemeFontSizeOverride("font_size",19);readings.Add(()=>v.Text=v.TooltipText=get());
    }
    var bars=Row(p);bars.AddThemeConstantOverride("separation",16);
    foreach(var path in new[]{CultivationPath.Qi,CultivationPath.Body,CultivationPath.Soul}){
     var col=Add(bars,new VBoxContainer());Grow(col);
-    var label=Add(col,Text(""));label.ClipText=true;
+    var label=Add(col,Text(""));label.AutowrapMode=TextServer.AutowrapMode.WordSmart;
     var bar=Add(col,new ProgressBar{ShowPercentage=false,CustomMinimumSize=new Vector2(0,6)});
     bar.AddThemeStyleboxOverride("background",new StyleBoxFlat{BgColor=new Color("38313f")});
     bar.AddThemeStyleboxOverride("fill",new StyleBoxFlat{BgColor=new Color(path==CultivationPath.Qi?"72c9be":path==CultivationPath.Body?"ed9875":"b49be1")});
-    void UpdatePath(){var st=hero.StateOf(path);label.Text=path+"  /  "+(st?.Title??"Dormant");bar.Value=st==null?0:100.0*st.Stage/Math.Max(1,st.Info.Stages);}
+    void UpdatePath(){var st=hero.StateOf(path);label.Text=label.TooltipText=path+"\n"+(st?.Title??"Dormant");bar.Value=st==null?0:100.0*st.Stage/Math.Max(1,st.Info.Stages);}
     UpdatePath();readings.Add(UpdatePath);
    }
    Quick8(p);var line=Row(p);
-   foreach(var key in new[]{"Character","Cultivation","Items","Teleport"})Grow(Add(line,Btn(key=="Teleport"?"Travel":key=="Items"?"Inventory Items":"Edit "+key,()=>jump?.Invoke(key))));
-   Header(p,"PINNED ACTIONS");
+   foreach(var (key,title) in new[]{("Automation","Monthly Care"),("Profiles","Cheat Profiles"),("Items","Inventory Items"),("Settings","Quick Setup")})Grow(Add(line,Btn(title,()=>jump?.Invoke(key))));
+   
    actionsPanel=Add(p,new VBoxContainer());recentPanel=Add(p,new VBoxContainer());RefreshShortcuts();
    p=Page("Profiles");Profiles9(p);Header(p,"POWER PROFILES");
    var profile=Pick(p,"Play style",new[]{"Vanilla+","Talented Cultivator","Heavenly Genius","Immortal Emperor","God Mode","Sandbox"},0);
@@ -73,6 +73,8 @@ public sealed partial class Editor {
    Risk(p,"Import Preset",()=>{var file=PathSix();if(!File.Exists(file)||new FileInfo(file).Length>16384)return "Missing or oversized preset.";var d=JsonSerializer.Deserialize<Dictionary<string,int>>(File.ReadAllText(file));if(d==null||!Attr.Names.All(n=>d.TryGetValue(n,out var v)&&v>=1&&v<=999999))return "Invalid attributes.";foreach(var n in Attr.Names)typeof(Attr).GetProperty(n).SetValue(hero.Attributes,d[n]);foreach(var flag in powers)if(d.TryGetValue(flag.Name,out var x))flag.SetValue(hero,x==1);hero.Body.AscensionShield=d.GetValueOrDefault("Shield")==1;return "Imported preset.";});
    p=Page("Archives");Header(p,"LOCAL BACKUPS");var dir=Path.Combine(Storage,"Snapshots");
    var file=Search(p,"ArchiveSix","Find a snapshot…",Directory.Exists(dir)?Directory.EnumerateFiles(dir,"*.json").OrderDescending():Enumerable.Empty<string>(),x=>Path.GetFileName(x)+"   /   "+(new FileInfo(x).Length/1048576d).ToString("0.0")+" MB");
+   Risk(p,"Restore to Empty Slot",()=>Restore10(Require(file())));
+   Note(p,"Writes a separate, empty native slot for the same world. Open Save Slots to load it. Existing slots stay intact.");
    ActionButton(p,"Verify Snapshot",()=>{var w=SaveSystem.Deserialize(File.ReadAllText(Require(file())));return "Readable archive   /   "+w.Player?.FullName+"   •   "+w.Date;},false);
    ActionButton(p,"Open Backup Folder",()=>{OS.ShellOpen(Directory.CreateDirectory(dir).FullName);return "Opened backup folder.";},false);
    Note(p,"Backup creates a JSON archive. Use native slots for playable saves. Reopen to refresh the list.");
@@ -81,9 +83,9 @@ public sealed partial class Editor {
   void RefreshShortcuts(){
    if(actionsPanel==null)return;
    Empty(actionsPanel);Empty(recentPanel);
-   if(config.Pins.Count==0)Note(actionsPanel,"Right-click an action to pin it here. Use All Tools for advanced options.");foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>Pinned9(tag)));}
+   if(config.Pins.Count>0)Header(actionsPanel,"PINNED ACTIONS");foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>Pinned9(tag)));}
    if(recent.Count>0)Header(recentPanel,"RECENTLY USED");
-   foreach(var tag in recent.Reverse().Distinct().Take(3)){var bits=tag.Split('|',2);Add(recentPanel,Btn(bits[1]+"   /   "+bits[0],()=>Pinned9(tag)));}
+   var strip=Row(recentPanel);foreach(var tag in recent.Reverse().Distinct().Take(3)){var bits=tag.Split('|',2);var b=Add(strip,Btn("›  "+bits[1],()=>Pinned9(tag)));Grow(b);b.ClipText=true;b.TooltipText=tag;b.SetMeta("recent10",true);}
   }
   void TrackSix(Button b,string caption){
    string Tag(){for(int i=0;i<tabs.GetTabCount();i++)if(tabs.GetTabControl(i).IsAncestorOf(b))return tabs.GetTabTitle(i)+"|"+caption;return null;}
@@ -94,6 +96,8 @@ public sealed partial class Editor {
   }
  }
 }
+
+
 
 
 

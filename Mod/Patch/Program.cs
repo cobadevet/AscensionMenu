@@ -66,10 +66,8 @@ var mp=mini.GetILProcessor();var beginMini=mini.Instructions.First();
 foreach(var op in new[]{mp.Create(OpCodes.Ldarg_0),mp.Create(OpCodes.Ldarg_1),mp.Create(OpCodes.Ldarg_3),mp.Create(OpCodes.Call,H("AutoFive")),mp.Create(OpCodes.Brfalse,beginMini),mp.Create(OpCodes.Ret)})mp.InsertBefore(beginMini,op);
 var input=m.Types.Single(t=>t.Name=="GameScreen").Methods.Single(x=>x.Name=="_Input").Body;
 var inputIL=input.GetILProcessor();
-foreach(var end in input.Instructions.Where(i=>i.OpCode==OpCodes.Ret).ToArray()){
- end.OpCode=OpCodes.Ldarg_0;var arg=inputIL.Create(OpCodes.Ldarg_1);inputIL.InsertAfter(end,arg);
- var call=inputIL.Create(OpCodes.Call,H("GameInput"));inputIL.InsertAfter(arg,call);inputIL.InsertAfter(call,inputIL.Create(OpCodes.Ret));
-}
+var nativeInput=input.Instructions.First();
+foreach(var op in new[]{inputIL.Create(OpCodes.Ldarg_0),inputIL.Create(OpCodes.Ldarg_1),inputIL.Create(OpCodes.Call,H("GameInput")),inputIL.Create(OpCodes.Brfalse,nativeInput),inputIL.Create(OpCodes.Ret)})inputIL.InsertBefore(nativeInput,op);
 var fx=m.Types.Single(x=>x.Name=="PixelSheet").Methods.Single(x=>x.Name=="Fit").Body;
 var fp=fx.GetILProcessor();var originalFit=fx.Instructions.First();
 fp.InsertBefore(originalFit,fp.Create(OpCodes.Ldarg_0));
@@ -92,6 +90,7 @@ m.Write(outpath);
 resolver.Dispose();Deploy((menu,Path.Combine(root,"AscensionMenu.dll")),(simOut,live),(outpath,target));File.WriteAllText(simStamp,Hash(live));
 File.WriteAllText(stamp,Hash(target));
 Console.WriteLine("Installed "+Hash(target));
+
 
 
 

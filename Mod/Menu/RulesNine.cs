@@ -30,6 +30,9 @@ public static partial class Stacks{
  public static double Practice9(Character c,double n)=>n>0?n*SixValue(c,"Profession XP"):n;
  public static void Month9(World w,GameDate date){
   if(date.TotalMonths!=w.Date.TotalMonths+1||P7(w) is not Character c||!c.Alive||c.ModFive==null)return;
+  if(Has(c,"Pause Automation"))return;
+  if(Has(c,"Auto Repair Equipment"))foreach(var i in c.Inventory.Where(x=>x.Equippable))i.Integrity=100;
+  if(Has(c,"Auto Stop Bleeding"))c.Body.Bleeding=0;
   if(Has(c,"Auto Heal")){c.Body.Heal(10000);c.Body.Blood=100;c.Body.Bleeding=0;}
   if(Has(c,"Auto Refill Qi"))foreach(var path in c.AllPaths)path.State.Qi=path.State.QiRequired;
   if(Has(c,"Auto Restore Dao Heart"))c.DaoHeart=100;
@@ -45,6 +48,9 @@ public sealed partial class Editor{
   void Automation9(){
    var p=Page("Automation");Header(p,"MONTHLY CARE");
    Note(p,"Runs at the monthly calendar tick. Values can change between ticks. Remove a lock in Active Cheats.");
+   Switch(p,"Pause Automation","Suspend monthly care and locks while keeping your choices.");
+   Switch(p,"Auto Repair Equipment","Restore carried equipment integrity monthly.");
+   Switch(p,"Auto Stop Bleeding","Stop bleeding each month without restoring blood.");
    Switch(p,"Auto Heal","Restore blood and heal injuries each month.");
    Switch(p,"Auto Refill Qi","Replenish all open cultivation paths.");
    Switch(p,"Auto Restore Dao Heart","Return Dao Heart to 100.");
@@ -55,9 +61,12 @@ public sealed partial class Editor{
    ActionButton(p,"Set Monthly Lock",()=>{var key=names[target.Selected];if(key!="Stones"&&(value.Value<1||value.Value>999999))return "Choose an attribute value from 1 to 999,999.";
     var prefix="Lock "+key+" = ";hero.ModFive=(hero.ModFive??[]).Where(x=>!x.StartsWith(prefix)).Append(prefix+(long)value.Value).ToArray();return key+" locked each month.";});
    Go8(p,"Review active locks","Active Cheats");
-   Header(p,"MULTIPLIERS");
+   Header(p,"MULTIPLIERS");Multipliers10(p);
    Note(p,"Ledger income affects payments through Earn. Profession XP keeps native caps. Combat loot affects material stacks.");
    Rates(p,"Ledger income","Profession XP","Combat material loot");
+   Header(p,"TRAINING AND COMBAT");
+   Note(p,"Art learning scales the learning stat. Craft quality scales the standing factor. Guaranteed outcomes take priority.");
+   Rates(p,"Art learning","Recovery","Craft quality","Damage taken","Breakthrough chance");
    Go8(p,"Cultivation speed","Cultivation");Go8(p,"Gathering yield","World Editor|Apply Gathering Yield");
   }
   VBoxContainer activeList9;
@@ -84,7 +93,8 @@ public sealed partial class Editor{
    foreach(var pair in current)switches9[pair.Key]=pair.Value;
    Empty(activeList9);
    foreach(var (key,change) in switches9.OrderBy(x=>x.Key)){
-    var line=Row(activeList9);var label=Add(line,Text(key));label.ClipText=true;label.TooltipText=key;Grow(label);
+    var line=Row(activeList9);var bits=key.Split(" = ");var title=bits.Length==2&&!key.StartsWith("Lock ")&&int.TryParse(bits[1],out var scale)?bits[0]+"   ×"+(scale/100d).ToString("0.##"):key;
+    var label=Add(line,Text(title));label.ClipText=true;label.TooltipText=key;Grow(label);
     var enabled=current.ContainsKey(key);
     var b=Add(line,Btn(enabled?"ON":"OFF",()=>{if(SaveSystem.WritingOut||world.Player!=hero)return;BeforeEdit();change(!enabled);CountFive();Refresh();Status.Text=key+(!enabled?" enabled":" disabled");Flash8();}));
     b.CustomMinimumSize=new Vector2(80,0);b.Modulate=new Color(enabled?"8de3bf":"b6acac");
@@ -94,7 +104,7 @@ public sealed partial class Editor{
   }
   sealed record Profile9(string Name,string[] Flags,string[] Tags,bool Shield,bool Bones,bool Organs,double[] Rates);
   void Profiles9(Node p){
-   Header(p,"MY CHEAT PROFILES");
+   Presets10(p);Header(p,"MY CHEAT PROFILES");
    var slot=Pick(p,"Profile slot",Enumerable.Range(1,8).Select(i=>"Slot "+i),0);
    var name=Add(p,new LineEdit{PlaceholderText="Name this combination",MaxLength=40});
    var preview=Add(p,Text(""));preview.ClipText=true;
@@ -113,4 +123,7 @@ public sealed partial class Editor{
   }
  }
 }
+
+
+
 

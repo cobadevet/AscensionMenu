@@ -24,6 +24,7 @@ public sealed partial class Editor {
   foreach(var pair in paused)if(GodotObject.IsInstanceValid(pair.Key))pair.Key.Shortcut=pair.Value;
   paused.Clear();overlay?.QueueFree();overlay=null;commit=null;
  }
+ sealed record Template10(int Version,Dictionary<string,int> Values,bool Exact,string Body,string Line,string[] Lines,string[] Bodies,Dictionary<Element,int> Roots,bool Custom,int BP,int RP,int Realm,int Talent);
  void Open(){
   if(overlay!=null){Close();return;}
   foreach(var b in screen.FindChildren("*","Button",true,false).OfType<Button>())
@@ -36,7 +37,7 @@ public sealed partial class Editor {
   panel.CustomMinimumSize=new Vector2(Math.Min(800,size.X-32),Math.Min(660,size.Y-28));
   panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("152327"),BorderColor=new Color("ad9058"),BorderWidthTop=2,BorderWidthBottom=2,ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=15,ContentMarginBottom=15});
   var col=Add(panel,new VBoxContainer());col.AddThemeConstantOverride("separation",9);
-  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     0.9","ffda89")));Add(title,Btn("Close",Close));
+  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0","ffda89")));Add(title,Btn("Close",Close));
   var tabs=Add(col,new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill});
   VBoxContainer Page(string name){
    var scroll=Add(tabs,new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
@@ -46,9 +47,10 @@ public sealed partial class Editor {
   var startOptions=Starting(Page("Journey"));
   tabs.CurrentTab=tab;tabs.TabChanged+=v=>tab=(int)v;
   var exact=Check(stats,"Exact attributes   /   override bonuses and limits (1–9999)",o.Exact);
+  var locked=new Dictionary<string,CheckBox>();
   var entries=new Dictionary<string,SpinBox>();
   foreach(var key in Attr.Names){
-   var row=Row(stats);Name(row,key);var input=Num(row,B.Attributes[key],1,9999);entries[key]=input;
+   var row=Row(stats);Name(row,key);var input=Num(row,B.Attributes[key],1,9999);entries[key]=input;locked[key]=Check(row,"Lock",false);
    Add(row,Btn("Max",()=>input.Value=100));input.ValueChanged+=v=>{if(v<20||v>100)exact.ButtonPressed=true;};
   }
   var mass=Row(stats);var all=Num(mass,100,1,9999);
@@ -91,6 +93,29 @@ public sealed partial class Editor {
   Add(rules,Text("Use Nature on the creation screen to choose traits.","94c9ba"));
   Add(rules,Text("These choices only affect this build. Difficulty stays unchanged."));
   var status=Add(col,Text("Choose your fate   /   "+B.Difficulty,"94c9ba"));status.ClipText=true;
+  var overview=Add(stats,Text("","98d9c1"));overview.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+  void Preview10()=>overview.Text=(exact.ButtonPressed?"Exact":"Base")+" attributes   /   "+string.Join("   ",entries.Select(x=>x.Key+" "+(int)x.Value.Value));
+  foreach(var x in entries.Values)x.ValueChanged+=_=>Preview10();exact.Toggled+=_=>Preview10();Preview10();
+  var randomRow=Row(stats);
+  Add(randomRow,Btn("Roll Unlocked",()=>{foreach(var (key,b) in entries)if(!locked[key].ButtonPressed)b.Value=Random.Shared.Next(20,101);}));
+  Add(randomRow,Btn("Max Exact",()=>{exact.ButtonPressed=true;Set(9999);}));
+  Add(randomRow,Btn("Clear Extras",()=>{extraLines.Picked.Clear();extraBodies.Picked.Clear();extraLines.Refresh();extraBodies.Refresh();}));
+  var plan=Pick(stats,"Creation template",Enumerable.Range(1,5).Select(n=>"Slot "+n),0);
+  string TemplatePath()=>Path.Combine(Path.GetDirectoryName(Config),"creation-"+plan.Selected+".json");
+  var buttons10=Row(stats);
+  Add(buttons10,Btn("Save Template",()=>{try{
+   var record=new Template10(1,entries.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),exact.ButtonPressed,bodies[body.Selected].Id,blood.Selected==0?"":lines[blood.Selected-1].Species,extraLines.Picked.ToArray(),extraBodies.Picked.ToArray(),affinities.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),custom.ButtonPressed,(int)bp.Value,(int)rp.Value,realm.Selected,talent.Selected);
+   File.WriteAllText(TemplatePath(),System.Text.Json.JsonSerializer.Serialize(record));status.Text="Saved attributes, gifts, roots, realm and talent.";
+  }catch(Exception e){status.Text=e.Message;}}));
+  Add(buttons10,Btn("Load Template",()=>{try{
+   var t=System.Text.Json.JsonSerializer.Deserialize<Template10>(File.ReadAllText(TemplatePath()));
+   var bi=bodies.FindIndex(x=>x.Id==t.Body);var li=lines.FindIndex(x=>x.Species==t.Line);
+   if(t.Version!=1||bi<0||li<0&&t.Line!=""||t.Lines.Any(id=>!lines.Any(x=>x.Species==id))||t.Bodies.Any(id=>!bodies.Any(x=>x.Id==id))||entries.Keys.Any(k=>!t.Values.ContainsKey(k)||t.Values[k]<1||t.Values[k]>9999)||t.Realm<0||t.Realm>=realm.ItemCount||t.Talent<0||t.Talent>=talent.ItemCount||t.Roots==null)throw new Exception("Incompatible template.");
+   foreach(var (key,b) in entries)b.Value=t.Values[key];exact.ButtonPressed=t.Exact;
+   body.Selected=bi;blood.Selected=li+1;extraLines.Picked.Clear();extraBodies.Picked.Clear();extraLines.Picked.UnionWith(t.Lines);extraBodies.Picked.UnionWith(t.Bodies);extraBodies.Refresh();extraLines.Refresh();
+   foreach(var (k,b) in affinities)b.Value=t.Roots.GetValueOrDefault(k);
+   custom.ButtonPressed=t.Custom;bp.Value=t.BP;rp.Value=t.RP;realm.Selected=t.Realm;talent.Selected=t.Talent;Describe();Preview10();status.Text="Template loaded. Review before applying.";
+  }catch(Exception e){status.Text=e.Message;}}));
   void Apply(){
    foreach(var n in entries.Values.Concat(affinities.Values).Concat(new[]{bp,rp,foundation}))if(n.GetLineEdit().HasFocus())n.Apply();
    var journey=startOptions();var phy=bodies[body.Selected];
@@ -125,6 +150,8 @@ public sealed partial class Editor {
  }
  
 }
+
+
 
 
 

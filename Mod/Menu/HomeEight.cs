@@ -26,6 +26,7 @@ public sealed partial class Editor {
  static void Move8(Label title,VBoxContainer panel,Control modal,Control game){
   var center=panel.GetParent();while(center!=null&&center is not CenterContainer)center=center.GetParent();
   if(center is not CenterContainer host)return;
+  modal.Resized+=()=>Clamp9(host.Position);
   void Clamp9(Vector2 pos){
    var range=((game.GetViewportRect().Size-host.GetChild<Control>(0).Size)/2).Max(Vector2.Zero);
    host.Position=pos.Clamp(-range,range);
@@ -79,6 +80,7 @@ public sealed partial class Editor {
   }
  }
 }
+
 
 
 

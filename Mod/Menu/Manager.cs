@@ -44,11 +44,12 @@ public sealed partial class Editor {
     }catch(InvalidOperationException ex){Status.Text=Status.TooltipText=ex.Message;}catch(Exception ex){Status.Text=ex.GetBaseException().Message;GD.PrintErr(ex.ToString());}
    }));TrackSix(actionControl,caption);
   }
-  static Action Stats(Node p,Character actor,string prefix){
+  Action Stats(Node p,Character actor,string prefix){
    var inputs=Attr.Names.Select(n=>Number(p,n,prefix+n,actor.Attributes.Get(n),Math.Min(1,actor.Attributes.Get(n)),Math.Max(999999,actor.Attributes.Get(n)))).ToArray();
    var preview=Add(p,Text("No pending stat changes","94c9ba"));preview.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-   void Preview(){var changes=Attr.Names.Select((n,i)=>(n,old:actor.Attributes.Get(n),v:(int)inputs[i].Value)).Where(x=>x.old!=x.v).Select(x=>x.n+" "+x.old+" → "+x.v).ToArray();preview.Text=changes.Length==0?"No pending stat changes":string.Join("   •   ",changes);}
+   void Preview(){var changes=Attr.Names.Select((n,i)=>(n,old:actor.Attributes.Get(n),v:(int)inputs[i].Value)).Where(x=>x.old!=x.v).Select(x=>x.n+" "+x.old+" → "+x.v+" ("+(x.v-x.old).ToString("+0;-0;0")+")").ToArray();preview.Text=changes.Length==0?"No pending stat changes":string.Join("   •   ",changes);}
    foreach(var field in inputs)field.ValueChanged+=_=>Preview();
+   AttributeTools10(p,actor,inputs);
    return ()=>{
     for(int i=0;i<inputs.Length;i++){
      string n=Attr.Names[i];int v=(int)inputs[i].Value;
@@ -149,9 +150,9 @@ public sealed partial class Editor {
    foreach(var t in world.Techniques.Values)yield return new($"Manual   /   {t.Name}   •   G{t.Grade}",q=>ItemUse.MakeManual(t));
   }
   void ItemPage(){
-   var page=Page("Items");Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");
+   var page=Page("Items");Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");Inventory10(page);
    var select=Search(page,"Item","Search name, type or grade…",Catalog(),x=>x.Title);
-   var amount=Number(page,"Quantity","Quantity",1,1,999);
+   var amount=Number(page,"Quantity","Quantity",Math.Clamp(config.Quantity,1,999),1,999);
    var quality=Number(page,"Quality (%)","Quality",100,1,100);
    ActionButton(page,"Spawn Item",()=>{
     var entry=select();if(entry==null)return "Select an item.";
@@ -160,8 +161,14 @@ public sealed partial class Editor {
     if(first.Stackable)first.Count=n;
     Inventory.Add(world,hero.Inventory,first);
     if(!first.Stackable)for(int i=1;i<n;i++)Inventory.Add(world,hero.Inventory,entry.Make(quality.Value/100));
-    return $"Added {n} × {first.Name}.";
+    config.Quantity=n;config.LastItem=entry.Title;Store();return $"Added {n} × {first.Name}.";
    });
+   ActionButton(page,"Spawn Again",()=>{
+    var product=Catalog().FirstOrDefault(x=>x.Title==config.LastItem);if(product==null)return "Spawn a catalog item first.";
+    var item=product.Make(quality.Value/100);var qty=Math.Clamp(config.Quantity,1,item.Stackable?999:50);
+    if(item.Stackable)item.Count=qty;Inventory.Add(world,hero.Inventory,item);
+    if(!item.Stackable)for(int k=1;k<qty;k++)Inventory.Add(world,hero.Inventory,product.Make(quality.Value/100));
+    return "Added "+qty+" × "+item.Name;});
    Note(page,"Includes materials, recipes in this world and technique manuals. Manuals keep the original art quality. Individual gear is limited to 50 per batch.");
   }
   void SkillPage(){
@@ -201,7 +208,7 @@ public sealed partial class Editor {
     var card=Row(fields);Face8(card,npc);var info=Add(card,new VBoxContainer());Grow(info);
     Header(info,npc.FullName+"   /   "+npc.RealmTitle);
     Note(info,$"Age {npc.AgeYears(world.Date)}    •    {npc.Race}    •    {npc.SpiritStones:N0} stones    •    {npc.Inventory.Count} items");
-    Inspect9(fields,npc);var opinion=Number(fields,"Their opinion of you","Opinion",npc.OpinionOf(hero.Id),-100,100);
+    Inspect9(fields,npc);Npc10(fields,npc);var opinion=Number(fields,"Their opinion of you","Opinion",npc.OpinionOf(hero.Id),-100,100);
     var trust=Number(fields,"Their trust in you","Trust",npc.Relations.GetValueOrDefault(hero.Id)?.Trust??0,0,100);
     var money=Number(fields,"Spirit stones","NpcStones",npc.SpiritStones,0,Math.Max(999999999999L,npc.SpiritStones));
     var realm=Realm(fields,npc,"Npc",out var stage);
@@ -237,6 +244,8 @@ public sealed partial class Editor {
   public void Build(){CharacterPage();CultivationPage();Lazy9("Items",ItemPage);Lazy9("Skills",SkillPage);Lazy9("NPCs",NpcPage);WorldPage();ExtraPages();}
  }
 }
+
+
 
 
 
