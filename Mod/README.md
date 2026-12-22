@@ -1,4 +1,4 @@
-# Ascension Menu 0.8.0
+# Ascension Menu 0.9.0
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
@@ -11,6 +11,23 @@ Unofficial English single-player mod for Ascension Sandbox **0.14.8 Windows x64*
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
 The helper accepts only the two known original assemblies or a previously recorded installation. It backs up SandboxCultivation.dll and Cultivation.Sim.dll from the local game, applies changes locally using Mono.Cecil, and loads Mod/AscensionMenu.dll during play. It makes no network requests. If a build is rejected, do not bypass the checks. Restore the correct build using your own game distribution. Restoring DLLs does not undo saved edits.
+
+## Version 0.9
+
+Press **Insert** for Essentials. Choose **All Tools** for the complete editor. Search for a control to jump to it. Some large pages load on first use.
+
+- **Quick Menu** opens with **F2** during play. Choose six actions in Settings. Close it with F2.
+- **Active Cheats** lets you switch individual effects off and back on. Inactive entries disappear when you reopen the editor.
+- **Hotkeys** in Settings let you assign supported actions to F3 through F12. Check for conflicts with game shortcuts.
+- **Stat Locks** in Automation reapply the selected attributes and spirit stone balance each month. Values can change between ticks.
+- **Multipliers** adjust ledger income and profession experience. Direct balance changes bypass the ledger. Combat material rewards have a separate rate.
+- **Bulk Inventory** works on carried stackable items. Select up to 100 filtered entries, review the selection and confirm Add, Set or Remove. Set changes each selected stack to the requested quantity.
+- **NPCs** shows details, belongings and affiliations. Favorite a character for quick access.
+- **Teleport** supports named waypoints and the six most recent destinations.
+- **Character Library** in Builds previews five named slots per world. Use Interface for JSON exchange.
+- **Profiles** provides eight cheat configurations separate from character builds.
+- **Build History** supports Undo and Redo for up to ten supported edits in memory. It cannot reverse inventory, currency or world changes.
+- **Automation** can heal, refill Qi and restore Dao Heart monthly. Enable only the effects you want.
 
 ## Version 0.8
 
@@ -27,7 +44,7 @@ Press **Insert** while playing. **Essentials** keeps the most common pages visib
 | More | Totem & Shaman, Estate Management | Raise a village with a filled totem, set worship, manage worker limits, orders, wages and treatment. |
 | More | Town & Business, Advanced Seclusion | Open, stock and price a shop, collect earnings, turn pit bets in your favor or seal eligible retreats. |
 
-Normal location, faction and story requirements still apply. Reopen the menu after creating a new entity to refresh lists. Read red buttons carefully before confirming. See the [v0.8.0 release notes and VirusTotal report](https://github.com/cobadevet/AscensionMenu/releases/tag/v0.8.0).
+Normal location, faction and story requirements still apply. Reopen the menu after creating a new entity to refresh lists. Read red buttons carefully before confirming.
 
 ## Version 0.7
 
@@ -191,3 +208,10 @@ Press **Insert** from the main game screen with no dialog open. Close other menu
 ## Restore or reinstall
 
 Exit the game before running Restore.cmd or Install.cmd. Restore first if removing the Mod folder. Keep this folder next to AscensionSandbox.exe while installed. Both original assemblies are kept locally in Original after installation. This release patches the UI and simulation DLLs. The installer checks the game version by file hash. Do not replace newer game files with this backup after a game update. The helper uses the installed .NET 10 runtime.
+
+
+
+
+
+
+

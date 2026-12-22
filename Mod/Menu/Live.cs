@@ -14,12 +14,12 @@ public sealed partial class Editor {
   return true;
  }
  public static void GameInput(object sender,InputEvent input){
-  if(input is not InputEventKey{Pressed:true,Echo:false} key||(key.Keycode!=MenuKey&&key.Keycode!=Key.Insert&&key.Keycode!=Key.Escape&&config.Shortcuts.GetValueOrDefault(key.Keycode)==0))return;
+  if(input is not InputEventKey{Pressed:true,Echo:false} key||(key.Keycode!=Key.F2&&key.Keycode!=MenuKey&&key.Keycode!=Key.Insert&&key.Keycode!=Key.Escape&&config.Shortcuts.GetValueOrDefault(key.Keycode)==0))return;
   var game=(Control)sender;
   var type=game.GetType();
   var active=(Control)type.GetField("overlay",Flags).GetValue(game);
   if(active!=null){
-   if((key.Keycode==MenuKey||key.Keycode==Key.Insert||key.Keycode==Key.Escape)&&active.HasMeta("ascension_mod")){
+   if((key.Keycode==Key.F2||key.Keycode==MenuKey||key.Keycode==Key.Insert||key.Keycode==Key.Escape)&&active.HasMeta("ascension_mod")){
     game.GetViewport().SetInputAsHandled();
     active.GetType().GetMethod("Close").Invoke(active,null);
    }
@@ -29,11 +29,10 @@ public sealed partial class Editor {
   var player=(Character)type.GetProperty("Player").GetValue(game);
   if(player==null||!player.Alive)return;
   game.GetViewport().SetInputAsHandled();
+  if(key.Keycode==Key.F2){QuickPanel9(game,player);return;}
   if(key.Keycode!=MenuKey&&key.Keycode!=Key.Insert){
-   switch(config.Shortcuts.GetValueOrDefault(key.Keycode)){
-    case 1:player.AscensionImmortal^=true;break;case 2:player.AscensionQi^=true;break;case 3:player.Body.AscensionShield^=true;break;
-    case 4:player.ModSlay^=true;break;case 5:player.ModWin^=true;break;case 6:player.ModRecharge^=true;break;
-   }return;
+   Run9(game,player,config.Shortcuts.GetValueOrDefault(key.Keycode));
+  return;
   }
   ShowLive(game,player);
  }
@@ -49,7 +48,7 @@ public sealed partial class Editor {
   var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v0.8","d0aa63"));
+  Add(top,Text("v0.9","d0aa63"));
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search powers…",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
   Add(top,Btn("Minimize",()=>{
@@ -58,7 +57,7 @@ public sealed partial class Editor {
   Add(top,Btn("Close   [Esc]",Cancel));
   var category=Row(panel);
   var deck=Row(panel);deck.AddThemeConstantOverride("separation",14);
-  var nav=Add(deck,new VBoxContainer{CustomMinimumSize=new Vector2(196,0)});
+  var nav=Add(deck,new VBoxContainer{CustomMinimumSize=new Vector2(208,0)});
   var tabs=Add(deck,new TabContainer{TabsVisible=false,CustomMinimumSize=new Vector2(0,Math.Clamp(game.GetViewportRect().Size.Y-232,405,604))});
   Grow(tabs);
   var manager=new Manager(game,c,tabs,Cancel);
@@ -117,6 +116,9 @@ public sealed partial class Editor {
   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});
  }
 }
+
+
+
 
 
 

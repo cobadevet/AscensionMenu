@@ -29,7 +29,7 @@ public sealed partial class Editor {
   }
   void Five(){Projections();Treasures();Homes();Insects();Machines();FamilyFive();KingdomPage();Planet();Games();Utilities();}
   CheckBox Switch(Node p,string key,string help){
-   var b=Check(p,key,Stacks.Has(hero,key));b.TooltipText=help;
+   var b=Check(p,key,Stacks.Has(hero,key));b.SetMeta("rule9",key);b.TooltipText=help;
    b.Modulate=new Color(b.ButtonPressed?"8ce6b0":"e5d6bc");
    b.Toggled+=on=>{try{BeforeEdit();}catch(Exception e){b.SetPressedNoSignal(!on);Status.Text=e.Message;return;}var set=(hero.ModFive??[]).ToHashSet();if(on)set.Add(key);else set.Remove(key);hero.ModFive=set.ToArray();b.Modulate=new Color(on?"8ce6b0":"e5d6bc");CountFive();};return b;
   }
@@ -124,6 +124,7 @@ public sealed partial class Editor {
   }
  }
 }
+
 
 
 

@@ -113,6 +113,8 @@ static class Simulation {
   After("BeastShifting","Part","PartSeven");
   After("Combatant","get_InBeastForm","ShiftSeven");
   After("Combatant","get_BeastFormWhole","ShiftSeven");
+  Before("Ledger","Earn","Income9",[1,2],"arg");
+  Before("ProfessionSkill","Raise","Practice9",[0,2],"arg");
   Before("Body","Damage","ArmorSeven",[-1,1,2],"arg");
   After("CombatSystem","Loot","TreasureSix");
   After("Spoils","Took","SpoilsSix");
@@ -228,6 +230,7 @@ static class Simulation {
   After("BloodGifts","Ward","Ward");After("BloodGifts","AtStart","AtStart");
  }
 }
+
 
 
 

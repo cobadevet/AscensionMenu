@@ -26,15 +26,21 @@ public sealed partial class Editor {
  static void Move8(Label title,VBoxContainer panel,Control modal,Control game){
   var center=panel.GetParent();while(center!=null&&center is not CenterContainer)center=center.GetParent();
   if(center is not CenterContainer host)return;
+  void Clamp9(Vector2 pos){
+   var range=((game.GetViewportRect().Size-host.GetChild<Control>(0).Size)/2).Max(Vector2.Zero);
+   host.Position=pos.Clamp(-range,range);
+  }
+  Callable.From(()=>{if(GodotObject.IsInstanceValid(host))Clamp9(new Vector2(config.X,config.Y));}).CallDeferred();
   title.MouseFilter=Control.MouseFilterEnum.Stop;title.MouseDefaultCursorShape=Control.CursorShape.Move;
   title.TooltipText="Drag to move  •  Mouse wheel to resize  •  Double-click to center";
   title.GuiInput+=e=>{
    var size=game.GetViewportRect().Size;
    if(e is InputEventMouseButton{Pressed:true} b){
-    if(b.DoubleClick){host.Position=Vector2.Zero;return;}
+    if(b.DoubleClick){host.Position=Vector2.Zero;config.X=config.Y=0;Store();return;}
     int step=b.ButtonIndex==MouseButton.WheelUp?50:b.ButtonIndex==MouseButton.WheelDown?-50:0;
-    if(step!=0&&size.X>=1002){panel.CustomMinimumSize=new Vector2(Math.Clamp(panel.CustomMinimumSize.X+step,930,Math.Min(1600,size.X-72)),0);host.Position=Vector2.Zero;}
+    if(step!=0&&size.X>=1002){panel.CustomMinimumSize=new Vector2(Math.Clamp(panel.CustomMinimumSize.X+step,930,Math.Min(1600,size.X-72)),0);host.Position=Vector2.Zero;config.X=config.Y=0;config.Width=(int)panel.CustomMinimumSize.X;Store();}
    }
+   if(e is InputEventMouseButton{Pressed:false,ButtonIndex:MouseButton.Left}){config.X=host.Position.X;config.Y=host.Position.Y;Store();}
    if(e is InputEventMouseMotion m&&(m.ButtonMask&MouseButtonMask.Left)!=0){
     var range=((size-host.GetChild<Control>(0).Size)/2).Max(Vector2.Zero);
     host.Position=(host.Position+m.Relative).Clamp(-range,range);
@@ -73,6 +79,7 @@ public sealed partial class Editor {
   }
  }
 }
+
 
 
 

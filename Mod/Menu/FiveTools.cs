@@ -27,7 +27,7 @@ public sealed partial class Editor {
   static readonly PropertyInfo[] powers=typeof(Character).GetProperties().Where(x=>x.PropertyType==typeof(bool)&&(x.Name.StartsWith("Mod")||x.Name is "AscensionImmortal" or "AscensionQi")).ToArray();
   static readonly string[] fields="Attributes Root Dao Concepts DevotedDao Path FocusPath ExtraPaths Cultivation BattleTalent Traits Bloodline BloodlinePurity PhysiqueId AscensionBodies AscensionLines".Split(' ');
   static readonly JsonSerializerOptions json=new(){IgnoreReadOnlyProperties=true,IncludeFields=true};
-  static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Character,List<string>> history=new();
+  
   string CaptureBuild()=>JsonSerializer.Serialize(fields.ToDictionary(n=>n,n=>typeof(Character).GetProperty(n).GetValue(hero)),json);
   string RestoreBuild(string data){
    var d=JsonSerializer.Deserialize<Dictionary<string,JsonElement>>(data);
@@ -56,6 +56,7 @@ public sealed partial class Editor {
   Label indicator,overview;
   IEnumerable<string> Active(){
    foreach(var p in powers)if((bool)p.GetValue(hero))yield return Words(p.Name.Replace("Mod","").Replace("Ascension",""));
+   if(hero.Body.ModBones)yield return "Bone protection";if(hero.Body.ModOrgans)yield return "Organ protection";
    if(hero.Body.AscensionShield)yield return "Damage shield";
    foreach(var k in hero.ModFive??[])yield return k;
    if(hero.ModShare>0)yield return "Avatar Qi";if(hero.ModProjection>0)yield return "Avatar realm";
@@ -66,7 +67,7 @@ public sealed partial class Editor {
    if(hero.ModDefense>0&&hero.ModDefense!=1)yield return "Defense";
   }
   void CountFive(){
-   ReadSix();var a=Active().ToArray();if(indicator!=null)indicator.Text=a.Length+" active";if(overview!=null)overview.Text=a.Length==0?"No active overrides.":string.Join("   •   ",a);
+   ReadSix();var a=Active().ToArray();if(indicator!=null)indicator.Text=a.Length+" active";if(overview!=null)overview.Text=a.Length==0?"No active overrides.":string.Join("   •   ",a);Sync9();
   }
   public void Footer(Node b){
    indicator=Add(b,Text("","8de0ac"));CountFive();ActionButton(b,"Backup",Backup,false);
@@ -84,11 +85,11 @@ public sealed partial class Editor {
   void Utilities(){
    var p=Page("Active Cheats");Header(p,"ACTIVE OVERRIDES");overview=Add(p,Text("","91deb2"));overview.AutowrapMode=TextServer.AutowrapMode.WordSmart;
    ActionButton(p,"God Mode",()=>{hero.ModUnlimited=hero.ModDodge=hero.ModSlay=hero.ModSurvive=hero.AscensionImmortal=hero.AscensionQi=hero.Body.AscensionShield=true;return "God Mode enabled. Reopen to sync controls.";});
-   ActionButton(p,"Disable All Player Cheats",()=>{
+   Risk(p,"Disable All Player Cheats",()=>{
     foreach(var x in powers)x.SetValue(hero,false);hero.ModFive=null;hero.Body.AscensionShield=false;
     hero.ModDamage=hero.ModDefense=hero.ModSpeed=hero.AscensionRate=1;hero.ModProduction=hero.ModProjection=hero.ModShare=0;
-    foreach(var i in hero.Inventory)i.ModGuard=0;close();return "Player overrides cleared.";});
-   Note(p,"Clearing overrides leaves world edits, items and permanent character changes intact.");
+    hero.Body.ModBones=hero.Body.ModOrgans=false;close();return "Player overrides cleared.";});
+   Note(p,"Clears player switches, monthly locks and player-held world rules. Item wards, estate limits and permanent edits stay intact.");
    Header(p,"MAX EVERYTHING   /   SELECT CATEGORIES");
    var row=Row(p);var stats=Check(row,"Attributes",true);var dao=Check(row,"Dao",false);var qi=Check(row,"Foundation & Qi",false);var skills=Check(row,"Professions",false);
    Risk(p,"Max Selected Categories",()=>{
@@ -97,24 +98,21 @@ public sealed partial class Editor {
     if(qi.ButtonPressed)foreach(var x in hero.AllPaths){x.State.Foundation=100;x.State.Qi=x.State.QiRequired;}
     if(skills.ButtonPressed)foreach(var s in Enum.GetValues<Profession>())hero.Skill(s).Level=100;
     return "Selected categories raised.";});
-   Header(p,"QUICK TOGGLES   /   JOURNEY SCREEN");
-   var opts=new[]{"Disabled","Immortality","Infinite Qi","Damage shield","One hit kill","Instant win","No cooldowns"};
-   var keys=new[]{Key.F6,Key.F7,Key.F8,Key.F9};
-   var picks=keys.ToDictionary(k=>k,k=>Pick(p,k.ToString(),opts,config.Shortcuts.GetValueOrDefault(k)));
-   ActionButton(p,"Save Shortcuts",()=>{foreach(var k in keys)config.Shortcuts[k]=picks[k].Selected;Store();return "Menu hotkey takes priority.";},false);
-   p=Page("Builds");Header(p,"CHARACTER BUILDS   /   "+world.Seed);
+   Go8(p,"Configure F2 and hotkeys","Settings|Apply Controls");
+   Active9(p);p=Page("Builds");Header(p,"CHARACTER BUILDS   /   "+world.Seed);
    Note(p,"Includes attributes, traits, roots, gifts, Dao and cultivation paths. Builds stay in this world. Items, techniques and relationships are separate.");
    var slot=Pick(p,"Slot",Enumerable.Range(1,5).Select(i=>"Build "+i),0);
    string PathFive()=>Path.Combine(Directory.CreateDirectory(Storage).FullName,"build-"+world.Seed+"-"+slot.Selected+".json");
-   ActionButton(p,"Save Build",()=>{File.WriteAllText(PathFive(),CaptureBuild());return "Build saved.";},false);
-   Risk(p,"Load Build",()=>File.Exists(PathFive())?RestoreBuild(File.ReadAllText(PathFive())):"Empty slot.");
-   Note(p,"Undo keeps the last ten supported build changes for this character until you reload. World edits and item changes are separate.");
-   ActionButton(p,"Undo Last Build Edit",()=>{var h=history.GetOrCreateValue(hero);if(h.Count==0)return "No supported change in this session.";var result=RestoreBuild(h[^1]);h.RemoveAt(h.Count-1);return result;});
+   Library9(p,slot,PathFive);
    Note(p,"Undo covers supported player build changes only. Automatic archives are separate JSON snapshots taken before the first action in each menu session.");
    var auto=Check(p,"Automatic archive before editing",config.Automatic);auto.Toggled+=x=>{config.Automatic=x;Store();};
   }
  }
 }
+
+
+
+
 
 
 

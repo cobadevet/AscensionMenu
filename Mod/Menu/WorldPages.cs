@@ -24,7 +24,7 @@ public sealed partial class Editor {
   void Go(int id){
    var l=world.Map.Locations.FirstOrDefault(x=>x.Id==id)??throw new Exception("This location is unavailable.");
    if(hero.HeldIn!=null||InnerWorld.InPocket(world,hero)||l.Type is LocationType.InnerWorld or LocationType.RealmChamber)throw new Exception("Use the native entry or exit for this location.");
-   if(hero.LocationId!=id)hero.ModLast=hero.LocationId+1;
+   if(hero.LocationId!=id){Trips9.Remove(hero.LocationId);Trips9.Insert(0,hero.LocationId);if(Trips9.Count>6)Trips9.RemoveRange(6,Trips9.Count-6);Store();hero.ModLast=hero.LocationId+1;}
    hero.LocationId=id;hero.InUpperRealm=l.Upper;
    if(l.WorldGate)hero.KnownGates.Add(id);
    Companions.KeepClose(world);
@@ -38,6 +38,7 @@ public sealed partial class Editor {
    string Key()=>$"{world.Seed}-{hero.Id}-{slot.Selected}";
    ActionButton(page,"Save Favorite Location",()=>{config.Marks[Key()]=hero.LocationId;Store();return "Waypoint saved.";},false);
    ActionButton(page,"Travel to Favorite",()=>{if(!config.Marks.TryGetValue(Key(),out var id))return "Unused waypoint.";Go(id);return world.LocationOf(hero).Name;});
+   Travel9(page,slot,Key);
    var npc=Search(page,"Destination","Search a character…",Folk(),Who);
    ActionButton(page,"Teleport to NPC",()=>{Go(Require(npc()).LocationId);return world.LocationOf(hero).Name;});
    var sect=Search(page,"Gate","Search a sect…",Houses(),x=>x.Name);
@@ -142,3 +143,4 @@ public sealed partial class Editor {
   }
  }
 }
+

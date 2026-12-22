@@ -50,7 +50,7 @@ public sealed partial class Editor {
    foreach(var key in new[]{"Character","Cultivation","Items","Teleport"})Grow(Add(line,Btn(key=="Teleport"?"Travel":key=="Items"?"Inventory Items":"Edit "+key,()=>jump?.Invoke(key))));
    Header(p,"PINNED ACTIONS");
    actionsPanel=Add(p,new VBoxContainer());recentPanel=Add(p,new VBoxContainer());RefreshShortcuts();
-   p=Page("Profiles");Header(p,"POWER PROFILES");
+   p=Page("Profiles");Profiles9(p);Header(p,"POWER PROFILES");
    var profile=Pick(p,"Play style",new[]{"Vanilla+","Talented Cultivator","Heavenly Genius","Immortal Emperor","God Mode","Sandbox"},0);
    var hint=Add(p,Text("","a4cfbd"));hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
    void Guide()=>hint.Text=new[]{"Unlock crafting recipes.","Raise all attributes to at least 100.","Max roots, blood purity, Dao concepts and all compatible extra gifts.","Raise active path to Golden Immortal and perfect Dao.","Protect life, health and Qi. Enable one-hit attacks.","Enable free shopping, recipes, avatars, formations and companion ascension."}[profile.Selected];
@@ -81,9 +81,9 @@ public sealed partial class Editor {
   void RefreshShortcuts(){
    if(actionsPanel==null)return;
    Empty(actionsPanel);Empty(recentPanel);
-   if(config.Pins.Count==0)Note(actionsPanel,"Right-click an action to pin it here. Use All Tools for advanced options.");foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>jump?.Invoke(tag)));}
+   if(config.Pins.Count==0)Note(actionsPanel,"Right-click an action to pin it here. Use All Tools for advanced options.");foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>Pinned9(tag)));}
    if(recent.Count>0)Header(recentPanel,"RECENTLY USED");
-   foreach(var tag in recent.Reverse().Distinct().Take(3)){var bits=tag.Split('|',2);Add(recentPanel,Btn(bits[1]+"   /   "+bits[0],()=>jump?.Invoke(tag)));}
+   foreach(var tag in recent.Reverse().Distinct().Take(3)){var bits=tag.Split('|',2);Add(recentPanel,Btn(bits[1]+"   /   "+bits[0],()=>Pinned9(tag)));}
   }
   void TrackSix(Button b,string caption){
    string Tag(){for(int i=0;i<tabs.GetTabCount();i++)if(tabs.GetTabControl(i).IsAncestorOf(b))return tabs.GetTabTitle(i)+"|"+caption;return null;}
@@ -94,6 +94,7 @@ public sealed partial class Editor {
   }
  }
 }
+
 
 
 

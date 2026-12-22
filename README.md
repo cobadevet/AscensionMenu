@@ -1,15 +1,24 @@
-# Ascension Menu 0.8.0
+# Ascension Menu 0.9.0
 
-English character creator and in-game editor for **Ascension Sandbox 0.14.8** on Windows x64.
+English single-player editor for Ascension Sandbox 0.14.8.
 
-**VirusTotal scan** · [Full report for v0.8.0](https://www.virustotal.com/gui/file/1be683a50900585ecf34d15124b0f279f9c096ae668a377c7ab925729d58f755)
+[Download v0.9.0 experimental](https://github.com/cobadevet/AscensionMenu/releases/tag/v0.9.0) · [Setup and feature guide](Mod/README.md)
 
-I'm sharing the scan so you can see exactly what VirusTotal reported. At upload, 1 of 68 vendors flagged this ZIP. Webroot reported **W32.Trojan.Gen**. I haven't confirmed whether this is a false positive.
+![Essentials](overview.png)
 
-[Review the experimental release](https://github.com/cobadevet/AscensionMenu/releases/tag/v0.8.0) · [Setup and feature guide](Mod/README.md)
+**[VirusTotal report for v0.9.0](https://www.virustotal.com/gui/file/1737285ce9cd895c816a121203868e7c0407a487a6a37b60151f7142bc8e3dae)** · 0/66 at upload
 
-![Essentials view with character portrait and quick actions](overview.png)
+I'm sharing the report for the exact ZIP offered here. Webroot returned **Undetected** for this version. Results may change over time.
 
-Press **Insert** to open Essentials. Search across all pages or select **All Tools** to browse the twelve new pages under World, People and More. Right-click an action to pin it to Home. Build History covers up to ten supported character edits. Keep separate save backups for world and inventory changes.
+Press **Insert** to open Essentials or **F2** for six configurable actions. Search for a specific control or choose **All Tools** to browse advanced features.
 
-The win-x64 ZIP includes the patcher and requires .NET 10 Runtime. It modifies two local game assemblies. Run the previous Restore.cmd before upgrading. No game DLLs or saves are distributed.
+- **Settings** manages quick actions and F3–F12 shortcuts.
+- **Active Cheats** lets you toggle effects individually. **Automation** groups monthly stat locks, recovery and income and profession multipliers.
+- **Items** opens bulk inventory editing. **NPCs** and **Teleport** keep favorite characters and destinations close at hand.
+- **Builds** holds character slots and Undo/Redo. **Profiles** saves cheat settings separately.
+
+Tested in eight automated scenarios on Ascension Sandbox 0.14.8 for Windows x64. Build history covers supported character edits only. Back up your saves before editing.
+
+Install the .NET 10 Runtime for Windows x64. Close the game and run the previous Restore.cmd before upgrading. Extract the Mod folder beside AscensionSandbox.exe and run Mod/Install.cmd. The patcher modifies two local game assemblies. No game DLLs or saves are included.
+
+![F2 Quick Menu](quick.png)

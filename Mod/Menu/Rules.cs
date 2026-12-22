@@ -41,11 +41,12 @@ public static partial class Stacks {
   foreach(var f in session.Fighters)if(f.Side!=winner.Side)f.Surrendered=true;
   return true;
  }
- public static void Calendar(World w,GameDate next){MonthFive(w,next);MonthSeven(w,next);
+ public static void Calendar(World w,GameDate next){MonthFive(w,next);MonthSeven(w,next);Month9(w,next);
   if(next.TotalMonths-w.Date.TotalMonths!=1||w.PlayerId==null||w.Player?.ModFreezeAge!=true)return;
   foreach(var c in w.Living)if(!w.IsPlayer(c))c.BirthDate=c.BirthDate.AddMonths(1);
  }
 }
+
 
 
 

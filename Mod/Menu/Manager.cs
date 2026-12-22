@@ -17,6 +17,7 @@ public sealed partial class Editor {
   readonly World world=(World)game.GetType().GetProperty("World").GetValue(game);
   public Label Status;
   VBoxContainer Page(string title){
+   if(building9!=null)return building9;
    var scroll=Add(tabs,new ScrollContainer{Name=title,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
    var page=Add(scroll,new VBoxContainer());Grow(page);page.AddThemeConstantOverride("separation",7);return page;
   }
@@ -33,13 +34,13 @@ public sealed partial class Editor {
      if(SaveSystem.WritingOut){Status.Text="Saving in progress. Please retry.";return;}
      if(world.Player!=hero||!hero.Alive){close();return;}
      if(caption!="Backup"&&caption!="Create World Snapshot")BeforeEdit();
-     bool track=caption is "Apply Roots" or "Apply Identity" or "Apply Golden Core" or "Apply Concepts" or "Max All Daos" or "Set Realm & Stage" or "Max Selected Categories" or "Load Build" or "Apply Profile" or "Import Preset" or "Perfect All Daos & Fusions";
+     bool track=caption is "Apply Roots" or "Apply Attributes" or "Apply Cultivation" or "Instant Breakthrough" or "Apply Golden Core" or "Apply Concepts" or "Max All Daos" or "Set Realm & Stage" or "Max Selected Categories" or "Load Build" or "Apply Profile" or "Import Preset" or "Perfect All Daos & Fusions";
      var old=track?CaptureBuild():null;
      var result=action();
-     if(track&&old!=CaptureBuild()){var h=history.GetOrCreateValue(hero);h.Add(old);if(h.Count>10)h.RemoveAt(0);}
+     if(track&&old!=CaptureBuild())Remember9(caption,old);
      CountFive();
      if(update)Refresh();
-     Status.Text=result;Status.TooltipText=result;Flash8();
+     Status.Text=result;Status.TooltipText=result;Flash8();Invalidate9(caption);
     }catch(InvalidOperationException ex){Status.Text=Status.TooltipText=ex.Message;}catch(Exception ex){Status.Text=ex.GetBaseException().Message;GD.PrintErr(ex.ToString());}
    }));TrackSix(actionControl,caption);
   }
@@ -70,7 +71,7 @@ public sealed partial class Editor {
   }
   void CharacterPage(){
    var page=Page("Character");
-   Header(page,"PLAYER PROTECTION");
+   Header(page,"PLAYER PROTECTION");Go8(page,"Monthly locks and automatic care","Automation");
    var god=Check(page,"God Mode   /   block physical and spiritual damage",hero.Body.AscensionShield);
    var qi=Check(page,"Infinite Qi   /   keep combat Qi full",hero.AscensionQi);
    var immortal=Check(page,"Immortality   /   prevent death and lifespan expiry",hero.AscensionImmortal);
@@ -148,7 +149,7 @@ public sealed partial class Editor {
    foreach(var t in world.Techniques.Values)yield return new($"Manual   /   {t.Name}   •   G{t.Grade}",q=>ItemUse.MakeManual(t));
   }
   void ItemPage(){
-   var page=Page("Items");Header(page,"ITEM SPAWNER");
+   var page=Page("Items");Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");
    var select=Search(page,"Item","Search name, type or grade…",Catalog(),x=>x.Title);
    var amount=Number(page,"Quantity","Quantity",1,1,999);
    var quality=Number(page,"Quality (%)","Quality",100,1,100);
@@ -200,7 +201,7 @@ public sealed partial class Editor {
     var card=Row(fields);Face8(card,npc);var info=Add(card,new VBoxContainer());Grow(info);
     Header(info,npc.FullName+"   /   "+npc.RealmTitle);
     Note(info,$"Age {npc.AgeYears(world.Date)}    •    {npc.Race}    •    {npc.SpiritStones:N0} stones    •    {npc.Inventory.Count} items");
-    var opinion=Number(fields,"Their opinion of you","Opinion",npc.OpinionOf(hero.Id),-100,100);
+    Inspect9(fields,npc);var opinion=Number(fields,"Their opinion of you","Opinion",npc.OpinionOf(hero.Id),-100,100);
     var trust=Number(fields,"Their trust in you","Trust",npc.Relations.GetValueOrDefault(hero.Id)?.Trust??0,0,100);
     var money=Number(fields,"Spirit stones","NpcStones",npc.SpiritStones,0,Math.Max(999999999999L,npc.SpiritStones));
     var realm=Realm(fields,npc,"Npc",out var stage);
@@ -233,9 +234,10 @@ public sealed partial class Editor {
    },false);
    Note(page,"Runs the normal world simulation. Events may interrupt it. Passing time can affect quests, ageing and autosaves.");
   }
-  public void Build(){CharacterPage();CultivationPage();ItemPage();SkillPage();NpcPage();WorldPage();ExtraPages();}
+  public void Build(){CharacterPage();CultivationPage();Lazy9("Items",ItemPage);Lazy9("Skills",SkillPage);Lazy9("NPCs",NpcPage);WorldPage();ExtraPages();}
  }
 }
+
 
 
 

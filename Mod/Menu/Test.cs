@@ -123,11 +123,14 @@ public sealed partial class Editor {
        var existing=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
               existing?.GetType().GetMethod("Close").Invoke(existing,null);
        game.GetTree().CreateTimer(0.15).Timeout+=()=>{
-        Input.ParseInputEvent(new InputEventKey{Keycode=Key.Insert,Pressed=true});
-        Input.ParseInputEvent(new InputEventKey{Keycode=Key.Insert,Pressed=false});
+        bool quickTest=args.Contains("--case=quick9");
+        var testKey=quickTest?Key.F2:Key.Insert;
+        Input.ParseInputEvent(new InputEventKey{Keycode=testKey,Pressed=true});
+        Input.ParseInputEvent(new InputEventKey{Keycode=testKey,Pressed=false});
         game.GetTree().CreateTimer(0.35).Timeout+=()=>{
          var menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
          if(menu==null||!menu.HasMeta("ascension_mod")){GD.PrintErr("FAIL Insert input");return;}
+         if(quickTest){var wallet9=Current().SpiritStones;Push(menu,"+10k Stones");Assert(Current().SpiritStones==wallet9+10000&&menu.Name=="QuickMenu9","F2 and quick action");return;}
          GD.Print("PASS Insert through Godot input");
          if(args.Contains("--suite"))Suite(game,menu,args.Contains("--timecheck"));
         };
@@ -151,6 +154,7 @@ public sealed partial class Editor {
   }catch(Exception ex){GD.PrintErr(ex.ToString());}
  }
 }
+
 
 
 

@@ -21,6 +21,11 @@ using Attr=Cultivation.Sim.Characters.Attributes;
 namespace AscensionMenu;
 public sealed partial class Editor {
  sealed class Settings {
+  public int[] Quick{get;set;}=[7,8,1,2,3,4];
+  public Dictionary<string,string> Names{get;set;}=new();
+  public Dictionary<string,List<int>> Routes{get;set;}=new();
+  public Dictionary<string,HashSet<int>> People{get;set;}=new();
+  public float X{get;set;} public float Y{get;set;}
   public bool Expanded{get;set;}
   public int Accent{get;set;}
   public int Width{get;set;}=1080;
@@ -33,15 +38,15 @@ public sealed partial class Editor {
   public Key Hotkey{get;set;}=Key.Insert;
   public string Start{get;set;}="Overview";
  }
- static string Config=>Path.Combine(folder,"settings.json");
+ static string Config=>Path.Combine(OS.GetCmdlineUserArgs().Contains("--modtest")?Directory.CreateDirectory(Path.Combine(folder,"Test","v09")).FullName:folder,"settings.json");
  static Settings ReadOptions(){try{return JsonSerializer.Deserialize<Settings>(File.ReadAllText(Config))??new();}catch{return new();}}
  static Settings config=ReadOptions();
  static Key MenuKey=>config.Hotkey;
  static void Store()=>File.WriteAllText(Config,JsonSerializer.Serialize(config));
  sealed partial class Manager {
   static readonly (string label,string pages)[] groups=[
-   ("Favorites",""),("Player","Overview|Character|Identity|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path"),("Powers","Spirit Flames|Dao Authority|Dao|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
-   ("Inventory","Items|Equipment|Crafting|Skills|Technique Forge|Storage Rings|Economy"),("World","Teleport|World & Time|Events|Inner World|World Editor|Kingdoms|Abodes|Crossings|Calamities|Simulation|Heaven & Abyss|Expeditions|Rumours & Quests|Ambush & Traps|World Conquest|Story Director"),
+   ("Favorites",""),("Player","Overview|Character|Identity|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path|Automation"),("Powers","Spirit Flames|Dao Authority|Dao|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
+   ("Inventory","Items|Equipment|Bulk Inventory|Crafting|Skills|Technique Forge|Storage Rings|Economy"),("World","Teleport|World & Time|Events|Inner World|World Editor|Kingdoms|Abodes|Crossings|Calamities|Simulation|Heaven & Abyss|Expeditions|Rumours & Quests|Ambush & Traps|World Conquest|Story Director"),
    ("People","NPCs|Relationships|Sects|Beasts|Dynasty|Justice|NPC Studio|Sect Empire|Immortal Sects|Beast Ranch|Assassin Guild|Bandit Empire"),("More","Gu|Puppets|Minigames|Rebirth|Other Lives|Totem & Shaman|Estate Management|Town & Business|Advanced Seclusion"),("System","Active Cheats|Profiles|Archives|Builds|Presets|Settings|Save Manager|Interface")];
   public void Navigation(HBoxContainer category,VBoxContainer nav,LineEdit search,Button gifts){
    var pages=Enumerable.Range(0,tabs.GetTabCount()).ToDictionary(i=>tabs.GetTabTitle(i));
@@ -53,10 +58,10 @@ public sealed partial class Editor {
    var scroll=Add(nav,new ScrollContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
    var list=Add(scroll,new VBoxContainer());Grow(list);
    var star=Add(nav,Btn("Pin page",()=>{}));
-   var empty=Add(list,Text("No matching powers","bba88b"));
+   var empty=Add(list,Text("No matching tools","bba88b"));
    var words=new Dictionary<string,string>();
    int active=1;string selected="";
-   var basic="Overview|Character|Identity|Spirit Roots|Cultivation|Combat|Bloodlines|Physiques|Items|Equipment|Skills|Teleport|World & Time|NPCs|Relationships|Active Cheats|Builds|Settings|Save Manager".Split('|');
+   var basic="Character|Cultivation|Combat|Items|Teleport|World & Time|NPCs|Active Cheats|Settings|Builds".Split('|');
    mode.Pressed+=()=>{full=!full;config.Expanded=full;if(!OS.GetCmdlineUserArgs().Contains("--modtest"))Store();search.Text="";ChooseGroup(1,"Overview");};
    void Activate(string name){
     selected=name;tabs.CurrentTab=pages[name];gifts.Visible=name is "Bloodlines" or "Physiques";
@@ -66,21 +71,24 @@ public sealed partial class Editor {
     }
     if(refs.TryGetValue(name,out var current))Callable.From(()=>{if(GodotObject.IsInstanceValid(scroll)&&current.IsVisibleInTree())scroll.EnsureControlVisible(current);}).CallDeferred();
     star.Text=config.Stars.Contains(name)?"Unpin "+name:"Pin "+name;
+    Activate9(name,search.Text);
     Status.Text=gifts.Visible?"Apply commits both gift lists.":"Switches apply immediately. Red actions require two presses.";
    }
    void ChooseGroup(int index,string page=null){
-    if(!full&&index>0&&page!=null&&!basic.Contains(page))full=true;
+    if(!full&&index>0&&page!=null&&!basic.Contains(page)&&page!="Overview")full=true;
     mode.Text=full?"Essentials":"All Tools";
-    active=index;var term=search.Text.Trim();
-    heading.Text=term.Length>0?"Search results":groups[index].label.ToUpperInvariant();
+    active=index;var term=search.Text.Trim();category.Visible=full||term.Length>0;
+    if(term.Length>=3)foreach(var title in lazy9.Keys.ToArray()){Ensure9(title);words[title]+=" "+Index9(title);}
+    heading.Text=term.Length>0?"RESULTS":full?groups[index].label.ToUpperInvariant():"ESSENTIALS";
     for(int i=0;i<categories.Count;i++)categories[i].ButtonPressed=i==index&&term.Length==0;
     string first=null;
     foreach(var (n,b) in refs){
-     b.Visible=term.Length>0?words[n].Contains(term,StringComparison.OrdinalIgnoreCase):index==0?config.Stars.Contains(n):groups[index].pages.Split('|').Contains(n)&&(full||basic.Contains(n));
+     b.Visible=term.Length>0?words[n].Contains(term,StringComparison.OrdinalIgnoreCase):!full?basic.Contains(n):index==0?config.Stars.Contains(n):groups[index].pages.Split('|').Contains(n);
      if(b.Visible)first??=n;
     }
     empty.Visible=first==null;tabs.Visible=first!=null;star.Visible=first!=null;if(first==null){gifts.Visible=false;Status.Text=index==0&&term.Length==0?"Pin a page to add it to Favorites.":"No results. Try another word."; }
-    if(first!=null)Activate(page!=null&&refs.TryGetValue(page,out var b2)&&b2.Visible?page:first);
+    if(term.Length>0)first=refs.Keys.Where(n=>refs[n].Visible).OrderByDescending(n=>n.Equals(term,StringComparison.OrdinalIgnoreCase)?2:n.StartsWith(term,StringComparison.OrdinalIgnoreCase)?1:0).FirstOrDefault();
+    if(!full&&term.Length==0&&page=="Overview")Activate("Overview");else if(first!=null)Activate(page!=null&&refs.TryGetValue(page,out var b2)&&b2.Visible?page:first);
     for(int j=0;j<categories.Count;j++){
      categories[j].Visible=j==0||groups[j].pages.Split('|').Any(n=>pages.ContainsKey(n)&&(full||basic.Contains(n)));
      categories[j].Modulate=j==index?Tone8():new Color("c8beb3");
@@ -95,7 +103,7 @@ public sealed partial class Editor {
    foreach(var name in groups.Skip(1).SelectMany(x=>x.pages.Split('|'))){
     if(!pages.TryGetValue(name,out var idx))continue;
     var b=Add(list,Btn(name,()=>Activate(name)));b.ToggleMode=true;b.Alignment=HorizontalAlignment.Left;
-    Style8(b,true);b.ClipText=true;b.CustomMinimumSize=new Vector2(0,32);refs[name]=b;
+    Icon9(b,name);Style8(b,true);b.ClipText=true;b.CustomMinimumSize=new Vector2(0,32);refs[name]=b;
     var aliases=name switch{
      "Character"=>"money cash currency stats gold attributes", "Identity"=>"heal health cure restore", "Items"=>"spawn loot weapons armor give",
      "Teleport"=>"travel map move warp", "Combat"=>"invincible kill damage cheats", "Spirit Roots"=>"elements affinity",
@@ -114,7 +122,7 @@ public sealed partial class Editor {
    int g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(config.Start));if(!full&&!basic.Contains(config.Start))ChooseGroup(1,"Overview");else ChooseGroup(g>0&&pages.ContainsKey(config.Start)?g:1,config.Start);
   }
   void SystemPages(){
-   var page=Page("Settings");Header(page,"MENU & HOTKEYS");
+   var page=Page("Settings");Header(page,"WINDOW   /   INSERT ALWAYS OPENS THE MENU");
    var width=Number(page,"Menu width","MenuWidth",config.Width,930,1600,10);var font=Number(page,"Control text size","FontSix",config.Font,14,20);
    var keys=new[]{Key.Insert,Key.Home,Key.End,Key.F6,Key.F7,Key.F8,Key.F9,Key.F10,Key.F11,Key.F12};
    var key=Pick(page,"Open menu",keys.Select(x=>x.ToString()),Array.IndexOf(keys,config.Hotkey));
@@ -122,7 +130,7 @@ public sealed partial class Editor {
    var start=Pick(page,"Start on",starts,Array.IndexOf(starts,config.Start));
    ActionButton(page,"Save Settings",()=>{config.Width=(int)width.Value;config.Font=(int)font.Value;config.Start=starts[start.Selected];config.Hotkey=keys[key.Selected];Store();return "Saved menu settings.";},false);
    Note(page,"Insert always works. A custom key can replace a game shortcut while the hub is open. Pin pages to find them in Favorites.");
-   page=Page("Presets");Header(page,"PLAYER PRESETS");
+   Controls9(page);page=Page("Presets");Header(page,"PLAYER PRESETS");
    var slot=Pick(page,"Preset",Enumerable.Range(1,5).Select(i=>"Slot "+i),0);
    string PresetFile()=>Path.Combine(folder,"live-"+slot.Selected+".json");
    Note(page,"Presets include displayed attributes, combat modifiers, protection, cultivation speed and breakthrough options. They exclude inventory, progression and the world.");
@@ -148,6 +156,8 @@ public sealed partial class Editor {
   }
  }
 }
+
+
 
 
 
