@@ -1,9 +1,9 @@
 {
   "id": "cobadevet.ascensionmenu",
   "name": "Ascension Menu Companion",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "author": "cobadevet",
-  "description": "Windows 0.14.9. Edit a live character, pill tolerance and toxicity, roots, reputation and Dao. Optional shortcut to the separately installed full editor.",
+  "description": "Windows 0.14.11. Edit a live character, pill tolerance and toxicity, roots, reputation and Dao. Optional shortcut to the separately installed full editor.",
   "assembly": "AscensionMenu.Meridian.dll",
   "meridian": "0.3.3"
 }

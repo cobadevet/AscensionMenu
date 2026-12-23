@@ -99,12 +99,12 @@ public sealed partial class Editor {
     foreach(var (n,b) in refs){
      b.ButtonPressed=name==n;b.Modulate=new Color(name==n?"ffdc86":config.Stars.Contains(n)?"e4bf79":"d4c8b1");
      var hit=search.Text.Length<2?null:SearchCatalog.Terms(n).Split('|').FirstOrDefault(t=>t.Contains(search.Text,StringComparison.OrdinalIgnoreCase));
-     b.TooltipText=hit==null?n:n+"   /   "+hit;
+     b.TooltipText=hit==null?PageHint106(n):"Open "+n+" and find "+hit;
      if(hit!=null){b.Text=(name==n?"  ›  ":"    ")+hit;continue;}
      b.Text=(name==n?"  ›   ":"      ")+(full?n:n switch{"Builds"=>"Library","Items"=>"Inventory","Active Cheats"=>"Cheats","World & Time"=>"World",_=>n});
     }
     if(refs.TryGetValue(name,out var current))Callable.From(()=>{if(GodotObject.IsInstanceValid(scroll)&&current.IsVisibleInTree())scroll.EnsureControlVisible(current);}).CallDeferred();
-    star.Visible=name!="Overview";star.Text=config.Stars.Contains(name)?"Unpin page":"Pin page";star.TooltipText=name;
+    star.Visible=name!="Overview";star.Text=config.Stars.Contains(name)?"Unpin page":"Pin page";star.TooltipText=star.Text+" in Favorites: "+name;
     heading.TooltipText=groups[active].label+" / "+name;
     bool fresh=lazy9.ContainsKey(name);Activate9(name,search.Text);
     if(fresh)words[name]=name+" "+Terms101(name)+" "+SearchCatalog.Terms(name)+" "+Index9(name);
@@ -140,7 +140,7 @@ public sealed partial class Editor {
    }
    foreach(var name in groups.Skip(1).SelectMany(x=>x.pages.Split('|'))){
     if(!pages.TryGetValue(name,out var idx))continue;
-    var b=Add(list,Btn(name,()=>Activate(name)));b.SetMeta("page10",name);b.ToggleMode=true;b.Alignment=HorizontalAlignment.Left;b.TooltipText=name;
+    var b=Add(list,Btn(name,()=>Activate(name)));b.SetMeta("page10",name);b.ToggleMode=true;b.Alignment=HorizontalAlignment.Left;b.TooltipText=PageHint106(name);
     if(name is "Character" or "Items" or "Active Cheats"){
      var sub=Add(list,Text(name=="Character"?"CHARACTER":name=="Items"?"WORLD & ITEMS":"TOOLS","ab9469"));sub.AddThemeFontSizeOverride("font_size",13);
      list.MoveChild(sub,b.GetIndex());sub.Visible=false;

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-**Moving from 0.14.8?** Keep that game folder and its mod together. Install 1.0.3 in a clean 0.14.9 directory. Using 0.14.8 files in the new installation will fail the build check.
+**Moving from an earlier game?** Keep that game folder and its mod together. Install 1.0.6 in a clean 0.14.11 directory. Using older game files in the new installation will fail the build check.
 
 **Snapshot missing?** Open All Tools → System → Archives and choose Refresh Archives. Clear the search field to see the newest snapshot first.
 

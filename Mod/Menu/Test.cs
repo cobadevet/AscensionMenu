@@ -31,8 +31,10 @@ public sealed partial class Editor {
    nums[0].Value=999;nums[8].Value=97;nums[9].Value=92;nums[10].Value=89;
    var picks=overlay.FindChildren("*","OptionButton",true,false).OfType<OptionButton>().ToArray();
    picks[3].Selected=1;picks[4].Selected=3;picks[5].Selected=2;
+   if(args.Contains("--case=new106"))foreach(int k in new[]{0,1,3,4})((OptionButton)overlay.FindChild("Inborn106"+k,true,false)).Selected=1;
    Press("Save Template");Press("Roll Unlocked");Assert(nums[0].Value<=100,"roll unlocked");Press("Load Template");Assert(nums[0].Value==999,"creation template round trip");
    Press("Apply");
+   if(args.Contains("--case=new106"))Assert(Current().Eyes!=SpecialEyes.None&&Current().Bone!=DaoBone.None&&Current().SoulNature!=SoulNature.None&&Current().Fate!=Fate.None,"106 new creation gifts");
    Assert(overlay==null && Current().Attributes.Strength==999&&Current().Attributes.Charm==333,"exact stats via Apply");
    Assert(Current().BloodlinePurity==97&&Current().Root.Affinities.First().Purity==89&&Current().Foundation==92&&Current().BattleTalent==3,"purities, foundation and talent");
    Assert(Problem(B)==null&&PointBuy.Remaining(B)<0,"overspend Normal");

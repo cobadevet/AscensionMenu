@@ -1,5 +1,21 @@
 # Release history
 
+## What's new in v1.0.6
+
+**Hover for help.** Rest your pointer on a control in the full editor to see what it changes. Number fields show their limits. Quick Menu hints explain each shortcut. The Companion uses inline descriptions.
+
+| Where to look | What you can do |
+| --- | --- |
+| **F1 → Gifts → Inborn Gifts & Fate** | Pick special eyes, a Dao bone, soul nature and star fate. Save them in a creation template. |
+| **Player → Identity** | Edit those gifts during a journey and set fate brightness. |
+| **Player → Cultivation → Martial Arts & Joining** | Set Martial and Shaman tiers from 1 to 12, complete the current deed, inspect your rival and adjust all four drills. |
+| **Joining & manifestation** | Choose who can attempt the rite, clear the cooldown or failed steps and choose a tier 12 manifestation with its attack art. Normal eligibility checks apply. |
+| **Powers → Dao → Second Dao** | Choose a second path when eligible. |
+| **Inventory → Items → Custom Material Maker** | Combine up to nine aspects, pick type, element, grade, quality and amount, then name the material or leave the name blank. |
+| **Player → Character → Pill Management** | Reset tolerance, purge toxicity or switch off their effects on 0.14.11. |
+
+This build also updates **One Hit Kill**, auction fees and Dao seats for the new game version.
+
 ## 1.0.5 Stable · Pill Management
 
 Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.

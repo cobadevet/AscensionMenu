@@ -133,7 +133,7 @@ public sealed partial class Editor{
     var label=Add(line,Text(title));label.ClipText=true;label.TooltipText=key;Grow(label);
     var enabled=current.ContainsKey(key);
     var b=Add(line,Btn(enabled?"ON":"OFF",()=>{if(SaveSystem.WritingOut||world.Player!=hero)return;BeforeEdit();change(!enabled);CountFive();Refresh();Status.Text=key+(!enabled?" enabled":" disabled");Flash8();}));
-    string target=Destination102(key);
+    string target=Destination102(key);b.TooltipText=(enabled?"Turn off ":"Turn on ")+title+(target==null?".":" in "+target+".")+"\n"+(Explain106(key)??"Changes this override without resetting other rules.");
     if(target!=null)Add(line,Btn("Open",()=>jump?.Invoke(target))).TooltipText="Open "+target;
     var mark=Check(line,"",picked101.Contains(key));mark.TooltipText="Select for group changes";mark.Toggled+=v=>{if(v)picked101.Add(key);else picked101.Remove(key);};b.CustomMinimumSize=new Vector2(80,0);b.Modulate=new Color(enabled?"8de3bf":"b6acac");
    }

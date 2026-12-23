@@ -46,6 +46,7 @@ public sealed partial class Editor {
  internal static void Care101(World w,Character c){if(config.People.TryGetValue(w.Seed+"-"+c.Id,out var ids)&&ids!=null)foreach(var id in ids)if(w.Find(id) is Character n&&n.Alive){n.Body.Heal(10000);n.Body.Bleeding=0;}}
  sealed partial class Manager {
   static string Terms101(string name)=>name switch{
+   "Cultivation"=>"martial arts drills joining shaman rootless road manifestation rival deeds tier",
    "Character"=>"status effects buffs debuffs bleeding injury heal freeze pills pill management overview reset pill tolerance purge pill toxicity toxin potency discard undo",
    "Settings"=>"help controls keys keyboard shortcuts hotkeys reset layout",
    "Events"=>"mourning inspiration occasions hosting joy gifts",
@@ -53,7 +54,7 @@ public sealed partial class Editor {
    "Simulation"=>"simple lives houses travel waits",
    "Dao"=>"mastery discussion concepts queue",
    "Avatars"=>"realm orders queue gu",
-   "Items"=>"keepsakes money spawn item quantity quality repeat spawn again gear repair materials loot favorite",
+   "Items"=>"custom material maker ore herb aspects elements grade keepsakes money spawn item quantity quality repeat spawn again gear repair materials loot favorite",
    "Skills"=>"mastery techniques learn profession experience xp",
    "NPCs"=>"age freeze aging restore friends enemy family nearby inspector edit trust opinion npc visit teleport gift copy stats heal",
    "Equipment"=>"duplicate stack max stack repair quality durability weapons armor integrity gear compare inventory",
@@ -197,7 +198,7 @@ public sealed partial class Editor {
     foreach(var (file,stamp) in new[]{("Cultivation.Sim.dll","simulation.txt"),("SandboxCultivation.dll","installed.txt")}){
      using var stream=File.OpenRead(Path.Combine(dir,file));if(!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)),File.ReadAllText(Path.Combine(folder,stamp)).Trim(),StringComparison.OrdinalIgnoreCase))return "Changed assembly · "+file;
     }
-    return "Both installed assemblies match the 0.14.9 patch records.";},false);
+    return "Both installed assemblies match the 0.14.11 patch records.";},false);
    Add(box,Btn("Check for Updates",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu/releases")));
   }
  }

@@ -37,7 +37,19 @@ public sealed partial class Editor {
    c.Body.Heal(10000);c.Body.Blood=100;c.Body.Bleeding=0;
   }
   void Identity(){
-   var page=Page("Identity");Header(page,"NAME & LINEAGE");
+   var page=Page("Identity");
+   More104(page,"Inborn Gifts & Fate",p=>{
+    var eyes=EnumField(p,"Special eyes",hero.Eyes);
+    var bone=EnumField(p,"Dao bone",hero.Bone);
+    var dao=EnumField(p,"Plain bone Dao",hero.BoneDao??default);
+    var soul=EnumField(p,"Soul nature",hero.SoulNature);
+    Note(p,"Changing a bone leaves previously unlocked concepts open.");
+    ActionButton(p,"Apply Inborn Gifts",()=>{hero.Eyes=eyes();InbornGifts.SetBone(hero,bone(),dao());hero.SoulNature=soul();return "Inborn gifts applied.";});
+    var fate=EnumField(p,"Star fate",hero.Fate);
+    var light=Number(p,"Brightness","Light106",Math.Max(1,hero.FateLight),1,100);
+    Note(p,"Replacing fate resets its bond. No Fate sets Luck to 50.");
+    ActionButton(p,"Apply Star Fate",()=>{Fates.Lay(world.Rng,hero,fate(),(int)light.Value);hero.FateKnown=hero.FateChosen=hero.Fate!=Fate.None;Fates.Set(world,hero);return "Fate updated.";});
+   });Header(page,"NAME & LINEAGE");
    var surname=InputLine(page,"Surname",hero.Surname);var given=InputLine(page,"Given name",hero.GivenName);
    var sex=EnumField(page,"Gender",hero.Sex);
    var races=Enum.GetValues<Race>().Where(x=>!x.ToString().StartsWith("Made")||x==hero.Race).ToArray();
@@ -120,7 +132,14 @@ public sealed partial class Editor {
    ActionButton(page,"Set Breakthrough Quality",()=>{hero.ActiveState.Quality[target()]=value.Value/100;return "Quality applied to "+target();});
   }
   void Daos(){
-   var page=Page("Dao");Header(page,"DAO MASTERY");
+   var page=Page("Dao");
+   More104(page,"Second Dao",p=>{
+    var list=SecondDaos.Open(hero);
+    if(SecondDaos.CannotChoose(hero) is string reason){Note(p,reason);return;}
+    if(list.Count==0){Note(p,"No eligible Dao.");return;}
+    var pick=Pick(p,"Second Dao",list.Select(x=>x.ToString()),0);
+    ActionButton(p,"Choose Second Dao",()=>SecondDaos.Choose(world,hero,list[pick.Selected]));
+   });Header(page,"DAO MASTERY");
    var daos=Enum.GetValues<DaoPath>();
    var pick=Pick(page,"Dao",daos.Select(x=>Words(x)),0);
    DaoPath Dao()=>daos[pick.Selected];

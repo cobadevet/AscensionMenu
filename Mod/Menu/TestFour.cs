@@ -99,6 +99,34 @@ public sealed partial class Editor {
   var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
   if(which!=null){
    Press("World");
+   if(which=="new106"){
+    Group("Player","Cultivation");Tick("Martial Arts & Joining");
+    Set("Tier106",4);Press("Apply Mortal Tier");Press("Complete Current Deed");
+    Assert(MortalPaths.TierOf(c,CultivationPath.Martial)==4&&WayDeeds.Done(world,c,CultivationPath.Martial),"106 martial deed");
+    Set("Tier106",12);Press("Apply Mortal Tier");Tick("Drills & rival");Press("Max Drills");
+    Assert(WayDeeds.Drills.All(d=>c.Drills?.Of(d)==120),"106 tier cap");
+    Set("Drill106Body",42);Press("Apply Drills");c.Drills.Played=4;Press("Reset Practice Limit");
+    Assert(c.Drills.Body==42&&c.Drills.Played==0,"106 manual drills");
+    Find<OptionButton>("Way106").Selected=1;Set("Tier106",9);Press("Apply Mortal Tier");
+    Assert(MortalPaths.TierOf(c,CultivationPath.Shaman)==9,"106 shaman");
+    Tick("Joining & manifestation");c.Deeds[Joining.FailedKey]=world.Date.Year;Press("Clear Joining Cooldown");
+    c.Joining=new JoiningRite{Failed=1};Press("Clear Rite Failures");
+    Assert(!c.Deeds.ContainsKey(Joining.FailedKey)&&c.Joining.Failed==0,"106 rite reset");c.Joining=null;
+    Press("Take Manifestation");Assert(c.Manifest!=null&&c.Knows(c.Manifest.ArtId)!=null,"106 manifestation and art");
+    Group("Inventory","Items");Tick("Custom Material Maker");
+    Find<LineEdit>("Name106").Text="Sun Iron";Find<OptionButton>("Grade106").Selected=6;Set("Count106",321);
+    Assert(Find<SpinBox>("Count106").GetLineEdit().GetTooltip().Contains("stack")&&Find<OptionButton>("Grade106").GetTooltip().Contains("Quality")&&Find<LineEdit>("Name106").GetTooltip().Contains("strongest"),"106 field hover help");
+    Assert(menu.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text=="Create Material"&&b.GetTooltip().Contains("positive aspect")),"106 action hover help");
+    foreach(var aspect in Enum.GetValues<Aspect>())Set("Aspect106"+aspect,17);
+    Press("Create Material");
+    var made=c.Inventory.Single(i=>i.Name.Contains("Sun Iron"));
+    Assert(made.Count==321&&made.Grade==7&&GameData.Material(made.MaterialId).Aspects.Count==9,"106 nine aspects");
+    var reload=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+    Assert(reload.FixedStrains[made.MaterialId].Aspects.Values.All(x=>x==17)&&reload.Player.Inventory.Any(i=>i.MaterialId==made.MaterialId)&&reload.Player.Manifest!=null&&reload.Player.Drills.Body==42,"106 save round trip");
+    Find<LineEdit>("Name106").Text="";Press("Create Material");
+    Assert(c.Inventory.Any(i=>i.Name.Contains("Metal Vitality Ore")),"106 automatic naming");
+    GD.Print("PASS 106 complete");return;
+   }
    if(which=="pills105"){
     Group("Player","Character");
     Tick("Pill Management");Tick("View Tolerance Details");

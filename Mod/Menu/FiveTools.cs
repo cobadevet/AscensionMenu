@@ -66,7 +66,7 @@ public sealed partial class Editor {
     }
     pending=null;return act();
    });
-   var b=p.GetChild<Button>(-1);b.Modulate=new Color("ffad98");b.TooltipText="Changes persistent world or character data. Review before applying.";
+   var b=p.GetChild<Button>(-1);b.Modulate=new Color("ffad98");b.TooltipText+="\nChanges persistent world or character data. Review before applying.";
   }
   Label indicator,overview;
   IEnumerable<string> Active(){
@@ -86,16 +86,6 @@ public sealed partial class Editor {
   }
   public void Footer(Node b){
    indicator=Add(b,Text("","8de0ac"));CountFive();ActionButton(b,"Backup",Backup,false);
-   foreach(var x in tabs.FindChildren("*","Button",true,false).OfType<Button>())if(x.TooltipText==""&&x is not OptionButton)x.TooltipText=x.Text switch{
-    "Create Free Avatar Instantly"=>"Skip stone, Qi and time costs. Raise the cap first if you have no slots.",
-    "Bind Selected Item"=>"Choose the treasure that initiates your combat ability.",
-    "Apply Gu Effects"=>"An extra bond lends combat power from your inventory while Unlimited Gu Capacity is on.",
-    "Apply Gathering Yield"=>"Multiplies materials collected per successful find.",
-    "God Mode"=>"Enables physical protection, immortality, Qi, combat resources, evasion, one-hit damage and breakthrough survival.",
-    "Backup"=>"Export this world as JSON without overwriting a game slot.",
-    "Spawn Puppet"=>"Create a custom puppet with a standard frame. Graft individual parts below.",
-    "Undo Last Build Edit"=>"Restore the last recorded character build in this session.",
-    _=>x.Text+"   /   "+tabs.GetTabTitle(Enumerable.Range(0,tabs.GetTabCount()).FirstOrDefault(i=>tabs.GetTabControl(i).IsAncestorOf(x)))};
   }
   void Utilities(){
    var p=Page("Active Cheats");Header(p,"ACTIVE OVERRIDES");overview=Add(p,Text("","91deb2"));overview.AutowrapMode=TextServer.AutowrapMode.WordSmart;

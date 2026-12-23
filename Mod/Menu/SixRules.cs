@@ -50,6 +50,7 @@ public static partial class Stacks{
   var copy=Inventory.Take(w,shop.Wares,i,Math.Clamp(count,1,i.Count));if(copy==null)return "Sold out.";
   Inventory.Add(w,c.Inventory,copy);return "Collected "+copy.Name+" for free.";
  }
+ public static double Fee106(Character owner)=>Has(owner,"No Auction Fees")?1:0.9;
  public static long NetSix(long n,Character owner)=>Has(owner,"No Auction Fees")?n:Consignments.Net(n);
  public static string TreasureSix(string msg,World w,Character c,Character lost){
   if(!Has(c,"Guaranteed Treasure Drops")||!w.IsPlayer(c)||SharedHeavens.Projected(lost))return msg;

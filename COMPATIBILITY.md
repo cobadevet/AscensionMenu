@@ -2,10 +2,15 @@
 
 | Ascension Sandbox for Windows x64 | Ascension Menu |
 | --- | --- |
+| 0.14.11 | [1.0.6 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.6) |
 | 0.14.9 | [1.0.5 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) |
 | 0.14.8 | [1.0.2 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) |
 
 The installer requires the x64 .NET 10 Runtime. Each version checks the exact game files before patching. Keep the original files and installation records with their own version. Other builds and combinations with DLL mods are unverified.
+
+## 1.0.6 on game 0.14.11
+
+Windows x64, windowed. In-game checks covered martial progression, gifts, custom materials, save round-trips and tooltip text at 1280 × 720, Pill Management at 1920 × 1080 and market tools at 1600 × 900. A combined install with Meridian 0.3.3 and Companion 1.0.6 passed the pill suite at 1600 × 900 with Heaven Defier disabled. These checks do not cover every control or display mode.
 
 ## 1.0.5 on game 0.14.9
 

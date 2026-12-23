@@ -1,16 +1,27 @@
-# Ascension Menu 1.0.5
+# Ascension Menu 1.0.6
 
-Unofficial English single-player mod for Ascension Sandbox **0.14.9 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
+Unofficial English single-player mod for Ascension Sandbox **0.14.11 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
+
+## 1.0.6 for Ascension Sandbox 0.14.11 (Windows x64)
+
+- **Insert → Inventory → Items → Custom Material Maker** combines nine aspects with a grade, element, quality, amount and optional name.
+- **Insert → Player → Cultivation → Martial Arts & Joining** covers both paths, drills, deeds, rivals, manifestations and the road to a root.
+- **F1 → Gifts → Inborn Gifts & Fate** selects eyes, Dao bone, soul and fate. Edit during play in Player Identity. Find Second Dao under Powers → Dao.
+- Restores Pill Management on the new game build and updates combat, auction and Dao compatibility. Use a clean game folder for this upgrade. Keep your previous game and saves backed up.
 
 ## Install or update
 
 1. Close the game. Verify the downloaded archive against the SHA-256 published separately by the author. Review the source and scan the extracted files before running anything.
 2. Install Microsoft's .NET 10 Runtime for Windows x64 if missing. The installer runs through dotnet. No administrator access is requested.
-3. For a game update, use a fresh 0.14.9 game directory. Keep the old game and its Mod/Original together in a separate backup. Extract the new Mod folder beside AscensionSandbox.exe. Never mix Original folders or installation records between game versions.
+3. For a game update, use a fresh 0.14.11 game directory. Keep the old game and its Mod/Original together in a separate backup. Extract the new Mod folder beside AscensionSandbox.exe. Never mix Original folders or installation records between game versions.
 4. Run Mod/Install.cmd. A successful install prints Installed followed by a hash. Start the game normally.
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
 The helper accepts only the two known original assemblies or a previously recorded installation. It backs up SandboxCultivation.dll and Cultivation.Sim.dll from the local game, applies changes locally using Mono.Cecil, and loads Mod/AscensionMenu.dll during play. It makes no network requests. If a build is rejected, do not bypass the checks. Restore the correct build using your own game distribution. Restoring DLLs does not undo saved edits.
+
+## Hover help
+
+Rest the pointer on a button, toggle, drop-down or number field to see its hint. Number fields show their input range. The Quick Menu also shows how to rearrange actions. The Companion page uses inline descriptions.
 
 ## Controls and navigation
 
@@ -51,7 +62,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
-## Pill Management in 1.0.5
+## Pill Management in 1.0.6
 
 Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.
 
@@ -90,7 +101,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Changes in 1.0.3
 
-- Supports the Windows x64 ReadyToRun release of Ascension Sandbox 0.14.9. The local installer writes managed copies of the two verified assemblies. First use may require more compilation time. Restore.cmd returns the original optimized files.
+- Supports the Windows x64 ReadyToRun release of Ascension Sandbox 0.14.11. The local installer writes managed copies of the two verified assemblies. First use may require more compilation time. Restore.cmd returns the original optimized files.
 - Avatar realm changes apply to the shared calculation. The game retains its individual avatar realm rule.
 - Archives lists the newest snapshots first and refreshes when opened. Use Refresh Archives to update it manually.
 
@@ -106,7 +117,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Earlier releases
 
-The following notes describe earlier versions. Use the controls above for 1.0.5.
+The following notes describe earlier versions. Use the controls above for 1.0.6.
 
 ## New in 1.0.1
 
@@ -355,4 +366,5 @@ Press **Insert** from the main game screen with no dialog open. Close other menu
 ## Restore or reinstall
 
 Exit the game before running Restore.cmd or Install.cmd. Restore first if removing the Mod folder. Keep this folder next to AscensionSandbox.exe while installed. Both original assemblies are kept locally in Original after installation. This release patches the UI and simulation DLLs. The installer checks the game version by file hash. Do not replace newer game files with this backup after a game update. The helper uses the installed .NET 10 runtime.
+
 

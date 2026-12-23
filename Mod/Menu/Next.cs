@@ -46,7 +46,7 @@ public static partial class Stacks {
 public sealed partial class Editor {
  sealed partial class Manager {
   void More104(Node p,string title,Action<VBoxContainer> build){
-   var open=Check(p,title,false);
+   var open=Check(p,title,false);open.TooltipText=Explain106(title)??("Expand to edit "+title+". Collapse to hide its controls.");
    var box=Add(p,new VBoxContainer{Visible=false});
    open.Toggled+=on=>{
     box.Visible=on;

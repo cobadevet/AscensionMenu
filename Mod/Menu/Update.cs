@@ -49,7 +49,7 @@ public sealed partial class Editor {
   var toggle=Check(p,caption,false);
   var panel=Add(p,new VBoxContainer{Visible=false});
   toggle.Toggled+=on=>panel.Visible=on;
-  toggle.TooltipText="Expand or collapse this section.";
+  toggle.TooltipText=Explain106(caption)??("Show or hide "+caption+".");
   return panel;
  }
  sealed partial class Manager {

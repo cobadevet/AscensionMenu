@@ -33,8 +33,8 @@ public sealed partial class Editor {
    string path=Path.Combine(Storage,"character.json");
    ActionButton(p,"Export Character",()=>{Directory.CreateDirectory(Storage);File.WriteAllText(path,Pack7(hero));return "Exported character.json";},false);
    Risk(p,"Import Character",()=>{var data=File.ReadAllText(path);Read7(CharacterFactory.RollCultivator(world.Rng,world.Date,MajorRealm.QiCondensation),data);Read7(hero,data);close();return "Build imported.";});
-   Header(p,"ASCENSION MENU    /    1.0.5    •    cobadevet");
-   ActionButton(p,"Check Installation",()=>typeof(Character).GetProperty("ModSlay")!=null||typeof(Character).GetField("ModSlay")!=null?"Simulation extension present. Target game 0.14.9.":"Simulation extension missing.",false);
+   Header(p,"ASCENSION MENU    /    1.0.6    •    cobadevet");
+   ActionButton(p,"Check Installation",()=>typeof(Character).GetProperty("ModSlay")!=null||typeof(Character).GetField("ModSlay")!=null?"Simulation extension present. Target game 0.14.11.":"Simulation extension missing.",false);
   }
  }
 }

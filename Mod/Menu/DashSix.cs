@@ -89,7 +89,7 @@ public sealed partial class Editor {
    Empty(actionsPanel);Empty(recentPanel);
    if(config.Pins.Count>0)Header(actionsPanel,"PINNED ACTIONS");foreach(var tag in config.Pins){var pair=tag.Split('|',2);if(pair.Length==2)Add(actionsPanel,Btn(pair[1]+"   /   "+pair[0],()=>Pinned9(tag)));}
    if(recent.Count>0){var head=Row(recentPanel);Name(head,"RECENTLY USED");Add(head,Btn("Clear Recent",()=>{recent.Clear();RefreshShortcuts();}));}
-   var strip=Row(recentPanel);foreach(var tag in recent.Reverse().Distinct().Take(5)){var bits=tag.Split('|',2);var b=Add(strip,Btn("›  "+bits[1],()=>Pinned9(tag)));Grow(b);b.ClipText=true;b.TooltipText=tag;b.SetMeta("recent10",true);}
+   var strip=Row(recentPanel);foreach(var tag in recent.Reverse().Distinct().Take(5)){var bits=tag.Split('|',2);var b=Add(strip,Btn("›  "+bits[1],()=>Pinned9(tag)));Grow(b);b.ClipText=true;b.TooltipText=bits[0]+"  •  "+Hint106(bits[1]);b.SetMeta("recent10",true);}
   }
   void TrackSix(Button b,string caption){
    string Tag(){for(int i=0;i<tabs.GetTabCount();i++)if(tabs.GetTabControl(i).IsAncestorOf(b))return tabs.GetTabTitle(i)+"|"+caption;return null;}

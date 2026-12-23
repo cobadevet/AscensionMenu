@@ -4,9 +4,9 @@
 
 **An English-language character editor and in-game toolkit for Ascension Sandbox**
 
-![Release](https://img.shields.io/badge/Stable-v1.0.5-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.9-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
+![Release](https://img.shields.io/badge/Stable-v1.0.6-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.11-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
 
-**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.5/AscensionMenu-1.0.5-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/dabb779c885188695121370f64eba05890dfa9ae71faa4fe67e67e0e0e2fcef2)
+**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.6/AscensionMenu-1.0.6-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.6) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/4ec8a662b88e63a09a62cfefac33722a3c18eb50e1685d3d02e77a77718d93b0)
 
 </div>
 
@@ -16,15 +16,31 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 ## Meridian Manager users
 
-**[Download Meridian Companion v1.0.5 Preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.5-preview/AscensionMenu-Meridian-1.0.5.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
+**[Download Meridian Companion v1.0.6 Preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.6-preview/AscensionMenu-Meridian-1.0.6.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
 
 **Companion only** · Import the outer ZIP with **Install from .zip**. During a journey open **Home → Ascension → Ascension Menu → Pill Management** to inspect pill effects, reset tolerance or purge toxicity.
 
-**With the full editor** · The included standalone v1.0.5 ZIP adds **No Pill Tolerance** and **No Pill Toxicity**. Both switches share settings with the Insert menu. Install the full editor **before** Meridian and keep Heaven Defier disabled due to a One Hit Kill conflict. Follow the [upgrade instructions](Meridian/README.md) if both are already installed.
+**With the full editor** · The included standalone v1.0.6 ZIP adds **No Pill Tolerance** and **No Pill Toxicity**. Both switches share settings with the Insert menu. Install the full editor **before** Meridian and keep Heaven Defier disabled due to a One Hit Kill conflict. Follow the [upgrade instructions](Meridian/README.md) if both are already installed.
 
-[Companion release](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.5-preview) · [VirusTotal report for the outer ZIP](https://www.virustotal.com/gui/file/ff0423757384bfb408ec710effcdaa5c44cbaaaae85dfe965e87dfaaa6f66cb1) · **0 of 68** reporting vendors flagged the Companion archive at verification.
+[Companion release](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.6-preview) · [VirusTotal report for the outer ZIP](https://www.virustotal.com/gui/file/3e1b7ff65ba2968f19582c5707d1fd1d457690e838855bf486282de385dd1e21) · **0 of 68** reporting vendors flagged the Companion archive at verification. Six engines did not support the archive format.
 
-## What's new in v1.0.5 · Pill Management
+## What's new in v1.0.6
+
+**Hover for help.** Rest your pointer on a control in the full editor to see what it changes. Number fields show their limits. Quick Menu hints explain each shortcut. The Companion uses inline descriptions.
+
+| Where to look | What you can do |
+| --- | --- |
+| **F1 → Gifts → Inborn Gifts & Fate** | Pick special eyes, a Dao bone, soul nature and star fate. Save them in a creation template. |
+| **Player → Identity** | Edit those gifts during a journey and set fate brightness. |
+| **Player → Cultivation → Martial Arts & Joining** | Set Martial and Shaman tiers from 1 to 12, complete the current deed, inspect your rival and adjust all four drills. |
+| **Joining & manifestation** | Choose who can attempt the rite, clear the cooldown or failed steps and choose a tier 12 manifestation with its attack art. Normal eligibility checks apply. |
+| **Powers → Dao → Second Dao** | Choose a second path when eligible. |
+| **Inventory → Items → Custom Material Maker** | Combine up to nine aspects, pick type, element, grade, quality and amount, then name the material or leave the name blank. |
+| **Player → Character → Pill Management** | Reset tolerance, purge toxicity or switch off their effects on 0.14.11. |
+
+This build also updates **One Hit Kill**, auction fees and Dao seats for the new game version.
+
+### Pill Management
 
 Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.
 
@@ -36,7 +52,7 @@ Open **Insert → Player → Character → Pill Management** or press **Ctrl + F
 | **No Pill Toxicity** | Block new pill toxins and their penalties. Existing toxins still decay naturally. |
 | **Pill Overview** | Check stored toxicity, its effect on potency and the breakthrough penalty. Expand **View Tolerance Details** for doses and potency by effect and grade. |
 
-**Sustain pill buffs** now sits in the same section. Right-click either new switch or either clearing action to pin it to Home. Shift + right-click assigns it to an empty Quick Menu slot. Reset and Purge apply immediately. Disabling a switch does not undo a reset or purge.
+**Sustain pill buffs** now sits in the same section. Right-click either switch or either clearing action to pin it to Home. Shift + right-click assigns it to an empty Quick Menu slot. Reset and Purge apply immediately. Disabling a switch does not undo a reset or purge.
 
 Tolerance and toxicity are separate. Other limits such as grade, affinity and strain still apply. The overview shows each modifier separately.
 
@@ -72,27 +88,22 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 </details>
 
+**Still playing 0.14.9?** Use [v1.0.5](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) for that build.
 **Still playing 0.14.8?** Use [Ascension Menu v1.0.2](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) for that build.
 
 ## Install or update
 
-**Updating standalone v1.0.4 on the same 0.14.9 installation**
+**Moving from 0.14.11 or earlier?** Keep the old game folder intact and back up your saves. Start with a clean 0.14.11 folder. Do not copy the previous Mod/Original folder, game DLLs or installation records across versions.
 
-1. Close the game and back up your saves and existing `Mod` folder.
-2. Extract **AscensionMenu-1.0.5-win-x64.zip** into the game folder. Merge the `Mod` folders and replace matching files. Keep `Mod/Original`, `installed.txt`, `simulation.txt` and your personal files. Avoid creating `Mod/Mod`.
-3. Run **Mod/Install.cmd** again. No restore is needed for this update. Start the game and check for **v1.0.5** at the top of the Insert menu.
-
-**Meridian installed?** Uninstall Meridian first, even if the Companion is disabled. Follow the [installation order](Meridian/README.md). The Companion does not automatically update the standalone editor.
-
-**Older standalone version on 0.14.9?** Run the old `Mod/Restore.cmd` before merging the new files. If the installer reports unknown files, check your game version and other DLL mods before proceeding.
+**Using Meridian?** Install the full editor first if you want F1 and Insert, then install Meridian and import the outer Companion ZIP. Keep Heaven Defier disabled with the full editor. For removal, uninstall Meridian first. See the [Companion guide](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md).
 
 ### Fresh installation
 
-**Supported build** · Ascension Sandbox **0.14.9** on **Windows x64**. The installer uses the [Microsoft .NET 10 Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). No SDK is needed to play.
+**Supported build** · Ascension Sandbox **0.14.11** on **Windows x64**. The installer uses the [Microsoft .NET 10 Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). No SDK is needed to play.
 
-1. Close the game and back up your saves. If you are moving from 0.14.8, keep the old game directory and its entire `Mod` folder together as a backup.
-2. Extract [Ascension Sandbox 0.14.9 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.9 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
-3. Download **AscensionMenu-1.0.5-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
+1. Close the game and back up your saves. If you are moving from a previous game version, keep the old game directory and its entire `Mod` folder together as a backup.
+2. Extract [Ascension Sandbox 0.14.11 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.11 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
+3. Download **AscensionMenu-1.0.6-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
 4. Run `Mod/Install.cmd` and wait for **Installed** followed by a hash. Launch the game normally. When opening an older save, keep the original and save to a separate slot.
 
 ## Controls and navigation
@@ -104,6 +115,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 | <kbd>Shift</kbd> + <kbd>F2</kbd> | Open Quick Menu. Upgrades can retain plain **F2**. |
 | <kbd>Ctrl</kbd> + <kbd>F</kbd> | Search the editor. Press **Enter** to open the selected result. |
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> | Undo or redo a supported build edit outside text fields. Reopen the editor after each restore. |
+| Hover | Read the English description, input range or shortcut hint. |
 | Right-click | Pin a supported action to Home. |
 | Shift + right-click | Add a supported action to an empty Quick Menu slot. |
 | <kbd>Esc</kbd> | Close the in-game menu. |
@@ -141,6 +153,8 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 
 ## Screenshots
 
+Earlier builds are shown for navigation. Version labels and available tools may differ.
+
 <details>
 <summary><strong>Quick Menu · 1366 × 768</strong></summary>
 
@@ -159,7 +173,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 
 The installer uses Mono.Cecil to patch two local game assemblies. The release contains the mod, its source, the installer and a file manifest. Game assemblies and player saves are excluded.
 
-**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/dabb779c885188695121370f64eba05890dfa9ae71faa4fe67e67e0e0e2fcef2)** · At the time of verification, **0 of 62** reporting vendors flagged the standalone ZIP. Results can change. Extracted files have separate hashes.
+**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/4ec8a662b88e63a09a62cfefac33722a3c18eb50e1685d3d02e77a77718d93b0)** · At the time of verification, **0 of 67** reporting vendors flagged the standalone ZIP. One engine failed to return a result and six did not support the archive format. Results can change. Extracted files have separate hashes.
 
 <details>
 <summary><strong>Compare your ZIP with the scanned file</strong></summary>
@@ -167,13 +181,13 @@ The installer uses Mono.Cecil to patch two local game assemblies. The release co
 Run this command in PowerShell from your download folder.
 
 ```powershell
-Get-FileHash .\AscensionMenu-1.0.5-win-x64.zip -Algorithm SHA256
+Get-FileHash .\AscensionMenu-1.0.6-win-x64.zip -Algorithm SHA256
 ```
 
 Expected SHA-256
 
 ```text
-dabb779c885188695121370f64eba05890dfa9ae71faa4fe67e67e0e0e2fcef2
+4ec8a662b88e63a09a62cfefac33722a3c18eb50e1685d3d02e77a77718d93b0
 ```
 
 </details>

@@ -35,7 +35,7 @@ public sealed partial class Editor {
      $"Toxin-adjusted potency {PillToxicity.Factor(hero)*100:0.#}%   •   Breakthrough penalty {PillToxicity.BreakthroughPenalty(hero)*100:0.#}%";
     if(!details.Visible)return;
     var rows=new List<string>();
-    // ItemUse.ToleranceKey in 0.14.9 encodes lasting effects by type and grade.
+    // ItemUse.ToleranceKey in 0.14.11 encodes lasting effects by type and grade.
     foreach(var pair in hero.PillTolerance.OrderByDescending(x=>x.Key)){
      long code=-(long)pair.Key-1;
      var type=(EffectType)(code/10000);int grade=(int)(code%10000);

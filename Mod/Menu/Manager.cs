@@ -42,7 +42,10 @@ public sealed partial class Editor {
      if(update)Refresh();
      Status.Text=result;Status.TooltipText=result;Flash8();Invalidate9(caption);
     }catch(InvalidOperationException ex){Status.Text=Status.TooltipText=ex.Message;}catch(Exception ex){Status.Text=ex.GetBaseException().Message;GD.PrintErr(ex.ToString());}
-   }));TrackSix(actionControl,caption);
+   }));
+
+   actionControl.TooltipText+="\nRight-click to pin to Home."+(Array.IndexOf(Actions9,caption=="Restore Health"?"Heal Body":caption)>0?"  Shift + right-click for Quick Menu.":"");
+   TrackSix(actionControl,caption);
   }
   Action Stats(Node p,Character actor,string prefix){
    var inputs=Attr.Names.Select(n=>Number(p,n,prefix+n,actor.Attributes.Get(n),Math.Min(1,actor.Attributes.Get(n)),Math.Max(999999,actor.Attributes.Get(n)))).ToArray();
@@ -108,7 +111,7 @@ public sealed partial class Editor {
    ActionButton(combined,"Apply Attributes and Protection",()=>{stats();hero.Body.AscensionShield=god.ButtonPressed;hero.AscensionQi=qi.ButtonPressed;hero.AscensionImmortal=immortal.ButtonPressed;summary.Text=Changes102();return "Applied attributes and protection.";});
   }
   void CultivationPage(){
-   var page=Page("Cultivation");var state=hero.ActiveState;
+   var page=Page("Cultivation");Martial106(page);var state=hero.ActiveState;
    Header(page,"ACTIVE PATH   /   "+Words(hero.ActivePath));
    var rate=Number(page,"Cultivation speed  ×","Rate",hero.AscensionRate>0?hero.AscensionRate:1,0.1,1000,0.1);
    var foundation=Number(page,"Dao foundation","Foundation",state.Foundation,0,100,0.1);
@@ -177,7 +180,7 @@ public sealed partial class Editor {
    foreach(var t in world.Techniques.Values)yield return new($"Manual   /   {t.Name}   •   G{t.Grade}",q=>ItemUse.MakeManual(t));
   }
   void ItemPage(){
-   var page=Page("Items");Keeps104(page);Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");Inventory10(page);
+   var page=Page("Items");Materials106(page);Keeps104(page);Header(page,"ITEM SPAWNER");Go8(page,"Manage multiple stacks","Bulk Inventory");Inventory10(page);
    ActionButton(page,"Repair Equipped",()=>{int count=0;foreach(var it in hero.Equipped){it.Integrity=100;count++;}return "Repaired "+count+" equipped items.";});
    var select=Search(page,"Item","Search name, type or grade…",Catalog(),x=>x.Title);
    var amount=Number(page,"Quantity","Quantity",Math.Clamp(config.Quantity,1,999),1,999);

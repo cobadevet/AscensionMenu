@@ -10,12 +10,12 @@ string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(
 var vanillaPath=Path.Combine(root,"Original","Cultivation.Sim.dll");
 var gameSim=Path.Combine(dir,"Cultivation.Sim.dll");
 if(!File.Exists(original)||!File.Exists(vanillaPath)){
- if(Hash(target)!="938815CECB37877E7B5A2B8E88C1B9FA4652058EDA444002FEC7BA2E0C87DE40"||Hash(gameSim)!="6B1F2981D367E1C511140016D6EDAD3321C14D3A879F3DAC42623EAEBA09C801")throw new Exception("Expected unmodified Ascension Sandbox 0.14.9 Windows x64. No changes made.");
+ if(Hash(target)!="1453A5081D001BCE48E8F18100F6C05ADA3DD42AFD7C644BA858271BC118D5D4"||Hash(gameSim)!="E4B89E609634F40C10B6F23D5F31E4142D15AF17FABD3AB2F86BB66F87D5441D")throw new Exception("Expected unmodified Ascension Sandbox 0.14.11 Windows x64. No changes made.");
  Directory.CreateDirectory(Path.GetDirectoryName(original)!);
  if(!File.Exists(original))File.Copy(target,original);
  if(!File.Exists(vanillaPath))File.Copy(gameSim,vanillaPath);
 }
-if(Hash(original)!="938815CECB37877E7B5A2B8E88C1B9FA4652058EDA444002FEC7BA2E0C87DE40" || Hash(Path.Combine(root,"Original","Cultivation.Sim.dll"))!="6B1F2981D367E1C511140016D6EDAD3321C14D3A879F3DAC42623EAEBA09C801") throw new Exception("Unsupported game build");
+if(Hash(original)!="1453A5081D001BCE48E8F18100F6C05ADA3DD42AFD7C644BA858271BC118D5D4" || Hash(Path.Combine(root,"Original","Cultivation.Sim.dll"))!="E4B89E609634F40C10B6F23D5F31E4142D15AF17FABD3AB2F86BB66F87D5441D") throw new Exception("Unsupported game build");
 var stamp=Path.Combine(root,"installed.txt");
 if(Hash(target)!=Hash(original)&&(!File.Exists(stamp)||Hash(target)!=File.ReadAllText(stamp)))throw new Exception("Unknown game file");
 var vanilla=Path.Combine(root,"Original/Cultivation.Sim.dll");
@@ -38,7 +38,7 @@ if(args.Contains("restore")){Deploy((original,target),(vanilla,live));Console.Wr
 var resolver=new DefaultAssemblyResolver();resolver.AddSearchDirectory(dir);
 using var m=ModuleDefinition.ReadModule(original,new ReaderParameters{AssemblyResolver=resolver});
 using var sim=ModuleDefinition.ReadModule(vanilla,new ReaderParameters{AssemblyResolver=resolver});
-// The verified 0.14.9 x64 files include ReadyToRun images alongside their IL.
+// The verified 0.14.11 x64 files include ReadyToRun images alongside their IL.
 // Re-emit only the IL. Native code compiled before editing would be stale.
 void PrepareManagedCopy(string path,ModuleDefinition module){
  using var pe=new System.Reflection.PortableExecutable.PEReader(File.OpenRead(path));

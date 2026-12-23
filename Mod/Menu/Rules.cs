@@ -28,6 +28,7 @@ public static partial class Stacks {
  public static double Study10(double value,Character c)=>value*SixValue(c,"Art learning");
  public static double Recover10(double value,Character c)=>value*SixValue(c,"Recovery");
  public static double Quality10(double value,World w,Character c)=>value*SixValue(c,"Craft quality");
+ public static double Harm106(double n,World w,Rng rng,Combatant a,Combatant b)=>Harm(n,w,a,b);
  public static double Harm(double n,World w,Combatant a,Combatant b)=>a.C.ModSlay?100000000:n*SixValue(b.C,"Damage taken")*Factor(a.C.ModDamage)*(a.C.ModCrit?2:1);
  public static double Guard(double n,World w,Combatant a)=>n*Factor(a.C.ModDefense);
  public static double Haste(double n,World w,Combatant a)=>n*Factor(a.C.ModSpeed);

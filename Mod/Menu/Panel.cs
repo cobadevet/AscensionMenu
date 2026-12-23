@@ -8,7 +8,7 @@ public sealed partial class Editor {
   readonly Dictionary<Button,Shortcut> paused=new();
  Control overlay; Action commit;int slot=1; int tab;
  static Label Text(string t,string color="eadfc8")=>new Label{Text=t,Modulate=new Color(color)};
- static T Add<T>(Node parent,T child)where T:Node{parent.AddChild(child);return child;}
+ static T Add<T>(Node parent,T child)where T:Node{parent.AddChild(child);Help106(parent,child);return child;}
  static HBoxContainer Row(Node parent)=>Add(parent,new HBoxContainer());
  static void Grow(Control c)=>c.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;
  static void Name(Node row,string t)=>Grow(Add(row,Text(t)));
@@ -24,7 +24,7 @@ public sealed partial class Editor {
   foreach(var pair in paused)if(GodotObject.IsInstanceValid(pair.Key))pair.Key.Shortcut=pair.Value;
   paused.Clear();overlay?.QueueFree();overlay=null;commit=null;
  }
- sealed record Template10(int Version,Dictionary<string,int> Values,bool Exact,string Body,string Line,string[] Lines,string[] Bodies,Dictionary<Element,int> Roots,bool Custom,int BP,int RP,int Realm,int Talent);
+ sealed record Template10(int Version,Dictionary<string,int> Values,bool Exact,string Body,string Line,string[] Lines,string[] Bodies,Dictionary<Element,int> Roots,bool Custom,int BP,int RP,int Realm,int Talent,int[] Inborn=null);
  void Open(){
   if(overlay!=null){Close();return;}
   foreach(var b in screen.FindChildren("*","Button",true,false).OfType<Button>())
@@ -37,7 +37,7 @@ public sealed partial class Editor {
   panel.CustomMinimumSize=new Vector2(Math.Min(800,size.X-32),Math.Min(660,size.Y-28));
   panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("152327"),BorderColor=new Color("ad9058"),BorderWidthTop=2,BorderWidthBottom=2,ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=15,ContentMarginBottom=15});
   var col=Add(panel,new VBoxContainer());col.AddThemeConstantOverride("separation",9);
-  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.5","ffda89")));Add(title,Btn("Close",Close));
+  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.6","ffda89")));Add(title,Btn("Close",Close));
   var tabs=Add(col,new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill});
   VBoxContainer Page(string name){
    var scroll=Add(tabs,new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});
@@ -69,6 +69,17 @@ public sealed partial class Editor {
   var realm=Pick(gifts,"Starting realm",Enum.GetNames<MajorRealm>().Select(n=>System.Text.RegularExpressions.Regex.Replace(n,"(?<=[a-z])(?=[A-Z])"," ")),(int)B.BeginAt);
   Add(gifts,Text("* Secret body. Realms above Foundation Building are experimental.","ffda89"));
   Add(gifts,Text("Choose primary gifts here. Add more in Bloodlines and Physiques."));
+  var inborn=Fold102(gifts,"Inborn Gifts & Fate");
+  OptionButton Select106<T>(string label,T current,Func<T,string> title) where T:struct,Enum{
+   var all=Enum.GetValues<T>();return Pick(inborn,label,all.Select(title),Array.IndexOf(all,current));
+  }
+  var eyes106=Select106("Special eyes",B.Eyes,x=>InbornGifts.Of(x).Name);
+  var bone106=Select106("Dao bone",B.Bone,x=>InbornGifts.Of(x).Name);
+  var dao106=Select106("Plain bone Dao",B.BoneDao,x=>x.ToString());
+  var soul106=Select106("Soul nature",B.SoulNature,x=>InbornGifts.Of(x).Name);
+  var fate106=Select106("Star fate",B.Fate,x=>Fates.Of(x).Name);
+  var picks106=new[]{eyes106,bone106,dao106,soul106,fate106};
+  for(int k=0;k<picks106.Length;k++)picks106[k].Name="Inborn106"+k;
   var extraLines=Choose(bloodPage,lines.Select(x=>new Gift(x.Species,x.Name,Bloodlines.FullEffects(x))).ToArray(),o.ExtraLines,()=>blood.Selected>0?lines[blood.Selected-1].Species:null,"All active lines share purity. Hover for effects. All and Clear affect visible rows.");
   var extraBodies=Choose(bodyPage,bodies.Where(x=>x.Id!="ordinary"&&(!SecretBodies.IsSecret(x.Id)||SecretBodies.Of(x.Id)!=null)).Select(x=>new Gift(x.Id,x.Name,string.Join(" · ",x.Effects()))).ToArray(),o.ExtraBodies,()=>bodies[body.Selected].Id,"Extra bodies grant bonuses and tags. Only the primary body controls paths.");
   blood.ItemSelected+=_=>extraLines.Refresh();body.ItemSelected+=_=>extraBodies.Refresh();
@@ -146,13 +157,17 @@ public sealed partial class Editor {
   Add(randomRow,Btn("Roll Roots",()=>{foreach(var b in affinities.Values)b.Value=0;affinities.Values.ElementAt(Random.Shared.Next(affinities.Count)).Value=Random.Shared.Next(20,101);custom.ButtonPressed=true;Describe();}));
   Add(buttons10,Btn("Archive Slot",()=>{if(File.Exists(TemplatePath())){File.Move(TemplatePath(),TemplatePath()+"."+DateTime.UtcNow.Ticks+".archive");config.Names.Remove("creator-"+plan.Selected);Store();ReadSlot();}}));
   Add(buttons10,Btn("Save Template",()=>{try{
-   var record=new Template10(1,entries.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),exact.ButtonPressed,bodies[body.Selected].Id,blood.Selected==0?"":lines[blood.Selected-1].Species,extraLines.Picked.ToArray(),extraBodies.Picked.ToArray(),affinities.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),custom.ButtonPressed,(int)bp.Value,(int)rp.Value,realm.Selected,talent.Selected);
+   var record=new Template10(1,entries.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),exact.ButtonPressed,bodies[body.Selected].Id,blood.Selected==0?"":lines[blood.Selected-1].Species,extraLines.Picked.ToArray(),extraBodies.Picked.ToArray(),affinities.ToDictionary(x=>x.Key,x=>(int)x.Value.Value),custom.ButtonPressed,(int)bp.Value,(int)rp.Value,realm.Selected,talent.Selected,picks106.Select(x=>x.Selected).ToArray());
    Atomic101(TemplatePath(),System.Text.Json.JsonSerializer.Serialize(record));config.Names["creator-"+plan.Selected]=templateName.Text.Trim();Store();ReadSlot();status.Text="Saved attributes, gifts, roots, realm and talent.";
   }catch(Exception e){status.Text=e.Message;}}));
   Add(buttons10,Btn("Load Template",()=>{try{
    var t=System.Text.Json.JsonSerializer.Deserialize<Template10>(File.ReadAllText(TemplatePath()));
    var bi=bodies.FindIndex(x=>x.Id==t.Body);var li=lines.FindIndex(x=>x.Species==t.Line);
    if(t.Version!=1||bi<0||li<0&&t.Line!=""||t.Lines.Any(id=>!lines.Any(x=>x.Species==id))||t.Bodies.Any(id=>!bodies.Any(x=>x.Id==id))||entries.Keys.Any(k=>!t.Values.ContainsKey(k)||t.Values[k]<1||t.Values[k]>9999)||t.Realm<0||t.Realm>=realm.ItemCount||t.Talent<0||t.Talent>=talent.ItemCount||t.Roots==null)throw new Exception("Incompatible template.");
+   if(t.Inborn!=null){
+    if(t.Inborn.Length!=5||t.Inborn.Where((v,k)=>v<0||v>=picks106[k].ItemCount).Any())throw new Exception("Invalid gifts.");
+    for(int k=0;k<5;k++)picks106[k].Selected=t.Inborn[k];
+   }
    foreach(var (key,b) in entries)b.Value=t.Values[key];exact.ButtonPressed=t.Exact;
    body.Selected=bi;blood.Selected=li+1;extraLines.Picked.Clear();extraBodies.Picked.Clear();extraLines.Picked.UnionWith(t.Lines);extraBodies.Picked.UnionWith(t.Bodies);extraBodies.Refresh();extraLines.Refresh();
    foreach(var (k,b) in affinities)b.Value=t.Roots.GetValueOrDefault(k);
@@ -175,6 +190,8 @@ public sealed partial class Editor {
    if(dormant.Selected>=2&&moreBodies.Contains(bodies[dormant.Selected-2].Id))throw new Exception("An active body cannot also be dormant.");
    o=new Options{Journey=journey,ExtraBodies=moreBodies,ExtraLines=moreLines,Free=free.ButtonPressed,Secrets=secrets.ButtonPressed,Bodies=unlock.ButtonPressed,Vows=vows.ButtonPressed,Traits=traits.ButtonPressed,Exact=exact.ButtonPressed,Foundation=(int)foundation.Value,Dormant=dormant.Selected==0?"":dormant.Selected==1?"-":bodies[dormant.Selected-2].Id,Custom=map};
    B.Attributes=entries.ToDictionary(x=>x.Key,x=>(int)x.Value.Value);
+   B.Eyes=Enum.GetValues<SpecialEyes>()[eyes106.Selected];B.Bone=Enum.GetValues<DaoBone>()[bone106.Selected];
+   B.BoneDao=Enum.GetValues<DaoPath>()[dao106.Selected];B.SoulNature=Enum.GetValues<SoulNature>()[soul106.Selected];B.Fate=Enum.GetValues<Fate>()[fate106.Selected];
    B.PhysiqueId=phy.Id;B.Bloodline=blood.Selected==0?null:lines[blood.Selected-1].Species;
    B.BloodlinePurity=(int)bp.Value;B.RootPurity=(int)rp.Value;B.BattleTalent=talent.Selected;B.BeginAt=(MajorRealm)realm.Selected;
    if(map.Count>0){

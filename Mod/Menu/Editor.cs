@@ -67,11 +67,12 @@ public sealed partial class Editor {
    if(b.Vows.Contains(LifeVow.EternalBody)&&PointBuy.PhysiqueCost(phy)>=0)return "Eternal Body needs a lesser physique.";
    return LifeVows.Problem(b.Vows,b.Congenital);
   }
-  var d=b.Difficulty;var a=b.Attributes;var t=b.Traits;
+  var share=b.Gifts;var d=b.Difficulty;var a=b.Attributes;var t=b.Traits;
   try{
+   if(opt.Free)b.Gifts=GiftShare.Many;
    b.Difficulty=Difficulty.Sandbox;b.Attributes=a.ToDictionary(x=>x.Key,x=>Math.Clamp(x.Value,20,100));b.Traits=t.Take(3).ToList();
    return PointBuy.Problem(b);
-  }finally{b.Difficulty=d;b.Attributes=a;b.Traits=t;}
+  }finally{b.Gifts=share;b.Difficulty=d;b.Attributes=a;b.Traits=t;}
  }
  public static Character Finish(Character c,object s){
   if(!screens.TryGetValue(s,out var e))return c;
@@ -111,16 +112,17 @@ public sealed partial class Editor {
   Callable.From(()=>{e.Run("FillNature");e.Test();}).CallDeferred();
  }
  static Button Btn(string text,Action run){var b=new Button{Text=text};b.Pressed+=run;return b;}
- public sealed record Preset(Options Settings,Dictionary<string,int> Stats,RootGrade Grade,List<Element> Elements,int Purity,string Body,string Blood,int BloodPurity,int Talent,List<Trait> Nature,MajorRealm Realm);
+ public sealed record Preset(Options Settings,Dictionary<string,int> Stats,RootGrade Grade,List<Element> Elements,int Purity,string Body,string Blood,int BloodPurity,int Talent,List<Trait> Nature,MajorRealm Realm,SpecialEyes Eyes=default,DaoBone Bone=default,DaoPath BoneDao=default,SoulNature Soul=default,Fate Fate=default);
  string Slot(int n)=>Path.Combine(folder,$"build-{n}.json");
  void Save(int n){
   var b=B;
-  File.WriteAllText(Slot(n),JsonSerializer.Serialize(new Preset(o,b.Attributes,b.Root,b.RootElements,b.RootPurity,b.PhysiqueId,b.Bloodline,b.BloodlinePurity,b.BattleTalent,b.Traits,b.BeginAt),new JsonSerializerOptions{WriteIndented=true}));
+  File.WriteAllText(Slot(n),JsonSerializer.Serialize(new Preset(o,b.Attributes,b.Root,b.RootElements,b.RootPurity,b.PhysiqueId,b.Bloodline,b.BloodlinePurity,b.BattleTalent,b.Traits,b.BeginAt,b.Eyes,b.Bone,b.BoneDao,b.SoulNature,b.Fate),new JsonSerializerOptions{WriteIndented=true}));
  }
  void Load(int n){
   var p=JsonSerializer.Deserialize<Preset>(File.ReadAllText(Slot(n)));
   if(p.Settings==null||Attr.Names.Any(k=>p.Stats[k] is <1 or >9999)||!GameData.Physiques.Any(x=>x.Id==p.Body)||p.Blood!=null&&Bloodlines.For(p.Blood)==null||p.Purity is <20 or >100||p.BloodPurity is <1 or >100||!Enum.IsDefined(p.Grade)||!Enum.IsDefined(p.Realm)||p.Talent<0||p.Talent>=BattleTalents.Names.Length||p.Elements.Any(x=>!elements.Contains(x))||p.Nature.Any(x=>!Enum.IsDefined(x))||p.Settings.Custom.Any(x=>!elements.Contains(x.Key)||x.Value is <1 or >100))throw new Exception("Invalid build");
-  var b=B;o=p.Settings;b.Attributes=p.Stats;b.Root=p.Grade;b.RootElements=p.Elements;b.RootPurity=p.Purity;b.PhysiqueId=p.Body;b.Bloodline=p.Blood;b.BloodlinePurity=p.BloodPurity;b.BattleTalent=p.Talent;b.Traits=p.Nature;b.BeginAt=p.Realm;Update();
+  if(!Enum.IsDefined(p.Eyes)||!Enum.IsDefined(p.Bone)||!Enum.IsDefined(p.BoneDao)||!Enum.IsDefined(p.Soul)||!Enum.IsDefined(p.Fate))throw new Exception("Invalid gifts");
+  var b=B;b.Eyes=p.Eyes;b.Bone=p.Bone;b.BoneDao=p.BoneDao;b.SoulNature=p.Soul;b.Fate=p.Fate;o=p.Settings;b.Attributes=p.Stats;b.Root=p.Grade;b.RootElements=p.Elements;b.RootPurity=p.Purity;b.PhysiqueId=p.Body;b.Bloodline=p.Blood;b.BloodlinePurity=p.BloodPurity;b.BattleTalent=p.Talent;b.Traits=p.Nature;b.BeginAt=p.Realm;Update();
  }
  void Update(){
   Unlock();

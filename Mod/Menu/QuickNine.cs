@@ -73,7 +73,7 @@ public sealed partial class Editor {
    b.SetDragForwarding(Callable.From<Vector2,Variant>(pos=>{b.SetDragPreview(new Label{Text=Actions9[id]});return "quick:"+place;}),
     Callable.From<Vector2,Variant,bool>((pos,data)=>data.AsString().StartsWith("quick:")),
     Callable.From<Vector2,Variant>((pos,data)=>{if(!int.TryParse(data.AsString()[6..],out int src)||src<0||src>=slots.Length)return;(slots[src],slots[place])=(slots[place],slots[src]);config.Quick=slots;Store();foreach(var draw in refresh)draw();}));
-   void Draw(){id=slots[place];var on=State9(c,id);b.TooltipText=Actions9[id];b.Text=(id switch{13=>"No tolerance",14=>"No toxicity",15=>"Reset tolerance",16=>"Purge toxicity",_=>Actions9[id]})+(on==null?"":on.Value?"   ON":"   OFF");b.Modulate=new Color(on==true?"8ee7ba":"f4d79a");}
+   void Draw(){id=slots[place];var on=State9(c,id);b.TooltipText=Hint106(Actions9[id])+"\nDrag to swap actions.";b.Text=(id switch{13=>"No tolerance",14=>"No toxicity",15=>"Reset tolerance",16=>"Purge toxicity",_=>Actions9[id]})+(on==null?"":on.Value?"   ON":"   OFF");b.Modulate=new Color(on==true?"8ee7ba":"f4d79a");}
    refresh.Add(Draw);Draw();
   }
   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});

@@ -55,7 +55,7 @@ static class Simulation {
    if(i.OpCode==OpCodes.Ret&&previous!=null)il.Emit(OpCodes.Call,previous);il.Append(i.Operand switch{MethodReference r=>il.Create(i.OpCode,m.ImportReference(r)),string s=>il.Create(i.OpCode,s),null=>il.Create(i.OpCode),_=>throw new Exception(i.ToString())});
   }
   void After(string type,string method,string hook,int count=-1){
-   var fn=T(m,type).Methods.Single(x=>x.Name==method&&(count<0||x.Parameters.Count==count)&&(method!="PotChance"||(x.Parameters[1].ParameterType.Name=="Int32")==(hook=="PotFive")));
+   var fn=T(m,type).Methods.Single(x=>x.Name==method&&(hook!="BoostSix"||x.Parameters[1].ParameterType.Name=="DaoPath")&&(count<0||x.Parameters.Count==count)&&(method!="PotChance"||(x.Parameters[1].ParameterType.Name=="Int32")==(hook=="PotFive")));
    var call=m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==hook));
    var body=fn.Body;body.SimplifyMacros();var p=body.GetILProcessor();
    foreach(var ret in body.Instructions.Where(x=>x.OpCode==OpCodes.Ret).ToArray()){
@@ -90,8 +90,8 @@ static class Simulation {
   var sale=T(m,"Shops").Methods.Single(x=>x.Name=="Buy").Body;var shopIL=sale.GetILProcessor();var pointSale=sale.Instructions.First();var resume=shopIL.Create(OpCodes.Pop);
   foreach(var par in sale.Method.Parameters)shopIL.InsertBefore(pointSale,shopIL.Create(OpCodes.Ldarg,par));
   foreach(var op in new[]{shopIL.Create(OpCodes.Call,Six("ShopSix")),shopIL.Create(OpCodes.Dup),shopIL.Create(OpCodes.Brfalse,resume),shopIL.Create(OpCodes.Ret),resume})shopIL.InsertBefore(pointSale,op);
-  var cons=T(m,"Consignments").Methods.Single(x=>x.Name=="Monthly").Body;var net=cons.Instructions.Single(x=>x.Operand is MethodReference mr&&mr.Name=="Net");
-  cons.GetILProcessor().InsertBefore(net,Instruction.Create(OpCodes.Ldloc,cons.Variables.Single(v=>v.VariableType.Name=="Character")));net.Operand=Six("NetSix");
+  var cons=T(m,"Consignments").Methods.Single(x=>x.Name=="Monthly").Body;var net=cons.Instructions.Single(x=>x.OpCode==OpCodes.Ldc_R8&&x.Operand is double fee&&fee==0.9&&x.Next.OpCode==OpCodes.Mul);
+  cons.GetILProcessor().InsertBefore(net,Instruction.Create(OpCodes.Ldloc,cons.Variables.Single(v=>v.VariableType.Name=="Character")));net.OpCode=OpCodes.Call;net.Operand=Six("Fee106");
   foreach(var method in T(m,"AscendTogether").Methods.Where(x=>x.Name=="Carry"||x.Name=="AutoChoose")){
    var p6=method.Body.GetILProcessor();
    foreach(var hit in method.Body.Instructions.Where(x=>x.Operand is MethodReference mr&&mr.Name=="Price").ToArray()){
@@ -224,7 +224,7 @@ static class Simulation {
   After("ArtStats","Learning","Study10",3);
   After("LifeSystem","HealRate","Recover10",3);
   After("CraftStanding","QualityFactor","Quality10",3);
-  After("CombatSystem","Damage","Harm",6);
+  After("CombatSystem","Damage","Harm106",6);
   After("CombatSystem","DefensePower","Guard",6);
   After("CombatSystem","Speed","Haste",2);
   After("CombatSystem","HitChance","Aim",5);
