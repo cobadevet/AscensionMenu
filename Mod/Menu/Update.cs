@@ -30,6 +30,7 @@ public static partial class Stacks {
  public static double Dharma102(Character c,double xp)=>xp>0?xp*SixValue(c,"Dharma XP"):xp;
  public static double Weapon102(Character c,double months)=>months>0?months*SixValue(c,"Weapon training"):months;
  public static Item Output102(Item item,Character c){
+  if(item!=null&&Has(c,"Perfect craft quality"))item.Quality=1;
   if(c?.ModFive==null||item==null||!item.Stackable||item.Masterpiece||item.Equippable||item.Count<1)return item;
   var rate=SixValue(c,"Crafting output");
   if(rate!=1&&item.Count<=99999)item.Count=(int)Math.Clamp(Math.Round(item.Count*rate),1,99999);
@@ -54,6 +55,9 @@ public sealed partial class Editor {
  }
  sealed partial class Manager {
   string Destination102(string key){
+   if(key=="Supply maintenance")return "Bulk Inventory";
+   if(key.StartsWith("Event107|"))return "Events";
+   if(key is "Never miss" or "Guaranteed escape" or "Full robbery loot" or "Win simulated battles" or "Battle epiphany" or "Prevent enemy escape" or "Refresh quick actions")return "Combat";
    if(key.StartsWith("Keep age #"))return "NPCs";
    if(key.StartsWith("Gather x"))return "World Editor";
    if(key.StartsWith("Auto ")||key.StartsWith("Minimum #")||key.StartsWith("Lock ")||key is "Protect favorite NPCs" or "Care for Favorites" or "Maintain Lifespan" or "Pause Automation")return "Automation";

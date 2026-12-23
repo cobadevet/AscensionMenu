@@ -805,6 +805,12 @@ public sealed partial class Editor {
   "Worship"=>"Set accumulated devotion from worshippers.",
   "Years apart"=>"Set how long these people have been separated.",
   "Years from now"=>"Schedule the event this many years into the future.",
+  "Never miss"=>"Use full accuracy on standard hit checks. Deflection still applies.",
+  "Guaranteed escape"=>"Leave combat when you are able to flee.",
+  "No forbidden costs"=>"Waive the price charged by forbidden techniques.",
+  "Stay Saint"=>"Restore all profession levels to 100 monthly.",
+  "Instant Dao insight"=>"Master a path on its next positive gain.",
+  "Refill tracked supplies"=>"Restore your chosen stock levels immediately.",
   _=>null
  };
  static string Hint106(string t,bool check=false){

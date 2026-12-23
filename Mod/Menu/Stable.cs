@@ -169,7 +169,7 @@ public sealed partial class Editor {
    if(things.Length>0){
     var obj=Pick(box,"Material stack",things.Select(x=>x.Name+" #"+x.Id),0);var n=Number(box,"Minimum units","Min101",10,1,99999);
     ActionButton(box,"Maintain Stack",()=>{var key="Minimum #"+things[obj.Selected].Id+" = ";hero.ModFive=(hero.ModFive??[]).Where(x=>!x.StartsWith(key)).Append(key+(int)n.Value).ToArray();return "Refills existing stack monthly.";});}
-   Risk(box,"Reset Monthly Rules",()=>{hero.ModFive=(hero.ModFive??[]).Where(x=>!(x.StartsWith("Lock ")||x.StartsWith("Keep age #")||x.StartsWith("Minimum #")||x is "Auto Heal" or "Auto Refill Qi" or "Auto Restore Dao Heart" or "Pause Automation" or "Auto Stop Bleeding" or "Auto Repair Equipment" or "Maintain Lifespan" or "Care for Favorites")).ToArray();close();return "Monthly rules reset.";});
+   Risk(box,"Reset Monthly Rules",()=>{hero.ModFive=(hero.ModFive??[]).Where(x=>!(x.StartsWith("Lock ")||x.StartsWith("Keep age #")||x.StartsWith("Minimum #")||x.StartsWith("Supply107|")||x is "Auto Heal" or "Auto Refill Qi" or "Auto Restore Dao Heart" or "Pause Automation" or "Auto Stop Bleeding" or "Auto Repair Equipment" or "Maintain Lifespan" or "Care for Favorites")).ToArray();close();return "Monthly rules reset.";});
   }
   void Settings101(Node p){
    Help102(p);

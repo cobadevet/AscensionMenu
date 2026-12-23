@@ -49,6 +49,7 @@ public sealed class Companion : Mod
                 "Dao heart" => "Set current Dao Heart between 0 and 100.",
                 "Karma" => "Replace your karma total. Negative values are allowed.",
                 "Fame" => "Set your fame without changing infamy.",
+                "Pill toxicity" => "Replace stored toxicity from 0 to 100. This leaves pill tolerance unchanged.",
                 "Infamy" => "Set your infamy without changing fame.",
                 _ => $"Set base {title} before bonuses. Your current attribute cap still applies."
             };
@@ -69,6 +70,7 @@ public sealed class Companion : Mod
             ? $"Tolerance entries {c.PillTolerance.Count}  •  Toxicity {c.PillToxin:0.##}/100  •  Toxin-adjusted potency {PillToxicity.Factor(c)*100:0.#}%  •  Breakthrough penalty {PillToxicity.BreakthroughPenalty(c)*100:0.#}%"
             : "Load a journey.");
         pills.Button("Reset Pill Tolerance", "Clear all recorded doses once.", "Reset", () => Change(c => c.PillTolerance.Clear()));
+        Field(pills,"Pill toxicity",0,100,c=>c.PillToxin,(c,n)=>c.PillToxin=n);
         pills.Button("Purge Pill Toxicity", "Remove existing pill toxins once.", "Purge", () => Change(c => c.PillToxin = 0));
 
         // The standalone installer supplies the saved rule list and both simulation hooks.
@@ -88,7 +90,7 @@ public sealed class Companion : Mod
             Rule("No Pill Tolerance", "Ignore stored doses and prevent new counts.");
             Rule("No Pill Toxicity", "Block new toxins and suppress penalties while toxins decay.");
         }
-        else pills.Text(() => "Install the full v1.0.6 editor before Meridian to enable both switches.");
+        else pills.Text(() => "Install the full v1.0.7 editor before Meridian to enable both switches.");
 
         var stats = page.Section("Attributes", "Base values. The game's current caps apply.");
         foreach (var name in Cultivation.Sim.Characters.Attributes.Names)

@@ -30,6 +30,7 @@ public sealed partial class Editor {
   void Five(){Lazy9("Avatars",Projections);Lazy9("Natal Treasures",Treasures);Lazy9("Abodes",Homes);Lazy9("Gu",Insects);Lazy9("Puppets",Machines);FamilyFive();Lazy9("Kingdoms",KingdomPage);Lazy9("World Editor",Planet);Lazy9("Minigames",Games);Utilities();}
   CheckBox Switch(Node p,string key,string help){
    var b=Check(p,key,Stacks.Has(hero,key));b.SetMeta("rule9",key);b.TooltipText=help;
+   if(Array.IndexOf(Actions9,key)>=17){TrackSix(b,key);b.TooltipText+="\nRight-click to pin. Shift + right-click for Quick Menu.";}
    b.Modulate=new Color(b.ButtonPressed?"8ce6b0":"e5d6bc");
    b.Toggled+=on=>{try{BeforeEdit();}catch(Exception e){b.SetPressedNoSignal(!on);Status.Text=e.Message;return;}var set=(hero.ModFive??[]).ToHashSet();if(on)set.Add(key);else set.Remove(key);hero.ModFive=set.ToArray();b.Modulate=new Color(on?"8ce6b0":"e5d6bc");CountFive();};return b;
   }
@@ -118,8 +119,8 @@ public sealed partial class Editor {
    var p=Page("Minigames");Header(p,"PERFECT RESULT   /   JOURNEY MINIGAMES");
    Switch(p,"Auto Complete Minigames","Settles minigames opened through the journey screen with a perfect score.");
    Note(p,"Includes standard journey challenges. Special story encounters and independent checks may still require input.");
-   foreach(var k in "Alchemy Forging Fishing Cooking Formation Talisman Taming Hexagram GuRearing Go Tribulation Craft Puppet Tea ArrayRaising ArrayUnravel".Split(' ')){
-    var b=Switch(p,"Auto "+k,"Auto-complete this challenge when it opens.");b.Text=k switch{"Go"=>"Weiqi","Hexagram"=>"Divination","Taming"=>"Beast Taming",_=>Words(k)};
+   foreach(var k in "Alchemy Forging Fishing Cooking Formation Talisman Taming Hexagram GuRearing Go Tribulation Craft Puppet Tea ArrayRaising ArrayUnravel Drill".Split(' ')){
+    var b=Switch(p,"Auto "+k,"Auto-complete this challenge when it opens.");b.Text=k switch{"Drill"=>"Martial drills","Go"=>"Weiqi","Hexagram"=>"Divination","Taming"=>"Beast Taming",_=>Words(k)};
    }
   }
  }

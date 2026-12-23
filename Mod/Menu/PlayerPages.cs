@@ -122,6 +122,8 @@ public sealed partial class Editor {
    var fusion=Pick(page,"Fusion",DaoFusion.All.Select(x=>x.Name),Math.Max(0,Array.FindIndex(DaoFusion.All,x=>x.Id==hero.CoreFusion)));
    ActionButton(page,"Apply Golden Core",()=>{
     hero.CoreAim=hero.GoldenCore=core();hero.CoreQuality=quality.Value/100;
+    hero.CoreElement=hero.GoldenCore==CoreKind.Elemental?CoreKinds.ElementOf(world,hero):null;
+    if(hero.GoldenCore!=CoreKind.Fused)hero.CoreFusion=hero.CoreAimFusion=null;
     if(core()==CoreKind.Fused){var id=DaoFusion.All[fusion.Selected].Id;hero.Fusions.Add(id);hero.CoreFusion=hero.CoreAimFusion=id;}
     hero.Cultivation.Quality[MajorRealm.GoldenCore]=hero.CoreQuality;
     return "Core updated. Full effects require reaching Golden Core.";

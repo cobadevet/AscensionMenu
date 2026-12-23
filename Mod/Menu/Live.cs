@@ -28,7 +28,9 @@ public sealed partial class Editor {
   var game=(Control)sender;
   var type=game.GetType();
   var active=(Control)type.GetField("overlay",Flags).GetValue(game);
+  Stacks.Game107=new(game);
   if(active!=null){
+   if(key.Keycode==Key.Insert&&BattlePanel107(active)){game.GetViewport().SetInputAsHandled();return true;}
    if((key.Keycode==Key.F2||key.Keycode==MenuKey||key.Keycode==Key.Insert||key.Keycode==Key.Escape)&&active.HasMeta("ascension_mod")){
     game.GetViewport().SetInputAsHandled();
     active.GetType().GetMethod("Close").Invoke(active,null);return true;
@@ -58,7 +60,7 @@ public sealed partial class Editor {
   var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v1.0.6","d0aa63")).AddThemeFontSizeOverride("font_size",15);
+  Add(top,Text("v1.0.7","d0aa63")).AddThemeFontSizeOverride("font_size",15);
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search tools…  Ctrl+F",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
   Add(top,Btn("Minimize",()=>{

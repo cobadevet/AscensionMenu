@@ -8,7 +8,7 @@ namespace AscensionMenu;
 // The normal identity stays in Character. Only supplemental gifts live here.
 public static partial class Stacks {
  public static double Infinite(double value,Combatant fighter)=>(fighter.C?.AscensionQi==true||fighter.C?.ModUnlimited==true)&&fighter.MaxQi>0?fighter.MaxQi:value;
- public static double Multiply(double value,Cultivation.Sim.Worlds.World w,Character c,CultivationPath path)=>c.AscensionRate>0?value*Math.Clamp(c.AscensionRate,0.1,1000):value;
+ public static double Multiply(double value,Cultivation.Sim.Worlds.World w,Character c,CultivationPath path)=>value*(c.AscensionRate>0?Math.Clamp(c.AscensionRate,0.1,1000):1)*(c.FoundedLine!=null&&c.Bloodline==c.FoundedLine.Name?SixValue(c,"Line growth"):1);
  public static Cultivation.Sim.Bodies.Body.Wound NoDamage(Cultivation.Sim.Bodies.Body b,string part)=>new(b.Find(part)??b.Parts[0],0,false,false);
  public static List<string> NoSpiritualDamage()=>new();
  sealed class Cache {

@@ -37,7 +37,7 @@ public sealed partial class Editor {
   panel.CustomMinimumSize=new Vector2(Math.Min(800,size.X-32),Math.Min(660,size.Y-28));
   panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("152327"),BorderColor=new Color("ad9058"),BorderWidthTop=2,BorderWidthBottom=2,ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=15,ContentMarginBottom=15});
   var col=Add(panel,new VBoxContainer());col.AddThemeConstantOverride("separation",9);
-  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.6","ffda89")));Add(title,Btn("Close",Close));
+  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.7","ffda89")));Add(title,Btn("Close",Close));
   var tabs=Add(col,new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill});
   VBoxContainer Page(string name){
    var scroll=Add(tabs,new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});

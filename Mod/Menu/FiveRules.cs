@@ -90,7 +90,7 @@ public static partial class Stacks {
 public sealed partial class Editor{
  public static bool AutoFive(object screen,Minigame g,Action<Minigame> done){
   var c=(Character)screen.GetType().GetProperty("Player").GetValue(screen);
-  var key=g.GetType().Name.Replace("Game","");if(!Stacks.Has(c,"Auto Complete Minigames")&&!Stacks.Has(c,"Auto "+key))return false;
+  Stacks.Register107(g,c);var key=g.GetType().Name.Replace("Game","");if(!Stacks.Has(c,"Auto Complete Minigames")&&!Stacks.Has(c,"Auto "+key))return false;
   if(g.Finished)return false;
   try{
    if(g is FishingGame fish&&fish.Catches is List<(CatchKind Kind,double Quality)> catches){

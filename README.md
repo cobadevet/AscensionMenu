@@ -4,9 +4,9 @@
 
 **An English-language character editor and in-game toolkit for Ascension Sandbox**
 
-![Release](https://img.shields.io/badge/Stable-v1.0.6-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.11-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
+![Release](https://img.shields.io/badge/Stable-v1.0.7-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.11-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
 
-**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.6/AscensionMenu-1.0.6-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.6) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/4ec8a662b88e63a09a62cfefac33722a3c18eb50e1685d3d02e77a77718d93b0)
+**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.7/AscensionMenu-1.0.7-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.7) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/f9877dd9aadc5470a626536d4ea525c8646963f29eb2bdbddd152d98cb4fcc19)
 
 </div>
 
@@ -16,29 +16,36 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 ## Meridian Manager users
 
-**[Download Meridian Companion v1.0.6 Preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.6-preview/AscensionMenu-Meridian-1.0.6.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
+**[Download Meridian Companion v1.0.7 Preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.7-preview/AscensionMenu-Meridian-1.0.7.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
 
-**Companion only** · Import the outer ZIP with **Install from .zip**. During a journey open **Home → Ascension → Ascension Menu → Pill Management** to inspect pill effects, reset tolerance or purge toxicity.
+**Companion only** · Import the outer ZIP with **Install from .zip**. During a journey open **Home → Ascension → Ascension Menu → Pill Management** to inspect pill effects, reset tolerance, set toxicity from 0 to 100 or purge it.
 
-**With the full editor** · The included standalone v1.0.6 ZIP adds **No Pill Tolerance** and **No Pill Toxicity**. Both switches share settings with the Insert menu. Install the full editor **before** Meridian and keep Heaven Defier disabled due to a One Hit Kill conflict. Follow the [upgrade instructions](Meridian/README.md) if both are already installed.
+**With the full editor** · The included standalone v1.0.7 ZIP adds **No Pill Tolerance** and **No Pill Toxicity**. Both switches share settings with the Insert menu. Install the full editor **before** Meridian and keep Heaven Defier disabled due to a One Hit Kill conflict. Follow the [upgrade instructions](Meridian/README.md) if both are already installed.
 
-[Companion release](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.6-preview) · [VirusTotal report for the outer ZIP](https://www.virustotal.com/gui/file/3e1b7ff65ba2968f19582c5707d1fd1d457690e838855bf486282de385dd1e21) · **0 of 68** reporting vendors flagged the Companion archive at verification. Six engines did not support the archive format.
+[Companion release](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.7-preview) · [VirusTotal report for the outer ZIP](https://www.virustotal.com/gui/file/bcbbb66b3fee95d11bd2f880e4c39d4c57fbdb446aaa6b738be41a408e001cca) · **0 of 68** reporting vendors flagged the Companion archive at verification. Six engines did not support the archive format.
 
-## What's new in v1.0.6
+## What's new in v1.0.7
 
-**Hover for help.** Rest your pointer on a control in the full editor to see what it changes. Number fields show their limits. Quick Menu hints explain each shortcut. The Companion uses inline descriptions.
+Press **Insert → All Tools** during a journey. Expand a section when you need it. Hover over an option to see what it changes. The main tabs and F1 editor are in their usual places.
 
 | Where to look | What you can do |
 | --- | --- |
-| **F1 → Gifts → Inborn Gifts & Fate** | Pick special eyes, a Dao bone, soul nature and star fate. Save them in a creation template. |
-| **Player → Identity** | Edit those gifts during a journey and set fate brightness. |
-| **Player → Cultivation → Martial Arts & Joining** | Set Martial and Shaman tiers from 1 to 12, complete the current deed, inspect your rival and adjust all four drills. |
-| **Joining & manifestation** | Choose who can attempt the rite, clear the cooldown or failed steps and choose a tier 12 manifestation with its attack art. Normal eligibility checks apply. |
-| **Powers → Dao → Second Dao** | Choose a second path when eligible. |
-| **Inventory → Items → Custom Material Maker** | Combine up to nine aspects, pick type, element, grade, quality and amount, then name the material or leave the name blank. |
-| **Player → Character → Pill Management** | Reset tolerance, purge toxicity or switch off their effects on 0.14.11. |
+| Player → Physiques | Combine physique bonuses, preview the result and save up to four drafts. |
+| Player → Bloodlines | Design a lineage, adjust purity and save reusable drafts. |
+| Inventory → Bulk Inventory | Filter materials by grade, type or element, preview a batch and refill selected stocks. Add missing manuals in batches. |
+| Inventory → Equipment | Forge nine kinds of items, including pills, talismans and puppets. Save blueprints or start from a copy. |
+| Player → Cultivation | Manage enlightenment and prepare the Three Bodies for unification. |
+| Powers → Golden Core or Dao | Adjust Dharma Image progression and insight. Find learning and copying rules under Inventory → Skills. |
+| Player → Combat | Adjust accuracy, escape and spoils. Use Insert during combat for immediate actions. |
+| World → Inner World | Develop land, adjust growth and manage disasters. |
+| World → Events | Tune rare event weights or request an eligible event. Pending story events can take priority. |
+| Player → Identity or People → NPCs | Edit titles, vows and destinies, or select an NPC for targeted edits. Check mutual bonds under Relationships. |
+| People → Sects | Manage standing, contribution gains, exchanges and trials. |
+| More → Minigames | Choose Normal, Assisted or Perfect. Assisted raises low scores without guaranteeing success. |
 
-This build also updates **One Hit Kill**, auction fees and Dao seats for the new game version.
+**Shortcuts and diagnostics** · Shift + right-click a supported action to add it to the Quick Menu. Six more actions are available. Under **System → Interface**, filter unavailable sections or export a compatibility report.
+
+![Bulk Material Spawner on a 1280 × 720 display](bulk107.png)
 
 ### Pill Management
 
@@ -93,9 +100,11 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Install or update
 
-**Moving from 0.14.11 or earlier?** Keep the old game folder intact and back up your saves. Start with a clean 0.14.11 folder. Do not copy the previous Mod/Original folder, game DLLs or installation records across versions.
+**Updating on 0.14.11?** Close the game and back up your saves and Mod folder. If Meridian is installed, uninstall it first. Merge the new Mod folder into the game directory and replace matching files. Keep Mod/Original, installed.txt, simulation.txt, settings.json, saved builds and snapshots. Run Mod/Install.cmd again.
 
-**Using Meridian?** Install the full editor first if you want F1 and Insert, then install Meridian and import the outer Companion ZIP. Keep Heaven Defier disabled with the full editor. For removal, uninstall Meridian first. See the [Companion guide](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md).
+**Coming from an older game build?** Use a clean 0.14.11 folder. Leave the old game DLLs, originals and installation records in the previous directory.
+
+**Using Meridian?** Install the full editor first for F1 and Insert. Then install Meridian and import the new outer Companion ZIP. Keep Heaven Defier disabled with the full editor. See the [Companion guide](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md).
 
 ### Fresh installation
 
@@ -103,7 +112,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 1. Close the game and back up your saves. If you are moving from a previous game version, keep the old game directory and its entire `Mod` folder together as a backup.
 2. Extract [Ascension Sandbox 0.14.11 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.11 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
-3. Download **AscensionMenu-1.0.6-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
+3. Download **AscensionMenu-1.0.7-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
 4. Run `Mod/Install.cmd` and wait for **Installed** followed by a hash. Launch the game normally. When opening an older save, keep the original and save to a separate slot.
 
 ## Controls and navigation
@@ -173,7 +182,7 @@ Earlier builds are shown for navigation. Version labels and available tools may 
 
 The installer uses Mono.Cecil to patch two local game assemblies. The release contains the mod, its source, the installer and a file manifest. Game assemblies and player saves are excluded.
 
-**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/4ec8a662b88e63a09a62cfefac33722a3c18eb50e1685d3d02e77a77718d93b0)** · At the time of verification, **0 of 67** reporting vendors flagged the standalone ZIP. One engine failed to return a result and six did not support the archive format. Results can change. Extracted files have separate hashes.
+**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/f9877dd9aadc5470a626536d4ea525c8646963f29eb2bdbddd152d98cb4fcc19)** · At the time of verification, **0 of 67** reporting vendors flagged the standalone ZIP. One engine failed to return a result and six did not support the archive format. Results can change. Extracted files have separate hashes.
 
 <details>
 <summary><strong>Compare your ZIP with the scanned file</strong></summary>
@@ -181,13 +190,13 @@ The installer uses Mono.Cecil to patch two local game assemblies. The release co
 Run this command in PowerShell from your download folder.
 
 ```powershell
-Get-FileHash .\AscensionMenu-1.0.6-win-x64.zip -Algorithm SHA256
+Get-FileHash .\AscensionMenu-1.0.7-win-x64.zip -Algorithm SHA256
 ```
 
 Expected SHA-256
 
 ```text
-4ec8a662b88e63a09a62cfefac33722a3c18eb50e1685d3d02e77a77718d93b0
+f9877dd9aadc5470a626536d4ea525c8646963f29eb2bdbddd152d98cb4fcc19
 ```
 
 </details>

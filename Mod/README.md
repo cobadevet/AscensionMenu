@@ -1,8 +1,37 @@
-# Ascension Menu 1.0.6
+# Ascension Menu 1.0.7
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.11 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
-## 1.0.6 for Ascension Sandbox 0.14.11 (Windows x64)
+## What's new in v1.0.7
+
+Press **Insert → All Tools** during a journey. Expand a section when you need it. Hover over an option to see what it changes. The main tabs and F1 editor are in their usual places.
+
+| Where to look | What you can do |
+| --- | --- |
+| Player → Physiques | Combine physique bonuses, preview the result and save up to four drafts. |
+| Player → Bloodlines | Design a lineage, adjust purity and save reusable drafts. |
+| Inventory → Bulk Inventory | Filter materials by grade, type or element, preview a batch and refill selected stocks. Add missing manuals in batches. |
+| Inventory → Equipment | Forge nine kinds of items, including pills, talismans and puppets. Save blueprints or start from a copy. |
+| Player → Cultivation | Manage enlightenment and prepare the Three Bodies for unification. |
+| Powers → Golden Core or Dao | Adjust Dharma Image progression and insight. Find learning and copying rules under Inventory → Skills. |
+| Player → Combat | Adjust accuracy, escape and spoils. Use Insert during combat for immediate actions. |
+| World → Inner World | Develop land, adjust growth and manage disasters. |
+| World → Events | Tune rare event weights or request an eligible event. Pending story events can take priority. |
+| Player → Identity or People → NPCs | Edit titles, vows and destinies, or select an NPC for targeted edits. Check mutual bonds under Relationships. |
+| People → Sects | Manage standing, contribution gains, exchanges and trials. |
+| More → Minigames | Choose Normal, Assisted or Perfect. Assisted raises low scores without guaranteeing success. |
+
+**Shortcuts and diagnostics** · Shift + right-click a supported action to add it to the Quick Menu. Six more actions are available. Under **System → Interface**, filter unavailable sections or export a compatibility report.
+
+### Upgrading
+
+**Updating on 0.14.11?** Close the game and back up your saves and Mod folder. If Meridian is installed, uninstall it first. Merge the new Mod folder into the game directory and replace matching files. Keep Mod/Original, installed.txt, simulation.txt, settings.json, saved builds and snapshots. Run Mod/Install.cmd again.
+
+**Coming from an older game build?** Use a clean 0.14.11 folder. Leave the old game DLLs, originals and installation records in the previous directory.
+
+**Using Meridian?** Install the full editor first for F1 and Insert. Then install Meridian and import the new outer Companion ZIP. Keep Heaven Defier disabled with the full editor. See the [Companion guide](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md).
+
+## 1.0.7 for Ascension Sandbox 0.14.11 (Windows x64)
 
 - **Insert → Inventory → Items → Custom Material Maker** combines nine aspects with a grade, element, quality, amount and optional name.
 - **Insert → Player → Cultivation → Martial Arts & Joining** covers both paths, drills, deeds, rivals, manifestations and the road to a root.
@@ -62,7 +91,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
-## Pill Management in 1.0.6
+## Pill Management in 1.0.7
 
 Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.
 
@@ -117,7 +146,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Earlier releases
 
-The following notes describe earlier versions. Use the controls above for 1.0.6.
+The following notes describe earlier versions. Use the controls above for 1.0.7.
 
 ## New in 1.0.1
 

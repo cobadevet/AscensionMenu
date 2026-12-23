@@ -1,5 +1,28 @@
 # Release history
 
+## What's new in v1.0.7
+
+Press **Insert → All Tools** during a journey. Expand a section when you need it. Hover over an option to see what it changes. The main tabs and F1 editor are in their usual places.
+
+| Where to look | What you can do |
+| --- | --- |
+| Player → Physiques | Combine physique bonuses, preview the result and save up to four drafts. |
+| Player → Bloodlines | Design a lineage, adjust purity and save reusable drafts. |
+| Inventory → Bulk Inventory | Filter materials by grade, type or element, preview a batch and refill selected stocks. Add missing manuals in batches. |
+| Inventory → Equipment | Forge nine kinds of items, including pills, talismans and puppets. Save blueprints or start from a copy. |
+| Player → Cultivation | Manage enlightenment and prepare the Three Bodies for unification. |
+| Powers → Golden Core or Dao | Adjust Dharma Image progression and insight. Find learning and copying rules under Inventory → Skills. |
+| Player → Combat | Adjust accuracy, escape and spoils. Use Insert during combat for immediate actions. |
+| World → Inner World | Develop land, adjust growth and manage disasters. |
+| World → Events | Tune rare event weights or request an eligible event. Pending story events can take priority. |
+| Player → Identity or People → NPCs | Edit titles, vows and destinies, or select an NPC for targeted edits. Check mutual bonds under Relationships. |
+| People → Sects | Manage standing, contribution gains, exchanges and trials. |
+| More → Minigames | Choose Normal, Assisted or Perfect. Assisted raises low scores without guaranteeing success. |
+
+**Shortcuts and diagnostics** · Shift + right-click a supported action to add it to the Quick Menu. Six more actions are available. Under **System → Interface**, filter unavailable sections or export a compatibility report.
+
+The Meridian Companion preview adds an exact pill toxicity field. Its outer ZIP includes the full editor as a separate installation.
+
 ## What's new in v1.0.6
 
 **Hover for help.** Rest your pointer on a control in the full editor to see what it changes. Number fields show their limits. Quick Menu hints explain each shortcut. The Companion uses inline descriptions.

@@ -25,6 +25,7 @@ public sealed partial class Editor {
   public int Schema{get;set;}=2;
   public int Retain{get;set;}=10;
   public bool Remember{get;set;}
+  public bool Available107{get;set;}
   public string LastPage{get;set;}="Overview";
   public Dictionary<int,string> CustomKeys{get;set;}=new();
   public List<string> RecentItems{get;set;}=new();
@@ -95,10 +96,10 @@ public sealed partial class Editor {
    fav.Pressed+=()=>{full=true;search.Text="";ChooseGroup(0);};mode.Pressed+=()=>{full=!full;config.Expanded=full;if(!OS.GetCmdlineUserArgs().Contains("--modtest"))Store();search.Text="";ChooseGroup(1,"Overview");};
    void Activate(string name){
     if(!moving&&selected!=""&&selected!=name&&search.Text.Length==0){back10.Push(selected);next10.Clear();}
-    selected=name;tabs.CurrentTab=pages[name];gifts.Visible=name is "Bloodlines" or "Physiques";
+    selected=name;tabs.CurrentTab=pages[name];giftButton107=gifts;gifts.Visible=(name is "Bloodlines" or "Physiques")&&!HasWorkshop107();
     foreach(var (n,b) in refs){
      b.ButtonPressed=name==n;b.Modulate=new Color(name==n?"ffdc86":config.Stars.Contains(n)?"e4bf79":"d4c8b1");
-     var hit=search.Text.Length<2?null:SearchCatalog.Terms(n).Split('|').FirstOrDefault(t=>t.Contains(search.Text,StringComparison.OrdinalIgnoreCase));
+     var hit=search.Text.Length<2?null:(SearchCatalog.Terms(n)+"|"+Terms107(n)).Split('|').FirstOrDefault(t=>t.Contains(search.Text,StringComparison.OrdinalIgnoreCase));
      b.TooltipText=hit==null?PageHint106(n):"Open "+n+" and find "+hit;
      if(hit!=null){b.Text=(name==n?"  ›  ":"    ")+hit;continue;}
      b.Text=(name==n?"  ›   ":"      ")+(full?n:n switch{"Builds"=>"Library","Items"=>"Inventory","Active Cheats"=>"Cheats","World & Time"=>"World",_=>n});
@@ -107,7 +108,7 @@ public sealed partial class Editor {
     star.Visible=name!="Overview";star.Text=config.Stars.Contains(name)?"Unpin page":"Pin page";star.TooltipText=star.Text+" in Favorites: "+name;
     heading.TooltipText=groups[active].label+" / "+name;
     bool fresh=lazy9.ContainsKey(name);Activate9(name,search.Text);
-    if(fresh)words[name]=name+" "+Terms101(name)+" "+SearchCatalog.Terms(name)+" "+Index9(name);
+    if(fresh)words[name]=name+" "+Terms101(name)+" "+(SearchCatalog.Terms(name)+" "+Terms107(name))+" "+Index9(name);
     if(config.Remember&&search.Text.Length==0)config.LastPage=name;
     Status.Text=gifts.Visible?"Apply commits both gift lists.":groups[active].label+"   /   "+name+"      •      Right-click to pin actions";
    }
@@ -152,11 +153,12 @@ public sealed partial class Editor {
      "Teleport"=>"travel map move warp", "Combat"=>"invincible kill damage cheats", "Spirit Roots"=>"elements affinity",
      "NPCs"=>"people inspector character finder", "Builds"=>"undo history", "Story Director"=>"scenes events",
      "Advanced Seclusion"=>"retreat meditation", "Rumours & Quests"=>"rumors missions", "Town & Business"=>"shop gambling bets", _=>""};
-    words[name]=name+" "+Terms101(name)+" "+SearchCatalog.Terms(name)+" "+aliases+" "+string.Join(" ",tabs.GetTabControl(idx).FindChildren("*","Control",true,false).Select(n=>n is Label l?l.Text:n is Button a?a.Text:""));
+    words[name]=name+" "+Terms101(name)+" "+(SearchCatalog.Terms(name)+" "+Terms107(name))+" "+aliases+" "+string.Join(" ",tabs.GetTabControl(idx).FindChildren("*","Control",true,false).Select(n=>n is Label l?l.Text:n is Button a?a.Text:""));
    }
    jump=tag=>{var pair=tag.Split('|',2);var name=pair[0];var g=Array.FindIndex(groups,x=>x.pages.Split('|').Contains(name));if(g<1)return;search.Text="";ChooseGroup(g,name);
     if(pair.Length==2&&tabs.GetTabControl(tabs.CurrentTab) is ScrollContainer box){
      if(name=="Character")RevealPills105(box,pair[1]);
+     if(Sections107.TryGetValue(name,out var spec)&&!box.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text==pair[1]))Section107(name,spec.title);
      var b=box.FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b.Text==pair[1]);
      if(b!=null)Callable.From(()=>{if(GodotObject.IsInstanceValid(b)&&b.IsInsideTree()){box.EnsureControlVisible(b);b.GrabFocus();}}).CallDeferred();
     }};

@@ -99,6 +99,90 @@ public sealed partial class Editor {
   var which=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--case="))?.Split('=')[1];
   if(which!=null){
    Press("World");
+   if(which=="update107"||which=="ui107"){
+    void Open107(string area,string page,string label){
+     Group(area,page);
+     var head=tabs.GetTabControl(tabs.CurrentTab).FindChildren("*","CheckBox",true,false).OfType<CheckBox>().FirstOrDefault(b=>b.Text==label);
+     Assert(head!=null,"107 open "+label);if(head==null)return;
+     head.ButtonPressed=true;
+     foreach(var note in head.GetParent().FindChildren("*","Label",true,false).OfType<Label>().Where(l=>l.Text.StartsWith("Unavailable here ·")))GD.PrintErr("FAIL ",note.Text);
+    }
+    void Use107(string action){
+     var btn=tabs.GetTabControl(tabs.CurrentTab).FindChildren("*","Button",true,false).OfType<Button>().FirstOrDefault(b=>b.Text==action);
+     if(btn==null){GD.PrintErr("FAIL 107 missing "+action);return;}
+     btn.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+    Open107("Inventory","Bulk Inventory","Bulk Material Spawner");
+    if(which=="ui107"){
+     var screenSize=game.GetViewportRect().Size;var rect=tabs.GetGlobalRect();
+     Assert(rect.Position.X>=0&&rect.Position.Y>=0&&rect.End.X<=screenSize.X+1&&rect.End.Y<=screenSize.Y+1,"107 viewport "+screenSize+" "+rect);
+     Use107("Preview materials");GD.Print("PASS 107 layout complete");return;
+    }
+    var timer107=System.Diagnostics.Stopwatch.StartNew();
+    var mat107=GameData.Materials.First(m=>!m.Id.Contains('~'));
+    Find<OptionButton>("BulkGrade107").Selected=mat107.Grade;Set("Units107",31);
+    long Count107()=>c.Inventory.Where(i=>i.MaterialId==mat107.Id).Sum(i=>(long)i.Count);
+    var before107=Count107();Use107("Preview materials");Use107("Add filtered materials");
+    Assert(Count107()==before107+31,"107 bulk add");
+    Set("Units107",77);Use107("Refill filtered supplies");Assert(Count107()>=77,"107 refill");
+    Find<LineEdit>("SupplyName107").Text=mat107.Name;Use107("Maintain filtered supplies");
+    c.Inventory.RemoveAll(i=>i.MaterialId==mat107.Id);Use107("Refill tracked supplies");Assert(Count107()==77,"107 recreated missing material");Use107("Clear supply rules");
+    Open107("Inventory","Equipment","Advanced Forge");
+    var piece=Find<OptionButton>("Piece107");
+    for(int i=0;i<9;i++){
+     piece.Selected=i;piece.EmitSignal(OptionButton.SignalName.ItemSelected,(long)i);
+     int before=c.Inventory.Sum(x=>x.Count);Use107("Forge piece");
+     Assert(c.Inventory.Sum(x=>x.Count)>before,"107 forge "+piece.Text);
+    }
+    Open107("Player","Identity","Titles, vows & destinies");Find<LineEdit>("Title107").Text="Aurora";Set("Toxin107",12);Use107("Apply personal settings");Use107("Grant destiny");
+    Assert(c.Title=="Aurora"&&c.PillToxin==12&&c.Destinies.Contains(Destinies.All[0].Id),"107 destiny and title");
+    Open107("Player","Cultivation","Enlightenment & Three Bodies");Use107("Grant enlightenment");Assert(Enlightenment.Holds(c),"107 inspired");
+    Tick("Three Bodies & advanced roads");Use107("Fill active paths");Assert(c.ActiveState.Qi>0,"107 fill paths");
+    Open107("Powers","Golden Core","Dharma Image");Use107("Max eligible image");
+    Open107("Powers","Dao","Insight rules");Tick("Instant Dao insight");c.SetDao(DaoPath.Fire,0);c.AddDao(DaoPath.Fire,1);
+    Assert(c.DaoLevel(DaoPath.Fire)>=99,"107 instant insight");
+    Open107("Inventory","Skills","Arts & profession rules");Tick("Stay Saint");Tick("Instant art learning");Tick("Safe copying");Tick("Sure art creation");
+    var art107=world.Techniques.Values.First();Assert(ArtStudy.LearnMonths(c,art107)<=1&&Mimicry.StrainChance(c,art107)==0,"107 arts");
+    Stacks.Month9(world,world.Date.AddMonths(1));Assert(Enum.GetValues<Profession>().All(x=>c.Skill(x).Level==100),"107 Saint");
+    Open107("People","NPCs","Character target");Tick("Identity, stats & gifts");Tick("Inventory, arts & progress");
+    Open107("People","Relationships","Advanced bonds");Use107("Set mutual opinions");
+    Open107("People","Sects","Standing & exchanges");
+    Open107("World","Inner World","Land development");Use107("Apply to all lands");
+    Assert(c.InnerWorld.Devotion==100&&c.InnerWorld.Lands.All(x=>x.Vein&&x.Ward==InnerWorld.MaxWard),"107 lands");
+    Tick("Prevent land disasters");InnerWorld.TendYear(world,c);
+    Open107("World","Events","Rare events");Find<OptionButton>("Odds107").Selected=5;Use107("Set odds");
+    Assert(Stacks.Odds107(c,"remnant_soul")==25,"107 event odds");Use107("Reset odds");
+    c.ModQuiet=false;EventCatalog.MaybeTrigger(world,c,false,Activity.Busy);
+    Open107("Player","Combat","Advanced combat rules");Tick("Never miss");Tick("Full robbery loot");Tick("Prevent enemy escape");Tick("Battle epiphany");
+    var match=new CombatSession(world,c,opponent,spar:false);
+    var foe107=match.Fighters.First(f=>f.C==opponent);var player107=match.Fighters.First(f=>f.C==c);
+    BattleEpiphany.RoundEnd(world,match,player107);Assert(player107.EpiphanyDone,"107 battle epiphany");
+    foe107.Fled=true;Stacks.BlockFlight107(match);Assert(!foe107.Fled,"107 prevent escape");
+    Open107("More","Minigames","Result mode");Find<OptionButton>("Result107").Selected=2;Use107("Apply result mode");Assert(Stacks.Has(c,"Perfect results"),"107 manual perfect");
+    Open107("System","Interface","Compatibility report");
+    Open107("Player","Bloodlines","Custom Bloodline Creator");Find<LineEdit>("Line107Name").Text="Celestial Dust";Set("Line107Luck",33);Use107("Save draft");Use107("Clear draft");Use107("Load draft");
+    Assert(Find<SpinBox>("Line107Luck").Value==33,"107 template");
+    Use107("Found & equip bloodline");Assert(c.FoundedLine?.Name=="Celestial Dust"&&c.Bloodline=="Celestial Dust","107 founder");
+    Open107("Player","Physiques","Custom Physique Creator");
+    Find<LineEdit>("Body107Name").Text="Celestial Body";Set("Body107Luck",23);Use107("Forge & equip physique");
+    Assert(c.BornPhysique.Name=="Celestial Body"&&c.BornPhysique.Luck==23,"107 forged body");
+    var drill107=new DrillGame(world.Rng,MartialDrill.Body);
+    Stacks.Register107(drill107,c);drill107.Settle(.2,"test");Assert(drill107.Score==1&&drill107.Succeeded,"107 perfect manual drill");
+    var beforeAction=Stacks.Has(c,"Never miss");Run9(game,c,17);Run9(game,c,17);Assert(Stacks.Has(c,"Never miss")==beforeAction,"107 quick toggle pair");
+    var rolls=new List<(string,double)>{("cave",1),("map_fragment",1)};
+    var tags107=c.ModFive;c.ModFive=["Event107|cave|1000"];
+    Assert(Stacks.Roll107(world.Rng,0,rolls,c)&&rolls.Count==1&&rolls[0].Item1=="cave","107 forced eligible event");c.ModFive=tags107;
+    Stacks.Rate107(c,"Contribution gain",2);int previous107=c.Contribution;c.Contribution+=10;Assert(c.Contribution==previous107+20,"107 contribution");
+    var re107=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+    Assert(re107.Player.Contribution==c.Contribution,"107 contribution retained");
+    Assert(re107.Player.BornPhysique.Name=="Celestial Body"&&re107.Player.FoundedLine?.Attributes["Luck"]==33,"107 saved custom gifts");
+    Assert(re107.Player.AscensionLines?.Length==c.AscensionLines?.Length&&re107.Player.AscensionBodies?.Length==c.AscensionBodies?.Length,"107 saved extra gifts");
+    GD.Print("PASS 107 complete ",timer107.ElapsedMilliseconds);
+    var sw107=System.Diagnostics.Stopwatch.StartNew();long alloc107=GC.GetAllocatedBytesForCurrentThread();
+    for(int z=0;z<1000;z++)Stacks.Supply107(world,c);
+    GD.Print("PERF107 1000 inactive supply passes ",sw107.Elapsed.TotalMilliseconds," ms ",GC.GetAllocatedBytesForCurrentThread()-alloc107," bytes");
+    return;
+   }
    if(which=="new106"){
     Group("Player","Cultivation");Tick("Martial Arts & Joining");
     Set("Tier106",4);Press("Apply Mortal Tier");Press("Complete Current Deed");

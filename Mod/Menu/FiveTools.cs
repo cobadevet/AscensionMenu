@@ -73,7 +73,8 @@ public sealed partial class Editor {
    foreach(var p in powers)if((bool)p.GetValue(hero))yield return Words(p.Name.Replace("Mod","").Replace("Ascension",""));
    if(hero.Body.ModBones)yield return "Bone protection";if(hero.Body.ModOrgans)yield return "Organ protection";
    if(hero.Body.AscensionShield)yield return "Damage shield";
-   foreach(var k in hero.ModFive??[])yield return k;
+   bool maintenance=false;foreach(var k in hero.ModFive??[]){if(k.StartsWith("Supply107|"))maintenance=true;else yield return k;}
+   if(maintenance)yield return "Supply maintenance";
    if(hero.ModShare>0)yield return "Avatar Qi";if(hero.ModProjection>0)yield return "Avatar realm";
    if(hero.ModProduction>1)yield return "Plot growth";
    if(hero.AscensionRate>0&&hero.AscensionRate!=1)yield return "Cultivation speed";

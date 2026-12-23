@@ -139,7 +139,7 @@ public sealed partial class Editor {
    Header(p,"COMPATIBILITY");
    string Report(){
     
-    return "Ascension Menu 1.0.6   /   Target 0.14.11 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
+    return "Ascension Menu 1.0.7   /   Target 0.14.11 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
    }
    Note(p,Report());
    ActionButton(p,"Export Diagnostics",()=>{File.WriteAllText(Path.Combine(Path.GetDirectoryName(Config),"diagnostics.txt"),Report());return "Saved diagnostics.txt beside settings.";},false);

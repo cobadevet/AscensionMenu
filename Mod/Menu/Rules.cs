@@ -32,18 +32,18 @@ public static partial class Stacks {
  public static double Harm(double n,World w,Combatant a,Combatant b)=>a.C.ModSlay?100000000:n*SixValue(b.C,"Damage taken")*Factor(a.C.ModDamage)*(a.C.ModCrit?2:1);
  public static double Guard(double n,World w,Combatant a)=>n*Factor(a.C.ModDefense);
  public static double Haste(double n,World w,Combatant a)=>n*Factor(a.C.ModSpeed);
- public static double Aim(double n,World w,Combatant a,Combatant b)=>b.C.ModDodge?0:a.C.ModSlay?1:n;
+ public static double Aim(double n,World w,Combatant a,Combatant b)=>b.C.ModDodge?0:a.C.ModSlay||Has(a.C,"Never miss")?1:n;
  public static int Cooldown(int n,Combatant a)=>a.C?.ModRecharge==true?0:n;
  public static double Sense(double n,Combatant a)=>a.C?.ModUnlimited==true&&a.MaxSense>0?a.MaxSense:n;
  public static double Ceiling(double n,Character c)=>c.ModNoLimit?100:n;
- public static double Survival(double n,Character c)=>c.ModSurvive?1:n;
+ public static double Survival(double n,Character c)=>c.ModSurvive||Has(c,"Sure Three as One")&&Defiance.Uniting(c,MajorRealm.WorldBearer)?1:n;
  public static bool Survived(Character c,bool survived)=>survived||c.ModSurvive;
- public static double BreakChance(double n,World w,Character c)=>c.ModNoNeck?1:w.PlayerId!=null&&!w.IsPlayer(c)?Math.Clamp(n*SixValue(w.Player,"NPC breakthrough"),0,1):Math.Clamp(n*SixValue(c,"Breakthrough chance"),0,1);
+ public static double BreakChance(double n,World w,Character c)=>c.ModNoNeck||Has(c,"Sure Three as One")&&Defiance.Uniting(c,MajorRealm.WorldBearer)?1:w.PlayerId!=null&&!w.IsPlayer(c)?Math.Clamp(n*SixValue(w.Player,"NPC breakthrough"),0,1):Math.Clamp(n*SixValue(c,"Breakthrough chance"),0,1);
  public static void ClearNeck(World w,Character c,CultivationState state){if(c.ModNoNeck){state.StageNeck=0;state.StageAsk=null;}}
  public static bool Quiet(Character c)=>c.ModQuiet;
  public static bool Victory(CombatSession session){
   if(session.Over)return false;
-  var winner=session.Fighters.FirstOrDefault(x=>x.C.ModWin);
+  var winner=session.Fighters.FirstOrDefault(x=>x.C.ModWin||Has(x.C,"Win simulated battles")&&Sim107(session));
   if(winner==null)return false;
   foreach(var f in session.Fighters)if(f.Side!=winner.Side)f.Surrendered=true;
   return true;

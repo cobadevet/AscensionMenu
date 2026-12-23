@@ -2,15 +2,36 @@
 
 | Ascension Sandbox for Windows x64 | Ascension Menu |
 | --- | --- |
-| 0.14.11 | [1.0.6 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.6) |
+| 0.14.11 | [1.0.7 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.7) |
 | 0.14.9 | [1.0.5 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) |
 | 0.14.8 | [1.0.2 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) |
 
 The installer requires the x64 .NET 10 Runtime. Each version checks the exact game files before patching. Keep the original files and installation records with their own version. Other builds and combinations with DLL mods are unverified.
 
+## 1.0.7 on game 0.14.11
+
+Six standalone runs in the Windows game passed 804 checks, including repeated startup and regression checks. Each run exercised a different subset.
+
+| Display | Focus | Checks passed |
+| --- | --- | ---: |
+| 1280 × 720 windowed | Layout and bulk inventory | 119 |
+| 1366 × 768 windowed | New tools, nine forge types, event selection, custom gifts and save round trips | 183 |
+| 1600 × 900 windowed | Martial paths, creation, crafting and hover help | 130 |
+| 1920 × 1080 windowed | Pill Management | 134 |
+| 2560 × 1440 windowed | Layout | 119 |
+| 2560 × 1600 fullscreen | Layout | 119 |
+
+Tested an upgrade from 1.0.6 on a separate game copy. The patch preserved the settings file, restored the original assembly hashes on removal and reproduced the tested hashes after reinstalling.
+
+The combined installation passed 136 checks at 1600 × 900 with Meridian 0.3.3, Companion 1.0.7 and Heaven Defier disabled. The loader registered the Companion and the game ran the pill regression suite.
+
+These checks do not cover every save, option combination, screen configuration or mod interaction. They are not an FPS benchmark.
+
 ## 1.0.6 on game 0.14.11
 
-Windows x64, windowed. In-game checks covered martial progression, gifts, custom materials, save round-trips and tooltip text at 1280 × 720, Pill Management at 1920 × 1080 and market tools at 1600 × 900. A combined install with Meridian 0.3.3 and Companion 1.0.6 passed the pill suite at 1600 × 900 with Heaven Defier disabled. These checks do not cover every control or display mode.
+Windows x64, windowed. In-game checks covered martial progression, gifts, custom materials, save round-trips and tooltip text at 1280 × 720, Pill Management at 1920 × 1080 and market tools at 1600 × 900. A combined install with Meridian 0.3.3 and Companion 1.0.6 passed the pill suite at 1600 × 900 with Heaven Defier disabled. The combined installation passed 136 checks at 1600 × 900 with Meridian 0.3.3, Companion 1.0.7 and Heaven Defier disabled. The loader registered the Companion and the game ran the pill regression suite.
+
+These checks do not cover every control or display mode.
 
 ## 1.0.5 on game 0.14.9
 

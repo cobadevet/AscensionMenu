@@ -41,7 +41,7 @@ public sealed partial class Editor {
   static string Caption9(Control c)=>c switch{Button b=>b.Text,Label l=>l.Text,LineEdit t=>t.PlaceholderText,_=>""};
   string Index9(string n)=>string.Join(" ",factories9[n].holder.FindChildren("*","Control",true,false).OfType<Control>().Select(Caption9));
   void Activate9(string name,string query){
-   Ensure9(name);
+   Ensure9(name);Section107(name,query);
    if(name=="Bulk Inventory")bulkRefresh9?.Invoke();
    if(name=="Teleport")routes9?.Invoke();
    if(name=="Active Cheats")Sync9();

@@ -241,6 +241,7 @@ static class Simulation {
    void Put(Instruction i)=>proc.InsertBefore(first,i);
    foreach(var a in args)Put(a<0?proc.Create(OpCodes.Ldarg_0):proc.Create(OpCodes.Ldarg,fn.Parameters[a]));
    Put(proc.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name==hook))));
+   if(mode.StartsWith("set"))Put(proc.Create(OpCodes.Starg,fn.Parameters[int.Parse(mode.Substring(3))]));
    if(mode=="seal")Put(proc.Create(OpCodes.Starg,fn.Parameters[6]));
    if(mode=="arg")Put(proc.Create(OpCodes.Starg,fn.Parameters[2]));
    if(mode=="skip"||mode=="win"){
@@ -251,6 +252,46 @@ static class Simulation {
    }
    b.OptimizeMacros();
   }
+  // Keep the game's eligibility and weighting pipeline. Change only the encounter draw.
+  {
+   var fn=T(m,"EventCatalog").Methods.Single(f=>f.Name=="MaybeTrigger");var b=fn.Body;b.SimplifyMacros();
+   var list=b.Variables.Single(v=>v.VariableType.FullName.Contains("List`1<System.ValueTuple`2<System.String,System.Double>>"));
+   var gate=b.Instructions.First(i=>i.Operand is MethodReference r&&r.Name=="Chance"&&r.DeclaringType.Name=="Rng"&&i.Next?.Next?.Operand==list);
+   var drawIL=b.GetILProcessor();drawIL.InsertBefore(gate,drawIL.Create(OpCodes.Ldloc,list));drawIL.InsertBefore(gate,drawIL.Create(OpCodes.Ldarg,fn.Parameters[1]));
+   gate.OpCode=OpCodes.Call;gate.Operand=Six("Roll107");b.OptimizeMacros();
+  }
+  foreach(string name in new[]{"Pour","Feed"}){
+   var fn=T(m,"InnerWorld").Methods.Single(f=>f.Name==name);
+   var call=fn.Body.Instructions.Single(i=>i.Operand is MethodReference r&&r.Name=="Take"&&r.DeclaringType.Name=="Inventory");
+   call.Operand=Six("Feed107");
+  }
+  Before("Character","AddDao","Insight107",[-1,1],"set1");
+  Before("Character","set_Contribution","Merit107",[-1,0],"set0");
+  Before("InnerWorld","TendYear","BeforeLand107",[0,1],"");
+  After("InnerWorld","TendYear","AfterLand107");
+  After("InnerWorld","DisasterChance","Disaster107");
+  After("Enlightenment","MonthlyChance","Inspired107");
+  After("ArtStudy","LearnMonths","Learn107");After("ArtStudy","AttuneMonths","Learn107");
+  After("TechniqueForge","CanComprehend","Understand107");
+  After("ArtCreation","Assess","Assess107");
+  After("Mimicry","StrainChance","Copy107");
+  After("ArtPractice","Gain","Train107");After("ArtPractice","BattleGain","Train107");
+  After("Masterpieces","Chance","Master107");
+  After("SectRanks","MeetsRealm","Trial107");
+  After("FactionSystem","LibraryCostFor","Exchange107");
+  After("FactionSystem","TreasuryPriceFor","Exchange107");
+  Before("CombatSession","Execute","Escape107",[-1,0,1],"win");
+  After("CombatSession","Execute","Ready107");
+  Before("CombatSession","CheckEnd","BlockFlight107",[-1],"");
+  Before("BattleEpiphany","RoundEnd","Epiphany107",[0,1,2],"");
+  Before("CombatSystem","Loot","Take107",[1,2,3],"set3");
+  After("CombatSystem","Loot","Loot107");
+  Before("Minigame","Finish","Score107",[-1,1],"set1");
+  Before("Minigame","Finish","Success107",[-1,0],"set0");
+  PrefixSix("ArtMastery","PayPrice","FreeArt107",[1],true);
+  PrefixSix("ForbiddenPrices","CannotPay","FreeArt107",[0],true);
+  PrefixSix("Karma","ChangeExact","Karma107",[1,2,3]);
+  PrefixSix("Karma","Infamy","Infamy107",[1,2,3]);
   Before("CombatSession","PlayRound","Victory",[-1],"win");
   Before("CultivationSystem","CompleteTribulation","Survived",[1,2],"arg");
   Before("World","set_Date","Calendar",[-1,0],"");

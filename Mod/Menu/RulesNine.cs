@@ -34,9 +34,9 @@ public static partial class Stacks{
   Maintain102(w,c);
   if(Has(c,"Maintain Lifespan")&&!c.ModFreezeAge)c.BirthDate=c.BirthDate.AddMonths(1);
   if(Has(c,"Care for Favorites"))Editor.Care101(w,c);
-  foreach(var rule in c.ModFive)if(rule.StartsWith("Minimum #")){
-   var parts=rule[9..].Split(" = ");if(parts.Length==2&&int.TryParse(parts[0],out int id)&&int.TryParse(parts[1],out int min)&&c.Inventory.FirstOrDefault(i=>i.Id==id&&i.Stackable&&i.Kind==ItemKind.Material) is Item item)item.Count=Math.Max(item.Count,Math.Clamp(min,1,99999));
-  }
+  Supply107(w,c);
+  if(Has(c,"Stay Saint"))foreach(var job in Enum.GetValues<Profession>())c.Skill(job).Level=100;
+  if(c.EnlightenedSince!=null&&Has(c,"Keep enlightenment"))c.EnlightenedSince=w.Date;
   if(Has(c,"Auto Repair Equipment"))foreach(var i in c.Inventory.Where(x=>x.Equippable))i.Integrity=100;
   if(Has(c,"Auto Stop Bleeding"))c.Body.Bleeding=0;
   if(Has(c,"Auto Heal")){c.Body.Heal(10000);c.Body.Blood=100;c.Body.Bleeding=0;}
@@ -107,7 +107,7 @@ public sealed partial class Editor{
    if(activeList9==null)return;
    foreach(var row in activeList9.GetChildren().OfType<Control>()){
     string key=row.GetChild<Label>(0).TooltipText;
-    int group=key.StartsWith("Lock ")||key.StartsWith("Keep age #")||key.StartsWith("Minimum #")||key.StartsWith("Auto ")||key is "Care for Favorites" or "Maintain Lifespan" or "Pause Automation"?3:key.Contains(" = ")||key.StartsWith("Gather x")||key is "Damage" or "Defense" or "Speed" or "Cultivation speed" or "Avatar Qi" or "Avatar realm" or "Plot growth"?2:1;
+    int group=key.StartsWith("Lock ")||key.StartsWith("Keep age #")||key=="Supply maintenance"||key.StartsWith("Minimum #")||key.StartsWith("Auto ")||key is "Care for Favorites" or "Maintain Lifespan" or "Pause Automation"?3:key.Contains(" = ")||key.StartsWith("Gather x")||key is "Damage" or "Defense" or "Speed" or "Cultivation speed" or "Avatar Qi" or "Avatar realm" or "Plot growth"?2:1;
     row.Visible=(!modified101.ButtonPressed||row.GetChild<Button>(1).Text=="ON")&&(kind101.Selected==0||kind101.Selected==group)&&key.Contains(filter101.Text.Trim(),StringComparison.OrdinalIgnoreCase);
    }
   }
@@ -118,9 +118,14 @@ public sealed partial class Editor{
    if(hero.Body.AscensionShield)current["Damage shield"]=v=>hero.Body.AscensionShield=v;
    if(hero.Body.ModBones)current["Bone protection"]=v=>hero.Body.ModBones=v;
    if(hero.Body.ModOrgans)current["Organ protection"]=v=>hero.Body.ModOrgans=v;
-   foreach(var key in hero.ModFive??[])current[key]=v=>{
+   var supplies=(hero.ModFive??[]).Where(t=>t.StartsWith("Supply107|")).ToArray();
+   if(supplies.Length>0)current["Supply maintenance"]=on=>{
+    var remaining=(hero.ModFive??[]).Where(t=>!t.StartsWith("Supply107|"));
+    hero.ModFive=(on?remaining.Concat(supplies):remaining).ToArray();
+   };
+   foreach(var key in (hero.ModFive??[]).Where(t=>!t.StartsWith("Supply107|")))current[key]=v=>{
     var set=(hero.ModFive??[]).ToHashSet();
-    if(v){var prefix=key.Contains(" = ")?key.Split(" = ")[0]+" = ":key.StartsWith("Gather x")?"Gather x":null;if(prefix!=null)set.RemoveWhere(x=>x.StartsWith(prefix));set.Add(key);}else set.Remove(key);
+    if(v){var prefix=key.Contains(" = ")?key.Split(" = ")[0]+" = ":key.StartsWith("Gather x")?"Gather x":null;if(key.StartsWith("Event107|"))prefix=key[..(key.LastIndexOf('|')+1)];if(prefix!=null)set.RemoveWhere(x=>x.StartsWith(prefix));set.Add(key);}else set.Remove(key);
     hero.ModFive=set.ToArray();
    };
    void Rate(string label,double val,double normal,Action<double> set){if(val>0&&val!=normal)current[label]=on=>set(on?val:normal);}
@@ -130,6 +135,8 @@ public sealed partial class Editor{
    Empty(activeList9);
    foreach(var (key,change) in switches9.OrderBy(x=>x.Key)){
     var line=Row(activeList9);var bits=key.Split(" = ");var title=bits.Length==2&&!key.StartsWith("Minimum #")&&!key.StartsWith("Lock ")&&int.TryParse(bits[1],out var scale)?bits[0]+"   ×"+(scale/100d).ToString("0.##"):key;
+    if(key.StartsWith("Event107|")){var e=key.Split('|');if(e.Length==3)title=e[1].Replace("more:","").Replace('_',' ')+" · "+(e[2]=="0"?"Never":e[2]=="1000"?"Always":"×"+e[2]);}
+    if(key=="Supply maintenance")title+=" · "+supplies.Length+" materials";
     var label=Add(line,Text(title));label.ClipText=true;label.TooltipText=key;Grow(label);
     var enabled=current.ContainsKey(key);
     var b=Add(line,Btn(enabled?"ON":"OFF",()=>{if(SaveSystem.WritingOut||world.Player!=hero)return;BeforeEdit();change(!enabled);CountFive();Refresh();Status.Text=key+(!enabled?" enabled":" disabled");Flash8();}));
@@ -160,7 +167,7 @@ public sealed partial class Editor{
    Risk(p,"Load Cheat Profile",()=>{
     if(!File.Exists(Path9()))return "Empty profile.";var pr=Read();var r=pr.Rates;
     if(r?.Length!=7||r.Any(x=>!double.IsFinite(x)||x<0||x>100000)||pr.Flags==null||pr.Tags==null||pr.Tags.Any(string.IsNullOrWhiteSpace))return "Invalid profile.";
-    bool Want(string t)=>t.StartsWith("Auto ")||t.StartsWith("Lock ")||t.StartsWith("Minimum #")||t is "Pause Automation" or "Maintain Lifespan" or "Care for Favorites"?auto101.ButtonPressed:t.Contains(" = ")||t.StartsWith("Gather x")?rates101.ButtonPressed:flags101.ButtonPressed;
+    bool Want(string t)=>t.StartsWith("Supply107|")||t.StartsWith("Auto ")||t.StartsWith("Lock ")||t.StartsWith("Minimum #")||t is "Pause Automation" or "Maintain Lifespan" or "Care for Favorites"?auto101.ButtonPressed:t.Contains(" = ")||t.StartsWith("Gather x")?rates101.ButtonPressed:flags101.ButtonPressed;
     hero.ModFive=(hero.ModFive??[]).Where(t=>t.StartsWith("Keep age #")||!Want(t)).Concat(pr.Tags.Where(t=>!t.StartsWith("Keep age #")&&Want(t))).Distinct().ToArray();
     if(flags101.ButtonPressed){foreach(var prop in powers)prop.SetValue(hero,pr.Flags.Contains(prop.Name));hero.Body.AscensionShield=pr.Shield;hero.Body.ModBones=pr.Bones;hero.Body.ModOrgans=pr.Organs;}
     if(rates101.ButtonPressed)(hero.ModDamage,hero.ModDefense,hero.ModSpeed,hero.AscensionRate,hero.ModProduction,hero.ModProjection,hero.ModShare)=(r[0],r[1],r[2],r[3],r[4],r[5],r[6]);close();return "Profile loaded.";});
