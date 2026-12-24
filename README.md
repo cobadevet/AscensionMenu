@@ -14,7 +14,7 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 [Install or update](#install-or-update) · [Controls](#controls-and-navigation) · [First edit](#your-first-edit) · [Features](#what-you-can-do) · [Screenshots](#screenshots) · [Verification](#download-verification) · [Help](#help-and-recovery)
 
-**[Android ARM64 • Mobile v1.0.7 Beta 1](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.7-beta.1)** · [Install and update](Mobile/README.md) · [VirusTotal 0/69](https://www.virustotal.com/gui/file/7cde5afdf585f4a4103fc6ed168c41c4878c6795c308097ab9f443a5e2a06fe0)
+**[Android ARM64 • Mobile v1.0.7 Beta 2](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.7-beta.2)** · [Install and update](Mobile/README.md) · [VirusTotal 0/68](https://www.virustotal.com/gui/file/80b2642afb51913f39b149fd3a4cb1a39b01d1503502016fde3e883a11c9990b)
 
 ## Meridian 1.0.7.1 Preview
 

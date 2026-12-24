@@ -60,7 +60,7 @@ public sealed class MainActivity:Activity {
   ActionButton("Get Meridian Loader 0.3.5",()=>StartActivity(new Intent(Intent.ActionView,Uri.Parse("https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.5"))));
   ActionButton("Select MeridianLoader.apk",()=>Pick(4));
 #else
-  Text("ASCENSION   /   MOBILE     •     1.0.7  BETA 1",13,"#E7BD70");
+  Text("ASCENSION   /   MOBILE     •     1.0.7  BETA 2",13,"#E7BD70");
   Text("Ascension Menu",30,"#FFF2D7");
 #endif
   Text("Ascension Sandbox 0.14.11   ·   ARM64",16,"#C6BCD4");
@@ -92,7 +92,7 @@ public sealed class MainActivity:Activity {
  }
  void OfferCompatible(string version){
   new AlertDialog.Builder(this)!.SetTitle("Get the compatible game version?")!
-   .SetMessage($"Your installed game is {version}. Ascension Menu Mobile Beta 1 needs 0.14.11 for ARM64. Download the original Android APK from itch.io, then choose it here. You can keep your existing game and saves. If itch.io only offers a newer build, check the loader releases.")!
+   .SetMessage($"Your installed game is {version}. Ascension Menu Mobile needs 0.14.11 for ARM64. Download the original Android APK from itch.io, then choose it here. You can keep your existing game and saves. If itch.io only offers a newer build, check the loader releases.")!
    .SetPositiveButton("Open itch.io",(_,_)=>StartActivity(new Intent(Intent.ActionView,Uri.Parse("https://ascensionsandbox.itch.io/ascension-sandbox"))))!
    .SetNeutralButton("Choose APK",(_,_)=>Pick(1))!.SetNegativeButton("Later",(_,_)=>{})!.Show();
  }

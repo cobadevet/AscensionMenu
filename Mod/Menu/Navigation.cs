@@ -55,6 +55,7 @@ public sealed partial class Editor {
   public int Width{get;set;}=1080;
 #if ASCENSION_MOBILE
   public int Font{get;set;}=20;
+  public bool MobileTextUpdated{get;set;}
 #else
   public int Font{get;set;}=17;
 #endif
@@ -67,12 +68,19 @@ public sealed partial class Editor {
   public string Start{get;set;}="Overview";
  }
  static string Config=>Path.Combine(OS.GetCmdlineUserArgs().Contains("--modtest")?Directory.CreateDirectory(Path.Combine(folder,"Test","v101")).FullName:folder,"settings.json");
- static Settings ReadOptions(){foreach(var path in new[]{Config,Config+".bak"})try{var raw=File.ReadAllText(path);var s=JsonSerializer.Deserialize<Settings>(raw)??new();if(!raw.Contains("\"Schema\"")){s.ShiftQuick=false;s.Modifier=0;}s.Searches??=new();s.CustomKeys??=new();s.Stars??=new();s.RecentItems??=new();s.Pins??=new();s.Marks??=new();s.People??=new();s.Routes??=new();s.Names??=new();s.Shortcuts??=new();s.Protected??=new();
+ static Settings ReadOptions(){foreach(var path in new[]{Config,Config+".bak"})try{var raw=File.ReadAllText(path);var s=JsonSerializer.Deserialize<Settings>(raw)??new();
+#if ASCENSION_MOBILE
+   if(!s.MobileTextUpdated && s.Font==17)s.Font=20;
+#endif
+   if(!raw.Contains("\"Schema\"")){s.ShiftQuick=false;s.Modifier=0;}s.Searches??=new();s.CustomKeys??=new();s.Stars??=new();s.RecentItems??=new();s.Pins??=new();s.Marks??=new();s.People??=new();s.Routes??=new();s.Names??=new();s.Shortcuts??=new();s.Protected??=new();
     s.Modifier=Math.Clamp(s.Modifier,0,7);s.Layout=Math.Clamp(s.Layout,0,3);s.Retain=Math.Clamp(s.Retain,1,30);s.Schema=2;
     s.Shortcuts=s.Shortcuts.Where(x=>x.Value>0&&x.Value<13).ToDictionary();s.CustomKeys=s.CustomKeys.Where(x=>x.Key>0&&x.Key<13&&!string.IsNullOrWhiteSpace(x.Value)).ToDictionary();return s;}catch{}return new();}
  static Settings config=ReadOptions();
  static Key MenuKey=>config.Hotkey;
  static void Store(){
+#if ASCENSION_MOBILE
+  config.MobileTextUpdated=true;
+#endif
   try{var data=JsonSerializer.Serialize(config);if(File.Exists(Config)&&File.ReadAllText(Config)==data)return;
    Atomic101(Config,data);}
   catch(Exception ex){GD.PushWarning("Settings could not be saved. "+ex.Message);}
