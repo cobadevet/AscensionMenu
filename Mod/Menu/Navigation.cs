@@ -21,6 +21,10 @@ using Attr=Cultivation.Sim.Characters.Attributes;
 namespace AscensionMenu;
 public sealed partial class Editor {
  sealed class Settings {
+#if ASCENSION_MOBILE
+  public int TouchOpacity{get;set;}=85;
+  public int TouchSize{get;set;}=68;
+#endif
   public int Quantity{get;set;}=1;public string LastItem{get;set;}="";
   public int Schema{get;set;}=2;
   public int Retain{get;set;}=10;

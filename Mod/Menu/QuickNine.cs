@@ -62,7 +62,11 @@ public sealed partial class Editor {
   }
   void Close()=>ot.GetMethod("Close").Invoke(modal,null);
   Add(r,Btn("Full Menu",()=>{Close();Callable.From(()=>{if(GodotObject.IsInstanceValid(game))ShowLive(game,c);}).CallDeferred();}));
+#if ASCENSION_MOBILE
+  Add(r,Btn("Close",Close));
+#else
   Add(r,Btn(config.ShiftQuick?"Shift+F2":"F2",Close));
+#endif
   var grid=Add(p,new GridContainer{Columns=2});var feedback=Add(p,Text("Choose actions in Settings.","94c9ba"));feedback.ClipText=true;
   var refresh=new List<Action>();
   var slots=Bindings9();int idx=0;

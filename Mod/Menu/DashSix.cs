@@ -92,6 +92,9 @@ public sealed partial class Editor {
    var strip=Row(recentPanel);foreach(var tag in recent.Reverse().Distinct().Take(5)){var bits=tag.Split('|',2);var b=Add(strip,Btn("›  "+bits[1],()=>Pinned9(tag)));Grow(b);b.ClipText=true;b.TooltipText=bits[0]+"  •  "+Hint106(bits[1]);b.SetMeta("recent10",true);}
   }
   void TrackSix(Button b,string caption){
+#if ASCENSION_MOBILE
+   b.SetMeta("mobile_action",true);
+#endif
    string Tag(){for(int i=0;i<tabs.GetTabCount();i++)if(tabs.GetTabControl(i).IsAncestorOf(b))return tabs.GetTabTitle(i)+"|"+caption;return null;}
    b.Pressed+=()=>{var tag=Tag();if(tag==null)return;recent.Enqueue(tag);if(recent.Count>20)recent.Dequeue();RefreshShortcuts();};
    b.GuiInput+=e=>{if(e is InputEventMouseButton{Pressed:true,ButtonIndex:MouseButton.Right}&&Tag() is string tag){

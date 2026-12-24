@@ -193,12 +193,22 @@ public sealed partial class Editor {
    Risk(box,"Reset Shortcuts",()=>{config.CustomKeys.Clear();config.Shortcuts.Clear();config.Hotkey=Key.Insert;config.ShiftQuick=true;Store();close();return "Reset.";});
    Risk(box,"Reset Appearance",()=>{config.X=config.Y=0;config.Layout=config.Accent=0;config.Font=17;config.Width=1080;config.Shade=75;config.Compact=false;config.Motion=true;config.QuickDim=.48f;Store();close();return "Reset.";});
    Risk(box,"Clear Pinned Actions",()=>{config.Pins.Clear();Store();RefreshShortcuts();return "Pins cleared.";});
+#if ASCENSION_MOBILE
+   Header(box,"TOUCH CONTROLS");
+   var sz=Row(box);Name(sz,"AM button size");var diameter=Num(sz,config.TouchSize,56,108);
+   var op=Row(box);Name(op,"Button opacity (%)");var opacity=Num(op,config.TouchOpacity,30,100);
+   ActionButton(box,"Apply touch settings",()=>{
+    config.TouchSize=(int)diameter.Value;config.TouchOpacity=(int)opacity.Value;Store();
+    if(game.HasMeta("mobile_fit"))game.GetMeta("mobile_fit").AsCallable().Call();
+    return "Touch settings saved.";},false);
+#else
    ActionButton(box,"Check Installed Files",()=>{
     var dir=Path.Combine(folder,"..","data_SandboxCultivation_windows_x86_64");
     foreach(var (file,stamp) in new[]{("Cultivation.Sim.dll","simulation.txt"),("SandboxCultivation.dll","installed.txt")}){
      using var stream=File.OpenRead(Path.Combine(dir,file));if(!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)),File.ReadAllText(Path.Combine(folder,stamp)).Trim(),StringComparison.OrdinalIgnoreCase))return "Changed assembly · "+file;
     }
     return "Both installed assemblies match the 0.14.11 patch records.";},false);
+#endif
    Add(box,Btn("Check for Updates",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu/releases")));
   }
  }

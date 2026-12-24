@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+ <queries><package android:name="com.ascensionsandbox.game"/><package android:name="com.ascensionsandbox.game.ascensionmenu"/></queries>
+ <application android:icon="@drawable/ascension" android:allowBackup="false" android:label="Ascension Menu Loader" android:theme="@android:style/Theme.Material.NoActionBar"/>
+</manifest>

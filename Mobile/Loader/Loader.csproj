@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<TargetFramework>net10.0-android</TargetFramework><OutputType>Exe</OutputType><SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+<ApplicationId>dev.cobadevet.ascensionloader</ApplicationId><ApplicationVersion>10701</ApplicationVersion><ApplicationDisplayVersion>1.0.7-beta.1</ApplicationDisplayVersion>
+<RuntimeIdentifier>android-arm64</RuntimeIdentifier><AndroidPackageFormats>apk</AndroidPackageFormats><RunAOTCompilation>false</RunAOTCompilation>
+<Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+</PropertyGroup>
+<ItemGroup><ProjectReference Include="../Core/Core.csproj"/><AndroidAsset Include="../Menu/bin/Release/net9.0/AscensionMenu.dll" Link="editor.bin"/><AndroidAsset Include="../Core/Meridian/LICENSE" Link="meridian.txt"/><AndroidAsset Include="../Core/CECIL-LICENSE.txt" Link="cecil.txt"/></ItemGroup>
+</Project>

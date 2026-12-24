@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>AscensionMenu</AssemblyName><Version>1.0.7-beta.1</Version><ImplicitUsings>enable</ImplicitUsings><DefineConstants>$(DefineConstants);ASCENSION_MOBILE</DefineConstants></PropertyGroup>
+<ItemGroup>
+<Compile Include="../../Mod/Menu/*.cs" Exclude="../../Mod/Menu/Boot.cs"/>
+<Reference Include="GodotSharp"><HintPath>$(GameRefs)/GodotSharp.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="Cultivation.Sim"><HintPath>$(GameRefs)/Contract.dll</HintPath><Private>false</Private></Reference>
+</ItemGroup></Project>

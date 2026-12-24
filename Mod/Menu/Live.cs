@@ -63,20 +63,35 @@ public sealed partial class Editor {
   Add(top,Text("v1.0.7","d0aa63")).AddThemeFontSizeOverride("font_size",15);
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search tools…  Ctrl+F",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
+#if ASCENSION_MOBILE
+  MobileTools(game,modal,top,navToggle:()=>{var node=modal.GetMeta("mobile_nav").As<Control>();node.Visible=!node.Visible;});
+  search.PlaceholderText="Search tools…";
+#else
   Add(top,Btn("Minimize",()=>{
    Cancel();var quick=Add(game,Btn("Ascension   [Ins]",()=>GameInput(game,new InputEventKey{Keycode=Key.Insert,Pressed=true})));quick.Name="AscensionQuick";quick.Position=new Vector2(16,65);quick.ZIndex=100;
   }));
   Add(top,Btn("Close   [Esc]",Cancel));
+#endif
   var category=Row(panel);
   var deck=Row(panel);deck.AddThemeConstantOverride("separation",14);
   var nav=Add(deck,new VBoxContainer{CustomMinimumSize=new Vector2(208,0)});
+#if ASCENSION_MOBILE
+  modal.SetMeta("mobile_nav",nav);
+#endif
   var tabs=Add(deck,new TabContainer{TabsVisible=false,CustomMinimumSize=new Vector2(0,Math.Clamp(game.GetViewportRect().Size.Y-232,405,604))});
   Grow(tabs);
   var manager=new Manager(game,c,tabs,Cancel);
   title.Modulate=new Color(Manager.Accents[Math.Clamp(config.Accent,0,3)]);
+#if ASCENSION_MOBILE
+  MobileFrame(modal,panel,tabs);
+  identity.Hide();Grow(search);
+#else
   Move8(title,panel,modal,game);
+#endif
   modal.SetMeta("history102",Callable.From<bool>(manager.HistoryKey102));modal.SetMeta("search10",search);
+#if !ASCENSION_MOBILE
   modal.Resized+=()=>{if(GodotObject.IsInstanceValid(tabs))tabs.CustomMinimumSize=new Vector2(0,Math.Clamp(game.GetViewportRect().Size.Y-232,350,604));};
+#endif
   var palette=Math.Clamp(config.Accent,0,3);
   var surface=new StyleBoxFlat{BgColor=new Color(new[]{"1d1a22","102624","2c191f","141e31"}[palette]),BorderColor=new Color(title.Modulate,.46f),BorderWidthTop=2,ContentMarginLeft=12,ContentMarginRight=12,ContentMarginTop=7,ContentMarginBottom=5};
   tabs.AddThemeStyleboxOverride("panel",surface);

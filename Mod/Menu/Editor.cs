@@ -20,7 +20,11 @@ public sealed partial class Editor {
  static readonly ConditionalWeakTable<object,Editor> screens=new();
  static readonly ConditionalWeakTable<object,Editor> lists=new();
  static readonly Element[] elements=Elements.Basic.Concat(Elements.Variant).ToArray();
+#if ASCENSION_MOBILE
+ static string folder=>MobileFolder.Value;
+#else
  static readonly string folder=Path.GetDirectoryName(typeof(Editor).Assembly.Location);
+#endif
  public sealed class Options {
   public LaunchSix Journey{get;set;}=new();
   public string[] ExtraBodies {get;set;}=[];
@@ -107,6 +111,9 @@ public sealed partial class Editor {
   var e=new Editor((Control)s);
   var box=e.Field<VBoxContainer>("buyBox");
   var button=Btn("Character Mod   /   F1",e.Open);
+#if ASCENSION_MOBILE
+  button.Text="Character Editor";button.CustomMinimumSize=new Vector2(0,56);
+#endif
   button.Shortcut=new Shortcut{Events=new Godot.Collections.Array{new InputEventKey{Keycode=Key.F1}}};
   button.Modulate=new Color("ffda89");box.AddChild(button);
   Callable.From(()=>{e.Run("FillNature");e.Test();}).CallDeferred();
