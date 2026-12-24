@@ -117,8 +117,13 @@ public sealed partial class Editor {
      b.ButtonPressed=name==n;b.Modulate=new Color(name==n?"ffdc86":config.Stars.Contains(n)?"e4bf79":"d4c8b1");
      var hit=search.Text.Length<2?null:(SearchCatalog.Terms(n)+"|"+Terms107(n)).Split('|').FirstOrDefault(t=>t.Contains(search.Text,StringComparison.OrdinalIgnoreCase));
      b.TooltipText=hit==null?PageHint106(n):"Open "+n+" and find "+hit;
+#if ASCENSION_MOBILE
+     var label=hit??(full?n:n switch{"Builds"=>"Library","Items"=>"Inventory","Active Cheats"=>"Cheats","World & Time"=>"World",_=>n});
+     b.Text=(name==n?"› ":"")+label;
+#else
      if(hit!=null){b.Text=(name==n?"  ›  ":"    ")+hit;continue;}
      b.Text=(name==n?"  ›   ":"      ")+(full?n:n switch{"Builds"=>"Library","Items"=>"Inventory","Active Cheats"=>"Cheats","World & Time"=>"World",_=>n});
+#endif
     }
     if(refs.TryGetValue(name,out var current))Callable.From(()=>{if(GodotObject.IsInstanceValid(scroll)&&current.IsVisibleInTree())scroll.EnsureControlVisible(current);}).CallDeferred();
     star.Visible=name!="Overview";star.Text=config.Stars.Contains(name)?"Unpin page":"Pin page";star.TooltipText=star.Text+" in Favorites: "+name;
@@ -164,6 +169,11 @@ public sealed partial class Editor {
      b.SetMeta("section10",sub);
     }
     Icon9(b,name);Style8(b,true);b.ClipText=true;b.CustomMinimumSize=new Vector2(0,32);refs[name]=b;
+#if ASCENSION_MOBILE
+    b.AddThemeFontSizeOverride("font_size",Math.Clamp(config.Font+1,18,21));
+    b.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+    b.CustomMinimumSize=new Vector2(0,42);
+#endif
     var aliases=name switch{
      "Automation"=>"money stones gold lock auto healing income rates multipliers xp repair", "Profiles"=>"build library presets cheats", "Active Cheats"=>"disable pause resume god mode", "Character"=>"money cash currency stats gold attributes", "Identity"=>"heal health cure restore", "Items"=>"spawn loot weapons armor give",
      "Teleport"=>"travel map move warp", "Combat"=>"invincible kill damage cheats", "Spirit Roots"=>"elements affinity",

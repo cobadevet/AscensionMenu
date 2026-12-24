@@ -2,7 +2,7 @@
   "id": "cobadevet.ascensionmenu",
   "name": "Ascension Menu",
   "assembly": "AscensionMenu.Meridian.dll",
-  "version": "1.0.7.1",
+  "version": "1.0.7.2",
   "meridian": "0.3.5",
   "author": "cobadevet",
   "description": "Ascension Menu Mobile integration for Meridian 0.3.5."

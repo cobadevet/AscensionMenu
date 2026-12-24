@@ -14,20 +14,20 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 [Install or update](#install-or-update) · [Controls](#controls-and-navigation) · [First edit](#your-first-edit) · [Features](#what-you-can-do) · [Screenshots](#screenshots) · [Verification](#download-verification) · [Help](#help-and-recovery)
 
-**[Android ARM64 • Mobile v1.0.7 Beta 2](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.7-beta.2)** · [Install and update](Mobile/README.md) · [VirusTotal 0/68](https://www.virustotal.com/gui/file/80b2642afb51913f39b149fd3a4cb1a39b01d1503502016fde3e883a11c9990b)
+**[Android ARM64 • Mobile v1.0.7 Beta 3](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.7-beta.3)** · [Install and update](Mobile/README.md) · [VirusTotal 0/69](https://www.virustotal.com/gui/file/c439bdecf450ee51a0239159216d65abebf4cae5f78a34572b26a5cd9d1a1d90)
 
-## Meridian 1.0.7.1 Preview
+## Meridian Preview · PC 1.0.7.1 and Android Bridge 1.0.7.2
 
 For Ascension Sandbox **0.14.11** and Meridian **0.3.5**. Both standalone editions remain available. [Setup, upgrades and removal](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md)
 
 | Platform | Download | VirusTotal at upload |
 | --- | --- | --- |
 | Windows x64 | [Full editor ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.7.1/AscensionMenu-Meridian-1.0.7.1.zip) | [0/68](https://www.virustotal.com/gui/file/bbf9ce16279c7c23b6a048f248d84d7ab1ebdea1aa87c7a8e5586982e323d6ea) |
-| Android ARM64 | [Bridge APK](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.7.1/AscensionMenu-Bridge-1.0.7.1.apk) | [0/69](https://www.virustotal.com/gui/file/0b7ed559df1a44491f11e1afec576f3eaab2d48fe823806489eeb676daf7cac5) |
+| Android ARM64 | [Bridge 1.0.7.2 APK](https://github.com/cobadevet/AscensionMenu/releases/download/bridge-v1.0.7.2/AscensionMenu-Bridge-1.0.7.2.apk) | [0/69](https://www.virustotal.com/gui/file/cc99eb0e1d32097175fb44521b7de9a7ca1d7cf8621e1cc8872f77549ad90051) |
 
 **PC** · Back up saves. Use a clean game copy with Heaven Defier disabled. Import the ZIP in Meridian Manager to replace Companion. The original F1 and Insert menus are included. Do not stack with standalone.
 
-**Android** · Bridge builds a separate game using the official MeridianLoader.apk and original game APK. It includes larger default control text and separate saves. Android Browse and additional mods are unsupported.
+**Android** · Bridge builds a separate game using the official MeridianLoader.apk and original game APK. Both Android editions have larger sidebar labels and taller tap targets. Rebuild and update the game copy after updating your loader. Android Browse and additional mods are unsupported.
 
 ## What's new in v1.0.7
 
@@ -216,4 +216,3 @@ f9877dd9aadc5470a626536d4ea525c8646963f29eb2bdbddd152d98cb4fcc19
 [Full guide](Mod/README.md) · [Changelog](CHANGELOG.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Back to top](#ascension-menu)
 
 *Unofficial single-player mod by cobadevet. Ascension Sandbox is required.*
-

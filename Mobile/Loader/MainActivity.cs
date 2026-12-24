@@ -55,12 +55,12 @@ public sealed class MainActivity:Activity {
   stack=new LinearLayout(this){Orientation=Orientation.Vertical};
   stack.SetPadding(Px(24),Px(44),Px(24),Px(54));scroll.AddView(stack);SetContentView(scroll);
 #if BRIDGE
-  Text("MERIDIAN BRIDGE     •     1.0.7.1 PREVIEW",14,"#E7BD70");
+  Text("MERIDIAN BRIDGE     •     1.0.7.2 PREVIEW",14,"#E7BD70");
   Text("Select MeridianLoader.apk first, then the original game APK. This builds a separate game with Meridian and Ascension Menu.",16,"#FFF2D7");
   ActionButton("Get Meridian Loader 0.3.5",()=>StartActivity(new Intent(Intent.ActionView,Uri.Parse("https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.5"))));
   ActionButton("Select MeridianLoader.apk",()=>Pick(4));
 #else
-  Text("ASCENSION   /   MOBILE     •     1.0.7  BETA 2",13,"#E7BD70");
+  Text("ASCENSION   /   MOBILE     •     1.0.7  BETA 3",13,"#E7BD70");
   Text("Ascension Menu",30,"#FFF2D7");
 #endif
   Text("Ascension Sandbox 0.14.11   ·   ARM64",16,"#C6BCD4");

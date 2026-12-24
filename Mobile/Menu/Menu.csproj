@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>AscensionMenu</AssemblyName><Version>1.0.7-beta.2</Version><ImplicitUsings>enable</ImplicitUsings><DefineConstants>$(DefineConstants);ASCENSION_MOBILE</DefineConstants></PropertyGroup>
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>AscensionMenu</AssemblyName><Version>1.0.7-beta.3</Version><ImplicitUsings>enable</ImplicitUsings><DefineConstants>$(DefineConstants);ASCENSION_MOBILE</DefineConstants></PropertyGroup>
 <ItemGroup>
 <Compile Include="../../Mod/Menu/*.cs" Exclude="../../Mod/Menu/Boot.cs"/>
 <Reference Include="GodotSharp"><HintPath>$(GameRefs)/GodotSharp.dll</HintPath><Private>false</Private></Reference>

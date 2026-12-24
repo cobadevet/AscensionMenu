@@ -1,4 +1,4 @@
-# Ascension Menu for Meridian · 1.0.7.1 Preview
+# Ascension Menu for Meridian · PC 1.0.7.1 and Android Bridge 1.0.7.2 Preview
 
 **Game 0.14.11 • Meridian 0.3.5 • Single player**
 
@@ -15,12 +15,18 @@ To turn off the editor, close the game, disable it in the Manager and repair. La
 
 ## Android ARM64
 
-**AscensionMenu-Bridge-1.0.7.1.apk** creates a separate game with Meridian and Ascension Menu. This is a dedicated integration. The stock Android loader's ZIP import does not apply our PC patcher. This build does not include Heaven Defier or import other mods.
+Android sidebar labels now use size 21 at the default control size of 20. Taller rows give you more room to tap. Long names wrap within the same column. Open **AM → System** to see Active Cheats, Profiles and Settings. If you see only Essentials, tap **All Tools** first.
+
+Update Bridge in place, reselect both APKs and install the rebuilt game over your existing Bridge copy.
+
+[AscensionMenu-Bridge-1.0.7.2.apk](https://github.com/cobadevet/AscensionMenu/releases/tag/bridge-v1.0.7.2) ([VirusTotal 0/69](https://www.virustotal.com/gui/file/cc99eb0e1d32097175fb44521b7de9a7ca1d7cf8621e1cc8872f77549ad90051)) creates a separate game with Meridian and Ascension Menu. This is a dedicated integration. The stock Android loader's ZIP import does not apply our PC patcher. This build does not include Heaven Defier or import other mods.
 
 1. Download **MeridianLoader.apk** from [Saugataga's 0.3.5 release](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.5) and the original **0.14.11 ARM64 APK** from [itch.io](https://ascensionsandbox.itch.io/ascension-sandbox). Keep both APKs. Exact file hashes are checked.
 2. Install and open **Ascension Menu Bridge**. If your installed game is older, tap Later first. Use **Select MeridianLoader.apk**, then **Choose original APK** for the game.
 3. Tap **Install game copy**. Confirm in Android. If requested, allow installs for Bridge and tap again. You can revoke the permission afterward.
 4. Launch **Ascension Sandbox (AM + Meridian)**. Use **Character Editor** during point-buy. Tap **AM** during play, hold for Quick Menu or drag to reposition. **Tabs** hides navigation. **Help** inspects controls. New profiles start with larger control text. Some desktop hints remain.
+
+Bridge 1.0.7.2 was tested over 1.0.7.1 on one ARM64 phone with an existing save. System and More labels fit in portrait. The floating Meridian button can overlap some controls on the right.
 
 Keep the Bridge installed for updates. Back up its signing key offline and keep it private. The key is unencrypted and does not contain saves. Update in place using the same key. The original game, standalone mobile game and Bridge game each have separate saves.
 
