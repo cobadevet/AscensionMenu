@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>
+<TargetFramework>net10.0-android</TargetFramework><OutputType>Exe</OutputType><SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+<ApplicationId>dev.cobadevet.ascensionbridge</ApplicationId><ApplicationVersion>10702</ApplicationVersion><ApplicationDisplayVersion>1.0.7.1</ApplicationDisplayVersion>
+<RuntimeIdentifier>android-arm64</RuntimeIdentifier><AndroidPackageFormats>apk</AndroidPackageFormats><RunAOTCompilation>false</RunAOTCompilation>
+<Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><DefineConstants>$(DefineConstants);BRIDGE</DefineConstants>
+</PropertyGroup><ItemGroup><ProjectReference Include="../../Mobile/Core/Core.csproj"/>
+<Compile Include="../../Mobile/Loader/MainActivity.cs"/>
+<AndroidAsset Include="../../Mobile/Menu/bin/Release/net9.0/AscensionMenu.dll" Link="editor.bin"/>
+<AndroidAsset Include="../../Mobile/Core/Meridian/LICENSE" Link="meridian.txt"/>
+<AndroidAsset Include="../../Mobile/Core/CECIL-LICENSE.txt" Link="cecil.txt"/>
+<AndroidAsset Include="../../Meridian/bin/Release/net9.0/AscensionMenu.Meridian.dll" Link="bridge.bin"/>
+<AndroidAsset Include="plugin/manifest.json" Link="bridge.json"/>
+<AndroidResource Include="../../Mobile/Loader/Resources/drawable/ascension.xml" Link="Resources/drawable/ascension.xml"/>
+</ItemGroup></Project>

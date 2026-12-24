@@ -1,32 +1,33 @@
-# Ascension Menu for Meridian
+# Ascension Menu for Meridian · 1.0.7.1 Preview
 
-**Community preview · Windows x64 · Ascension Sandbox 0.14.11 · Meridian 0.3.3**
+**Game 0.14.11 • Meridian 0.3.5 • Single player**
 
-Choose one setup. Back up your saves and close the game before changing installations.
+Use one installation method per game directory. The [Windows standalone](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.7) and [Android standalone](../Mobile/README.md) remain independent.
 
-### Companion only
+## Windows
 
-1. Install [Meridian Manager](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3) on a clean game copy.
-2. In Mods, choose **Install from .zip** and select **AscensionMenu-Meridian-1.0.7.zip** without extracting it.
-3. Enable **Ascension Menu Companion**, start a journey and press **Home**. Open **Ascension → Ascension Menu**.
-4. Enter a number and press **Set**. Use a separate save slot. Disabling the plugin does not undo saved edits.
+1. Close the game and back up your saves, mod settings and original game folder. Use a clean Windows x64 copy. If you previously stacked Meridian over the standalone editor, uninstall Meridian first and run the old Mod/Restore.cmd, or start in a fresh directory.
+2. Install or repair [Meridian 0.3.5](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.5). Disable Heaven Defier. Its combat changes can conflict with this editor.
+3. Use Browse or **Install from .zip** with **AscensionMenu-Meridian-1.0.7.1.zip**. Check the version before accepting an update. This replaces the Companion under the same ID. No inner ZIP or separate editor install is needed.
+4. Run Repair if prompted. Press **F1** on point-buy, **Insert** during play or **Shift + F2** for Quick Menu. You can also open the editor from Meridian's Ascension page.
 
-The native page edits seven base attributes within game limits, spirit stones, Dao heart, karma, fame and infamy. It can maximize existing root purity, master a Dao, clear the study queue and end mourning. It adds no recurring simulation job or global hotkey.
+To turn off the editor, close the game, disable it in the Manager and repair. Launching with mods skipped can leave install-time changes in place. Do not manually remove DLLs from a patched installation.
 
-### Pill Management in 1.0.7
+## Android ARM64
 
-Set stored pill toxicity to a specific whole number from 0 to 100 without changing tolerance. The bundled full editor also adds custom physique and bloodline drafts, bulk inventory tools, advanced forging and more. Use Insert to reach those tools.
+**AscensionMenu-Bridge-1.0.7.1.apk** creates a separate game with Meridian and Ascension Menu. This is a dedicated integration. The stock Android loader's ZIP import does not apply our PC patcher. This build does not include Heaven Defier or import other mods.
 
-Open **Home → Ascension → Ascension Menu → Pill Management** during a journey. The overview, **Reset Pill Tolerance** and **Purge Pill Toxicity** work with the Companion alone. The two switches share the full editor's saved rules when v1.0.7 is installed. Open the Insert menu for per-grade details.
+1. Download **MeridianLoader.apk** from [Saugataga's 0.3.5 release](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.5) and the original **0.14.11 ARM64 APK** from [itch.io](https://ascensionsandbox.itch.io/ascension-sandbox). Keep both APKs. Exact file hashes are checked.
+2. Install and open **Ascension Menu Bridge**. If your installed game is older, tap Later first. Use **Select MeridianLoader.apk**, then **Choose original APK** for the game.
+3. Tap **Install game copy**. Confirm in Android. If requested, allow installs for Bridge and tap again. You can revoke the permission afterward.
+4. Launch **Ascension Sandbox (AM + Meridian)**. Use **Character Editor** during point-buy. Tap **AM** during play, hold for Quick Menu or drag to reposition. **Tabs** hides navigation. **Help** inspects controls. New profiles start with larger control text. Some desktop hints remain.
 
+Keep the Bridge installed for updates. Back up its signing key offline and keep it private. The key is unencrypted and does not contain saves. Update in place using the same key. The original game, standalone mobile game and Bridge game each have separate saves.
 
-### Full editor with Meridian
+## Save compatibility
 
-The point-buy editor, stacked bloodlines and physiques, and full in-game menu require the separate patch included in the **inner** ZIP. Meridian cannot add the save properties that the full editor needs by loading a plugin after startup.
+The editor keeps its original game properties for standalone compatibility. On Windows, eligible settings.json and build-*.json files in the game's Mod folder are copied once to Meridian/config/cobadevet.ascensionmenu without overwriting existing files. The Meridian page also offers a snapshot of additional hero modifier properties via ModData. It is not a full save backup. Save in a separate slot before restoring modifiers. Keep original saves and their .meridian.json files together. Saving with the patch disabled can discard custom properties. Full migration of old saves, items, other characters and custom builds is not guaranteed.
 
-1. Start with a clean 0.14.11 folder. If Meridian is installed, uninstall it first while retaining mods and settings. Keep your own copies of both ZIPs outside the game folder.
-2. Open the outer ZIP and extract **AscensionMenu-1.0.7-win-x64.zip** separately. Extract that inner archive beside AscensionSandbox.exe, then run **Mod/Install.cmd** with the .NET 10 x64 Runtime installed. Skip this step if the full 1.0.7 editor is already installed on a fresh copy before Meridian.
-3. Install Meridian second. Import the outer ZIP as above. **Disable Heaven Defier before playing with the full editor.** One Hit Kill failed a combat check with both trainers loaded.
-4. Press **F1** on point-buy or **Insert** during play. The Companion page also offers **Open** for the full editor. Close other game dialogs first.
+## Credits
 
-**Removal order matters.** Uninstall Meridian first, then run **Mod/Restore.cmd**. Never run the standalone installer or restore while Meridian is installed. Turning off the Companion in the Manager only disables its page. Keep both backups until you verify restoration.
+[Saugataga](https://github.com/Saugataga/Meridian-manager) created Meridian and the APK packaging and startup code adapted here under the [MIT license](../Mobile/Core/Meridian/LICENSE). Bridge reads Meridian and Harmony from the official loader supplied by the player. [Mono.Cecil license](../Mobile/Core/CECIL-LICENSE.txt).

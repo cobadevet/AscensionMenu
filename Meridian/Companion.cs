@@ -14,9 +14,28 @@ public sealed class Companion : Mod
     {
         Ui.AddPage(Manifest.Id, "Ascension Menu", "Ascension", Build,
             "Live edits affect your next save. Keep a separate slot. Select a section below.");
-        Log.Info("Ascension Menu Companion registered.");
+        Log.Info("Ascension Menu registered.");
     }
 
+#if FULL_MERIDIAN
+    // Native properties keep standalone round trips working. Keep a separate
+    // per-character recovery snapshot when a save travels through vanilla.
+    static readonly System.Reflection.PropertyInfo[] Extras=typeof(Character).GetProperties()
+        .Where(p=>p.CanRead && p.CanWrite && (p.Name.StartsWith("Ascension",StringComparison.Ordinal)||p.Name.StartsWith("Mod",StringComparison.Ordinal)) && p.GetMethod?.DeclaringType==typeof(Character) && typeof(Character).GetField("_"+p.Name,System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)!=null).ToArray();
+    public override void OnSaving(Cultivation.Sim.Worlds.World world){
+        if(world.PlayerId==null||world.Player is not {} hero)return;
+        var bag=Data.Of(hero);
+        foreach(var prop in Extras)
+            bag.Set("hero."+prop.Name,System.Text.Json.JsonSerializer.Serialize(prop.GetValue(hero),prop.PropertyType));
+    }
+    static void Recover(){
+        if(Player is not {} hero || SaveSystem.WritingOut)return;
+        var data=ModData.For("cobadevet.ascensionmenu").Of(hero);
+        var pending=Extras.Where(p=>data.Has("hero."+p.Name)).Select(p=>(p,val:System.Text.Json.JsonSerializer.Deserialize(data.Get<string>("hero."+p.Name,"null"),p.PropertyType))).ToArray();
+        foreach(var pair in pending)pair.p.SetValue(hero,pair.val);
+        Game.RefreshScreen(); Ui.Toast(pending.Length==0?"No recovery snapshot found.":"Restored saved character modifiers. Reopen the editor.");
+    }
+#endif
     static Character? Player => Game.Player is { Alive: true } c ? c : null;
 
     static void Change(Action<Character> edit)
@@ -40,7 +59,11 @@ public sealed class Companion : Mod
         page.RequiresJourney();
         var main = page.Section("Character");
         main.Text(() => Player is { } c ? $"{c.FullName} • {c.RealmTitle} • {c.Root.Describe()}" : "Load a journey.");
-        main.Button("Full editor", "Requires the separate Ascension Menu installation. Close game dialogs first.", "Open", OpenFull);
+        main.Button("Full editor", "Open the full Ascension Menu. Close other dialogs first.", "Open", OpenFull);
+#if FULL_MERIDIAN
+        main.Button("Recover modifiers", "Replace hero modifiers with the last Meridian snapshot. Save to another slot first. Reopen the menu afterward.", "Restore", Recover);
+        main.Button("Save data", "Check which extra character values are backed up with this journey.", "Check",()=>{if(Player is {} c) Ui.Toast(Extras.Count(p=>ModData.For("cobadevet.ascensionmenu").Of(c).Has("hero."+p.Name))+" saved modifier fields");});
+#endif
         void Field(SectionBuilder section, string title, int low, int high,
             Func<Character,double> get, Action<Character,int> set)
         {

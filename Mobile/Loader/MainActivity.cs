@@ -11,9 +11,18 @@ using File=System.IO.File;
 using Path=System.IO.Path;
 
 namespace AscensionMobile;
+#if BRIDGE
+[Activity(MainLauncher=true,Exported=true,Label="Ascension Menu Bridge",ConfigurationChanges=ConfigChanges.Orientation|ConfigChanges.ScreenSize|ConfigChanges.KeyboardHidden)]
+#else
 [Activity(MainLauncher=true,Exported=true,Label="Ascension Menu Loader",ConfigurationChanges=ConfigChanges.Orientation|ConfigChanges.ScreenSize|ConfigChanges.KeyboardHidden)]
+#endif
 public sealed class MainActivity:Activity {
+#if BRIDGE
+ const string Game="com.ascensionsandbox.game", Copy=Game+".ascensionbridge";
+ byte[] Payload(string name){using var input=Assets!.Open(name);using var b=new MemoryStream();input.CopyTo(b);return b.ToArray();}
+#else
  const string Game="com.ascensionsandbox.game", Copy=Game+".ascensionmenu";
+#endif
  const string Repo="https://github.com/cobadevet/AscensionMenu";
  string Cache(string name)=>Path.Combine(CacheDir!.AbsolutePath,name);
  string KeyFile=>Path.Combine(FilesDir!.AbsolutePath,"local.pem");
@@ -45,8 +54,15 @@ public sealed class MainActivity:Activity {
   var scroll=new ScrollView(this){FillViewport=true};scroll.SetBackgroundColor(Color.ParseColor("#18141F"));
   stack=new LinearLayout(this){Orientation=Orientation.Vertical};
   stack.SetPadding(Px(24),Px(44),Px(24),Px(54));scroll.AddView(stack);SetContentView(scroll);
+#if BRIDGE
+  Text("MERIDIAN BRIDGE     •     1.0.7.1 PREVIEW",14,"#E7BD70");
+  Text("Select MeridianLoader.apk first, then the original game APK. This builds a separate game with Meridian and Ascension Menu.",16,"#FFF2D7");
+  ActionButton("Get Meridian Loader 0.3.5",()=>StartActivity(new Intent(Intent.ActionView,Uri.Parse("https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.5"))));
+  ActionButton("Select MeridianLoader.apk",()=>Pick(4));
+#else
   Text("ASCENSION   /   MOBILE     •     1.0.7  BETA 1",13,"#E7BD70");
   Text("Ascension Menu",30,"#FFF2D7");
+#endif
   Text("Ascension Sandbox 0.14.11   ·   ARM64",16,"#C6BCD4");
   summary=Text("",16,"#C6DFB5");
   state=Text("Create a separate game with its own saves. Back up your signing key before removing this loader.",15,"#E3DCEA");
@@ -91,6 +107,14 @@ public sealed class MainActivity:Activity {
   base.OnActivityResult(request,result,data);
   if(result!=Result.Ok||data?.Data is not Uri uri)return;
   try{
+#if BRIDGE
+   if(request==4){
+    using var file=ContentResolver!.OpenInputStream(uri)!;
+    var payload=new byte[6390178];file.ReadExactly(payload);
+    if(file.ReadByte()!=-1||Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(payload))!="BE7DF0A7455BA5DB5EEDE6A0BB6876DCFBA4376FBD11BFCA110D1FE896E4EE44")throw new IOException("Expected Meridian Loader 0.3.5.");
+    File.WriteAllBytes(Cache("meridian.apk"),payload);state.Text="Meridian verified. Choose your game APK.";return;
+   }
+#endif
    if(request==1){BuildGame(uri);return;}
    if(request==2){using var dst=ContentResolver!.OpenOutputStream(uri,"wt")!;using var src=File.OpenRead(KeyFile);src.CopyTo(dst);state.Text="Private key exported. Keep it offline and never share it.";return;}
    if(request!=3||File.Exists(KeyFile))return;
@@ -105,6 +129,9 @@ public sealed class MainActivity:Activity {
  }
  void SaveKey(SigningKey key){File.WriteAllText(KeyFile+".new",key.ToPem());File.Move(KeyFile+".new",KeyFile);}
  async void BuildGame(Uri? uri){
+#if BRIDGE
+  if(!File.Exists(Cache("meridian.apk"))){state.Text="Select MeridianLoader.apk first.";return;}
+#endif
   var path=input;
   if(uri==null&&path!=null&&PackageManager!.GetPackageInfo(Game,PackageInfoFlags.MetaData)?.VersionName is string v&&v!="0.14.11"){OfferCompatible(v);return;}
   if(uri==null&&path==null){state.Text="Choose the original APK first.";return;}
@@ -123,7 +150,11 @@ public sealed class MainActivity:Activity {
     using var key=File.Exists(KeyFile)?SigningKey.FromPem(File.ReadAllText(KeyFile)):SigningKey.Generate("Ascension Menu local game");
     if(!File.Exists(KeyFile))SaveKey(key);
     using var stream=Assets!.Open("editor.bin");using var bytes=new MemoryStream();stream.CopyTo(bytes);
-    ApkPatcher.Patch(new(){InputApk=path!,OutputApk=temp,Key=key,Editor=bytes.ToArray(),Progress=p=>RunOnUiThread(()=>{state.Text=p.Step;bar.Progress=(int)(100*p.Fraction);})});
+    ApkPatcher.Patch(new(){
+#if BRIDGE
+     MeridianSource=Cache("meridian.apk"),Bridge=Payload("bridge.bin"),BridgeManifest=Payload("bridge.json"),PackageSuffix=".ascensionbridge",Label="Ascension Sandbox (AM + Meridian)",
+#endif
+     InputApk=path!,OutputApk=temp,Key=key,Editor=bytes.ToArray(),Progress=p=>RunOnUiThread(()=>{state.Text=p.Step;bar.Progress=(int)(100*p.Fraction);})});
     File.Move(temp,output);
    });
    state.Text="Game copy ready. Tap Install game copy and confirm in Android.";bar.Progress=100;

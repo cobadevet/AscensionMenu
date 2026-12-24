@@ -71,10 +71,10 @@ public sealed partial class Editor {
    var space=modal.Size-new Vector2(24,40);
    if(space.X<=0||space.Y<=0)return;
    bool compact=space.X<950;
-   float width=compact?1000:Math.Clamp(space.X-50,990,1210);
+   float width=compact?900:Math.Clamp(space.X-50,990,1210);
    panel.CustomMinimumSize=new(width,0);
    float scale=Math.Min(1,space.X/(width+40));
-   tabs.CustomMinimumSize=new(0,Math.Clamp(space.Y/scale-245,415,compact?1460:840));
+   tabs.CustomMinimumSize=new(0,Math.Clamp(space.Y/scale-245,415,compact?1320:840));
    var size=frame.GetCombinedMinimumSize().Max(Vector2.One);
    frame.Size=size;
    scale=Math.Min(1,Math.Min(space.X/size.X,space.Y/size.Y));

@@ -16,15 +16,18 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 **[Android ARM64 • Mobile v1.0.7 Beta 1](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.7-beta.1)** · [Install and update](Mobile/README.md) · [VirusTotal 0/69](https://www.virustotal.com/gui/file/7cde5afdf585f4a4103fc6ed168c41c4878c6795c308097ab9f443a5e2a06fe0)
 
-## Meridian Manager users
+## Meridian 1.0.7.1 Preview
 
-**[Download Meridian Companion v1.0.7 Preview](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.7-preview/AscensionMenu-Meridian-1.0.7.zip)** · [Setup and removal order](Meridian/README.md) · [Meridian 0.3.3](https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.3)
+For Ascension Sandbox **0.14.11** and Meridian **0.3.5**. Both standalone editions remain available. [Setup, upgrades and removal](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md)
 
-**Companion only** · Import the outer ZIP with **Install from .zip**. During a journey open **Home → Ascension → Ascension Menu → Pill Management** to inspect pill effects, reset tolerance, set toxicity from 0 to 100 or purge it.
+| Platform | Download | VirusTotal at upload |
+| --- | --- | --- |
+| Windows x64 | [Full editor ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.7.1/AscensionMenu-Meridian-1.0.7.1.zip) | [0/68](https://www.virustotal.com/gui/file/bbf9ce16279c7c23b6a048f248d84d7ab1ebdea1aa87c7a8e5586982e323d6ea) |
+| Android ARM64 | [Bridge APK](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.7.1/AscensionMenu-Bridge-1.0.7.1.apk) | [0/69](https://www.virustotal.com/gui/file/0b7ed559df1a44491f11e1afec576f3eaab2d48fe823806489eeb676daf7cac5) |
 
-**With the full editor** · The included standalone v1.0.7 ZIP adds **No Pill Tolerance** and **No Pill Toxicity**. Both switches share settings with the Insert menu. Install the full editor **before** Meridian and keep Heaven Defier disabled due to a One Hit Kill conflict. Follow the [upgrade instructions](Meridian/README.md) if both are already installed.
+**PC** · Back up saves. Use a clean game copy with Heaven Defier disabled. Import the ZIP in Meridian Manager to replace Companion. The original F1 and Insert menus are included. Do not stack with standalone.
 
-[Companion release](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.7-preview) · [VirusTotal report for the outer ZIP](https://www.virustotal.com/gui/file/bcbbb66b3fee95d11bd2f880e4c39d4c57fbdb446aaa6b738be41a408e001cca) · **0 of 68** reporting vendors flagged the Companion archive at verification. Six engines did not support the archive format.
+**Android** · Bridge builds a separate game using the official MeridianLoader.apk and original game APK. It includes larger default control text and separate saves. Android Browse and additional mods are unsupported.
 
 ## What's new in v1.0.7
 
@@ -100,13 +103,13 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 **Still playing 0.14.9?** Use [v1.0.5](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) for that build.
 **Still playing 0.14.8?** Use [Ascension Menu v1.0.2](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) for that build.
 
-## Install or update
+## Install or update Windows standalone
 
 **Updating on 0.14.11?** Close the game and back up your saves and Mod folder. If Meridian is installed, uninstall it first. Merge the new Mod folder into the game directory and replace matching files. Keep Mod/Original, installed.txt, simulation.txt, settings.json, saved builds and snapshots. Run Mod/Install.cmd again.
 
 **Coming from an older game build?** Use a clean 0.14.11 folder. Leave the old game DLLs, originals and installation records in the previous directory.
 
-**Using Meridian?** Install the full editor first for F1 and Insert. Then install Meridian and import the new outer Companion ZIP. Keep Heaven Defier disabled with the full editor. See the [Companion guide](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md).
+**Using Meridian?** Follow the [dedicated guide](Meridian/README.md) before changing installations.
 
 ### Fresh installation
 

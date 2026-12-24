@@ -22,6 +22,24 @@ public sealed partial class Editor {
  static readonly Element[] elements=Elements.Basic.Concat(Elements.Variant).ToArray();
 #if ASCENSION_MOBILE
  static string folder=>MobileFolder.Value;
+#elif FULL_MERIDIAN
+ static string folder=>MeridianStorage.PathName;
+ static class MeridianStorage {
+  internal static readonly string PathName=Prepare();
+  static string Prepare(){
+   var location=Path.GetDirectoryName(typeof(Editor).Assembly.Location);
+   var game=Path.GetFullPath(Path.Combine(location,"../../.."));
+   var output=Directory.CreateDirectory(Path.Combine(game,"Meridian","config","cobadevet.ascensionmenu")).FullName;
+   var old=Path.Combine(game,"Mod");
+   if(!File.Exists(Path.Combine(output,"migration-v1"))&&Directory.Exists(old)){
+    foreach(var f in Directory.EnumerateFiles(old,"*.json").Where(x=>Path.GetFileName(x)=="settings.json"||Path.GetFileName(x).StartsWith("build-"))){
+     var dest=Path.Combine(output,Path.GetFileName(f));if(!File.Exists(dest))File.Copy(f,dest);
+    }
+    File.WriteAllText(Path.Combine(output,"migration-v1"),"Imported settings and creation presets.");
+   }
+   return output;
+  }
+ }
 #else
  static readonly string folder=Path.GetDirectoryName(typeof(Editor).Assembly.Location);
 #endif

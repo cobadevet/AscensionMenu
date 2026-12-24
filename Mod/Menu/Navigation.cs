@@ -53,7 +53,11 @@ public sealed partial class Editor {
   public bool Expanded{get;set;}
   public int Accent{get;set;}
   public int Width{get;set;}=1080;
+#if ASCENSION_MOBILE
+  public int Font{get;set;}=20;
+#else
   public int Font{get;set;}=17;
+#endif
   public HashSet<string> Pins{get;set;}=new();
   public bool Automatic{get;set;}
   public Dictionary<Key,int> Shortcuts{get;set;}=new();

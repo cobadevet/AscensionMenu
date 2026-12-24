@@ -17,6 +17,9 @@ public sealed class ApkPatchOptions
     /// <summary>Where the signed, aligned Ascension Menu APK is written.</summary>
     public required string OutputApk { get; init; }
 
+    public string? MeridianSource {get;init;}
+    public byte[]? Bridge {get;init;}
+    public byte[]? BridgeManifest {get;init;}
     public required byte[] Editor { get; init; }
     public required SigningKey Key { get; init; }
     public string PackageSuffix { get; init; } = ".ascensionmenu";
@@ -52,6 +55,23 @@ public static class ApkPatcher
         // --- The game assembly ---------------------------------------------------------------------
         Report("Patching the game code", 0.03);
         var assets = AscensionMobile.Weave.Apply(zip, info, o.Editor);
+        if(o.MeridianSource!=null){
+            using var src=File.OpenRead(o.MeridianSource);
+            if(Convert.ToHexString(SHA256.HashData(src))!="BE7DF0A7455BA5DB5EEDE6A0BB6876DCFBA4376FBD11BFCA110D1FE896E4EE44")
+                throw new InvalidDataException("Choose the official MeridianLoader.apk from release 0.3.5.");
+            src.Position=0;
+            using var payload=new System.IO.Compression.ZipArchive(src);
+            using var resolver=new ApkAssemblyResolver(zip,pub);
+            var patched=GamePatcher.PatchBytes(assets[0].Data,resolver,android:true)??throw new InvalidDataException("Already patched");
+            assets[0]=(assets[0].Target,patched);
+            foreach(var name in new[]{"Meridian.dll","0Harmony.dll"}){
+                using var input=payload.GetEntry("assets/payload/"+name)!.Open();
+                using var data=new MemoryStream();input.CopyTo(data);assets.Add(("publish/"+name,data.ToArray()));
+            }
+            const string folder="publish/Meridian/mods/cobadevet.ascensionmenu/";
+            assets.Add((folder+"AscensionMenu.Meridian.dll",o.Bridge!));
+            assets.Add((folder+"manifest.json",o.BridgeManifest!));
+        }
         // --- Entries -----------------------------------------------------------------------------
         Report("Preparing the files", 0.15);
         var kept = zip.Entries.Where(e => !SignatureFile.IsMatch(e.Name)).ToList();

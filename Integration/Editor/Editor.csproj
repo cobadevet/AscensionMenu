@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>AscensionMenu</AssemblyName><ImplicitUsings>enable</ImplicitUsings><Version>1.0.7.1</Version><DefineConstants>$(DefineConstants);FULL_MERIDIAN</DefineConstants></PropertyGroup><ItemGroup>
+<Compile Include="../../Mod/Menu/*.cs"/>
+<Reference Include="GodotSharp" HintPath="$(GameDir)/data_SandboxCultivation_windows_x86_64/GodotSharp.dll" Private="false"/>
+<Reference Include="Cultivation.Sim" HintPath="$(GameRefs)/Cultivation.Sim.dll" Private="false"/>
+</ItemGroup></Project>
