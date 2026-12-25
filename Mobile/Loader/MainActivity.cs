@@ -55,15 +55,15 @@ public sealed class MainActivity:Activity {
   stack=new LinearLayout(this){Orientation=Orientation.Vertical};
   stack.SetPadding(Px(24),Px(44),Px(24),Px(54));scroll.AddView(stack);SetContentView(scroll);
 #if BRIDGE
-  Text("MERIDIAN BRIDGE     •     1.0.7.2 PREVIEW",14,"#E7BD70");
+  Text("MERIDIAN BRIDGE     •     1.0.8 PREVIEW",14,"#E7BD70");
   Text("Select MeridianLoader.apk first, then the original game APK. This builds a separate game with Meridian and Ascension Menu.",16,"#FFF2D7");
   ActionButton("Get Meridian Loader 0.3.5",()=>StartActivity(new Intent(Intent.ActionView,Uri.Parse("https://github.com/Saugataga/Meridian-manager/releases/tag/v0.3.5"))));
   ActionButton("Select MeridianLoader.apk",()=>Pick(4));
 #else
-  Text("ASCENSION   /   MOBILE     •     1.0.7  BETA 3",13,"#E7BD70");
+  Text("ASCENSION   /   MOBILE     •     1.0.8  BETA 1",13,"#E7BD70");
   Text("Ascension Menu",30,"#FFF2D7");
 #endif
-  Text("Ascension Sandbox 0.14.11   ·   ARM64",16,"#C6BCD4");
+  Text("Ascension Sandbox 0.14.13   ·   ARM64",16,"#C6BCD4");
   summary=Text("",16,"#C6DFB5");
   state=Text("Create a separate game with its own saves. Back up your signing key before removing this loader.",15,"#E3DCEA");
   bar=new ProgressBar(this,null,Android.Resource.Attribute.ProgressBarStyleHorizontal){Max=100};stack.AddView(bar);
@@ -87,12 +87,12 @@ public sealed class MainActivity:Activity {
   var has=Installed(Copy)!=null;play.Visibility=has?ViewStates.Visible:ViewStates.Gone;
   var version=input==null?null:PackageManager!.GetPackageInfo(Game,PackageInfoFlags.MetaData)?.VersionName;
   summary.Text=(version==null?"Original game not detected":"Installed game: "+version)+(has?"   ·   Game copy installed":"");
-  if(!prompted&&version!=null&&version!="0.14.11"&&!has){prompted=true;OfferCompatible(version);}
+  if(!prompted&&version!=null&&version!="0.14.13"&&!has){prompted=true;OfferCompatible(version);}
   ShowInstall();
  }
  void OfferCompatible(string version){
   new AlertDialog.Builder(this)!.SetTitle("Get the compatible game version?")!
-   .SetMessage($"Your installed game is {version}. Ascension Menu Mobile needs 0.14.11 for ARM64. Download the original Android APK from itch.io, then choose it here. You can keep your existing game and saves. If itch.io only offers a newer build, check the loader releases.")!
+   .SetMessage($"Your installed game is {version}. Ascension Menu Mobile needs 0.14.13 for ARM64. Download the original Android APK from itch.io, then choose it here. You can keep your existing game and saves. If itch.io only offers a newer build, check the loader releases.")!
    .SetPositiveButton("Open itch.io",(_,_)=>StartActivity(new Intent(Intent.ActionView,Uri.Parse("https://ascensionsandbox.itch.io/ascension-sandbox"))))!
    .SetNeutralButton("Choose APK",(_,_)=>Pick(1))!.SetNegativeButton("Later",(_,_)=>{})!.Show();
  }
@@ -133,7 +133,7 @@ public sealed class MainActivity:Activity {
   if(!File.Exists(Cache("meridian.apk"))){state.Text="Select MeridianLoader.apk first.";return;}
 #endif
   var path=input;
-  if(uri==null&&path!=null&&PackageManager!.GetPackageInfo(Game,PackageInfoFlags.MetaData)?.VersionName is string v&&v!="0.14.11"){OfferCompatible(v);return;}
+  if(uri==null&&path!=null&&PackageManager!.GetPackageInfo(Game,PackageInfoFlags.MetaData)?.VersionName is string v&&v!="0.14.13"){OfferCompatible(v);return;}
   if(uri==null&&path==null){state.Text="Choose the original APK first.";return;}
   if(Installed(Copy)!=null&&!File.Exists(KeyFile)){state.Text="Restore your original signing key before rebuilding.";return;}
   busy=true;ShowInstall();bar.Progress=0;state.Text="Checking your copy…";
@@ -143,7 +143,7 @@ public sealed class MainActivity:Activity {
     File.Delete(output);File.Delete(temp);
     if(uri!=null){
      using var src=ContentResolver!.OpenInputStream(uri)!;using var dest=File.Create(picked);
-     var buffer=new byte[65536];int n;while((n=src.Read(buffer))>0){if(dest.Length+n>140000000)throw new IOException("Unexpected APK size.");dest.Write(buffer,0,n);}
+     var buffer=new byte[65536];int n;while((n=src.Read(buffer))>0){if(dest.Length+n>MobileGame.PackageBytes)throw new IOException("Unexpected APK size.");dest.Write(buffer,0,n);}
      path=picked;
     }
     MobileGame.Check(path!);

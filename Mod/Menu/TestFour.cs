@@ -370,6 +370,38 @@ public sealed partial class Editor {
     Press("Essentials");filter.Text="Perfect Expedition Odds";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Expeditions","search hidden tools");
     if(which=="home8"){Press("Home");Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Overview","home button");}
    }
+   if(which=="features108"){
+    Group("Powers","Art Workshop");Group("Player","Character");
+    var oldRace=c.Race;c.Race=Race.Jiaoren;c.AwayFromWater=24;
+    ShowLive(game,c);menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
+    tabs=menu.FindChildren("*","TabContainer",true,false).OfType<TabContainer>().First();
+    if(menu.FindChildren("*","Button",true,false).OfType<Button>().Any(x=>x.Text=="All Tools"))Press("All Tools");
+    Group("Player","Current Form");Press("Reset Time Away from Water");Assert(c.AwayFromWater==0,"Jiaoren water");
+    c.Race=oldRace;
+   }
+   if(which is "beast108" or "ghost108" or "artifact108" or "jiangshi108" or "features108"){
+    Group("Powers","Fusion Lab");Press("Learn Selected Fusion");
+    Assert(DaoFusion.Holds(c,DaoFusion.Of(DaoPath.Metal,DaoPath.Wood).Id),"pair fusion");
+    Group("Inventory","Gear & Helpers");Group("World","Realms & Travel");Group("People","Seats & Bonds");
+    if(which!="features108"){
+     Group("More","Other Lives");world.PendingEvent=null;
+     string form=which switch{"beast108"=>"Spirit Beast","artifact108"=>"Artifact Spirit","jiangshi108"=>"Jiangshi",_=>"Ghost"};
+     if(which=="beast108"){
+      var field=Find<LineEdit>("Form7");if(field!=null)field.Text=Beasts.Kinds.First().Name;
+     }
+     Press("Play as "+form);Press("Play as "+form);
+     var actor108=world.Player;Assert(actor108!=c&&actor108.Deeds.GetValueOrDefault("menu_return")==c.Id,"entered "+form);
+     if(actor108!=c){
+      ShowLive(game,actor108);menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
+      tabs=menu.FindChildren("*","TabContainer",true,false).OfType<TabContainer>().First();
+      if(menu.FindChildren("*","Button",true,false).OfType<Button>().Any(x=>x.Text=="All Tools"))Press("All Tools");
+      Group("Player","Current Form");if(actor108.IsBeast){Press("Grant King's Mark");Assert(actor108.KingMark,"beast mark");}
+      Group("Player","Character");Group("System","Active Cheats");Group("Inventory","Items");
+      Assert(SaveSystem.Deserialize(SaveSystem.Serialize(world)).Player.Id==actor108.Id,"form roundtrip");
+      Group("More","Other Lives");Press("Return to Previous Life");Press("Return to Previous Life");Assert(world.Player==c,"return from "+form);
+     }
+    }
+   }
    if(which=="forms"){
     Group("More","Other Lives");world.PendingEvent=null;Press("Play as Ghost");Press("Play as Ghost");
     Assert(world.Player.IsGhost&&world.Player.Deeds.GetValueOrDefault("menu_return")==c.Id,"ghost life");

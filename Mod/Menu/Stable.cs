@@ -207,7 +207,7 @@ public sealed partial class Editor {
     foreach(var (file,stamp) in new[]{("Cultivation.Sim.dll","simulation.txt"),("SandboxCultivation.dll","installed.txt")}){
      using var stream=File.OpenRead(Path.Combine(dir,file));if(!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)),File.ReadAllText(Path.Combine(folder,stamp)).Trim(),StringComparison.OrdinalIgnoreCase))return "Changed assembly · "+file;
     }
-    return "Both installed assemblies match the 0.14.11 patch records.";},false);
+    return "Both installed assemblies match the 0.14.13 patch records.";},false);
 #endif
    Add(box,Btn("Check for Updates",()=>OS.ShellOpen("https://github.com/cobadevet/AscensionMenu/releases")));
   }

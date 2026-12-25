@@ -62,6 +62,9 @@ public sealed partial class Editor {
    var kinds=Enum.GetValues<TechniqueTrait>();var trait=Pick(p,"Effect",kinds.Select(x=>Words(x)),0);
    void Fill(Technique t){if(t==null)return;title.Text=t.Name;grade.Value=t.Grade;power.Value=t.Power;cost.Value=t.QiCost;el.Selected=Array.IndexOf(els,t.Element);trait.Selected=Array.IndexOf(kinds,t.Trait);}
    var pick=Search(p,"Art7","Search world arts…",world.Techniques.Values,x=>x.Name+"   /   "+Words(x.Kind)+" #"+x.Id,Fill);
+   var weave108=Fold102(p,"Method Dao");
+   var dao108=EnumField(weave108,"Add Dao",DaoPath.Metal);
+   Risk(weave108,"Add Dao to Selected Method",()=>{var t=Require(pick());var d=dao108();return MethodDaos.CannotAdd(world,hero,t,d)??MethodDaos.Add(world,hero,t,d);});
    var clean=Check(p,"Remove forbidden cost and comprehension requirement",false);
    string Edit(Technique t){t.Name=title.Text.Trim().Length==0?t.Name:title.Text.Trim();t.Power=power.Value*mult.Value;t.QiCost=cost.Value;t.Element=els[el.Selected];t.Grade=(int)grade.Value;t.Trait=kinds[trait.Selected];t.Quality=1;if(clean.ButtonPressed){t.Forbidden=default;t.ComprehensionRequired=0;t.Heresy=false;}return t.Name+" updated.";}
    Risk(p,"Edit Original Art",()=>Edit(Require(pick())));

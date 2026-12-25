@@ -34,7 +34,10 @@ public sealed partial class Editor {
     if(hero.AvatarControl!=null||hero.HeldIn!=null||hero.InnerWorldOf!=null||world.PendingEvent!=null)return "Leave captivity or resolve pending events first.";
     var n=CharacterFactory.RollCultivator(world.Rng,world.Date,MajorRealm.QiCondensation);
     if(kind=="Ghost"){var msg=Ghosts.BeginLife(world,n,false);if(world.Player!=n)return msg;}
-    if(kind=="Jiangshi"){world.Add(n);n.LocationId=hero.LocationId;n.InUpperRealm=hero.InUpperRealm;Native7(typeof(Jiangshi),"Make",world,n,world.Rng);DynastySystem.ContinueAs(world,n);}
+    if(kind=="Jiangshi"){
+     foreach(var path in new[]{CultivationPath.Body,CultivationPath.Soul})
+      if(n.StateOf(path)==null)n.ExtraPaths.Add(new PathProgress{Path=path,State=new CultivationState{Realm=MajorRealm.QiCondensation,Stage=1}});
+     world.Add(n);n.LocationId=hero.LocationId;n.InUpperRealm=hero.InUpperRealm;Native7(typeof(Jiangshi),"Make",world,n,world.Rng);DynastySystem.ContinueAs(world,n);}
     if(kind=="Spirit Beast"){var pair=BeastPlay.Create(world.Rng,world.Date,Require(species()));n=pair.Beast;BeastPlay.Place(world,n,pair.Attack,false);}
     if(kind=="Artifact Spirit"){bool sword=vessel.Selected==0;Vessels.Begin(world,n,sword?ItemKind.Weapon:ItemKind.Armor,false,false,Element.Fire,sword?TechniqueForm.Sword:null,sword?null:GearSlot.Chest);}
     if(world.Player!=n)return "Body transition unavailable.";
@@ -43,7 +46,7 @@ public sealed partial class Editor {
    var hosts=Search(p,"GhostHost","Choose a living host…",Folk().Where(x=>!x.IsGhost&&!x.IsArtifactSpirit),Who);
    Risk(p,"Possess Host as Ghost",()=>{if(!hero.IsGhost)return "Become a ghost first.";var host=Require(hosts());var why=Ghosts.CannotPossess(world,hero,host);if(why!=null)return why;var msg=Ghosts.Possess(world,hero,host,true);close();return msg;});
    ActionButton(p,"Reconstruct Current Body",()=>{if(hero.IsGhost)return Ghosts.Reform(world,hero);if(hero.IsArtifactSpirit)return Vessels.Manifest(world,hero);Heal(hero);return "Body restored.";});
-   Risk(p,"Return to Previous Life",()=>{if(!hero.Deeds.TryGetValue("menu_return",out int id)||world.Find(id) is not Character old||!old.Alive)return "Previous character unavailable.";world.PlayerId=id;world.PendingEvent=null;close();return "Control restored.";});
+   if(hero.Deeds.TryGetValue("menu_return",out var prior108)&&world.Find(prior108) is Character {Alive:true})Risk(p,"Return to Previous Life",()=>{if(!hero.Deeds.TryGetValue("menu_return",out int id)||world.Find(id) is not Character old||!old.Alive)return "Previous character unavailable.";world.PlayerId=id;world.PendingEvent=null;close();return "Control restored.";});
   }
   void Sky7(){
    var p=Page("Heaven & Abyss");Header(p,"DEMON THRONE    /    "+(DemonThrone.Holder(world)?.FullName??"Vacant"));

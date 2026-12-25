@@ -60,7 +60,7 @@ public sealed partial class Editor {
   var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v1.0.7","d0aa63")).AddThemeFontSizeOverride("font_size",15);
+  Add(top,Text("v1.0.8","d0aa63")).AddThemeFontSizeOverride("font_size",15);
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search tools…  Ctrl+F",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
 #if ASCENSION_MOBILE
@@ -95,12 +95,13 @@ public sealed partial class Editor {
   var palette=Math.Clamp(config.Accent,0,3);
   var surface=new StyleBoxFlat{BgColor=new Color(new[]{"1d1a22","102624","2c191f","141e31"}[palette]),BorderColor=new Color(title.Modulate,.46f),BorderWidthTop=2,ContentMarginLeft=12,ContentMarginRight=12,ContentMarginTop=7,ContentMarginBottom=5};
   tabs.AddThemeStyleboxOverride("panel",surface);
+  manager.Build();manager.Pages108();
   if(c.IsBeast||c.IsGhost||c.IsArtifactSpirit){
-   manager.Limited7();manager.HeroTitle=identity;manager.Status=Add(panel,Text("Other Lives","94c9ba"));
-   manager.Navigation(category,nav,search,Add(panel,new Button{Visible=false}));
+   var bar108=Row(panel);var info108=Add(bar108,Text("Editing "+c.FullName,"94c9ba"));Grow(info108);
+   manager.HeroTitle=identity;manager.Status=info108;manager.Footer(bar108);
+   manager.Navigation(category,nav,search,Add(bar108,new Button{Visible=false}));
    type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});return;
   }
-  manager.Build();
   var summaryScroll=Add(tabs,new ScrollContainer{Name="Bonuses",HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});var summary=Add(summaryScroll,new VBoxContainer());Grow(summary);
   var blood=Add(tabs,new VBoxContainer{Name="Bloodlines"});
   var body=Add(tabs,new VBoxContainer{Name="Physiques"});
@@ -112,6 +113,7 @@ public sealed partial class Editor {
    var stat=Cultivation.Sim.Characters.Attributes.Names[n];int total=c.Attributes.Get(stat);Metric(stat+"    /    Base + extra gifts",$"{total-bonus101[n]}  +  {bonus101[n]}    =    {total}");
   }
   Metric("Primary bloodline",Bloodlines.Of(c)?.Name??"None");
+  if(GiftSets.Of(c) is {} matching108)Metric("Gift set",GiftSets.Name(matching108));
   Metric("Primary physique",c.BornPhysique.Name);
   Metric("Extra bloodlines / physiques",$"{c.AscensionLines?.Length??0} / {c.AscensionBodies?.Length??0}");
   Metric("Blood healing / travel",$"×{Bloodlines.Healing(c):0.##} / ×{Bloodlines.Travel(c):0.##}");

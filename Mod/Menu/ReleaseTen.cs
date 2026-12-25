@@ -140,9 +140,9 @@ public sealed partial class Editor {
    string Report(){
     
 #if ASCENSION_MOBILE
-    return "Ascension Menu Mobile 1.0.7 Beta 1 • Android ARM64 • Game 0.14.11\nDisplay "+DisplayServer.WindowGetSize()+" • DPI "+DisplayServer.ScreenGetDpi();
+    return "Ascension Menu Mobile 1.0.8 Beta 1 • Android ARM64 • Game 0.14.13\nDisplay "+DisplayServer.WindowGetSize()+" • DPI "+DisplayServer.ScreenGetDpi();
 #else
-    return "Ascension Menu 1.0.7   /   Target 0.14.11 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
+    return "Ascension Menu 1.0.8   /   Target 0.14.13 Windows x64\nWindow "+DisplayServer.WindowGetSize()+"   /   "+DisplayServer.WindowGetMode()+"   /   DPI "+DisplayServer.ScreenGetDpi()+"\nOriginal assemblies present "+new[]{"SandboxCultivation.dll","Cultivation.Sim.dll"}.All(f=>File.Exists(Path.Combine(folder,"Original",f)))+"   /   Settings saved "+File.Exists(Config);
 #endif
    }
    Note(p,Report());

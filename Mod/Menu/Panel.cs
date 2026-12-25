@@ -37,7 +37,7 @@ public sealed partial class Editor {
   panel.CustomMinimumSize=new Vector2(Math.Min(800,size.X-32),Math.Min(660,size.Y-28));
   panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("152327"),BorderColor=new Color("ad9058"),BorderWidthTop=2,BorderWidthBottom=2,ContentMarginLeft=22,ContentMarginRight=22,ContentMarginTop=15,ContentMarginBottom=15});
   var col=Add(panel,new VBoxContainer());col.AddThemeConstantOverride("separation",9);
-  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.7","ffda89")));Add(title,Btn("Close",Close));
+  var title=Row(col);Grow(Add(title,Text("CHARACTER MOD     /     1.0.8","ffda89")));Add(title,Btn("Close",Close));
 #if ASCENSION_MOBILE
   Add(title,Btn("Info",()=>InspectMobile(shade)));
 #endif
@@ -81,6 +81,28 @@ public sealed partial class Editor {
   var dao106=Select106("Plain bone Dao",B.BoneDao,x=>x.ToString());
   var soul106=Select106("Soul nature",B.SoulNature,x=>InbornGifts.Of(x).Name);
   var fate106=Select106("Star fate",B.Fate,x=>Fates.Of(x).Name);
+  var set108=Add(inborn,Text("","a1cbbd"));set108.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+  DaoPath[] Match108()=>GiftSets.DaosOf(bodies[body.Selected]).Intersect(GiftSets.DaosOf((SpecialEyes)Enum.GetValues<SpecialEyes>()[eyes106.Selected])).ToArray();
+  void ShowSet108(long _){
+   var d=Match108().Intersect(InbornGifts.DaosOf(Enum.GetValues<DaoBone>()[bone106.Selected],Enum.GetValues<DaoPath>()[dao106.Selected])).ToArray();
+   set108.Text=d.Length==0?"No shared Dao set":GiftSets.Name(d[0])+" · "+GiftSets.Effect(d[0]);
+  }
+  foreach(var ctrl in new[]{body,eyes106,bone106,dao106})ctrl.ItemSelected+=ShowSet108;
+  Add(inborn,Btn("Match Gift Set",()=>{
+   foreach(var eye in Enum.GetValues<SpecialEyes>())foreach(var dao in GiftSets.DaosOf(bodies[body.Selected]).Intersect(GiftSets.DaosOf(eye)))
+    foreach(var bone in Enum.GetValues<DaoBone>())if(bone!=DaoBone.None&&InbornGifts.DaosOf(bone,dao).Contains(dao)){
+     eyes106.Selected=Array.IndexOf(Enum.GetValues<SpecialEyes>(),eye);bone106.Selected=Array.IndexOf(Enum.GetValues<DaoBone>(),bone);
+     dao106.Selected=Array.IndexOf(Enum.GetValues<DaoPath>(),dao);ShowSet108(0);return;
+    }
+   set108.Text="No compatible eyes and bone for this physique.";
+  })).TooltipText="Stage eyes and a bone that share your selected physique's Dao. Apply to confirm.";
+  if(body.Selected>=0)ShowSet108(0);
+  var start108=Fold102(gifts,"Sea & New Origins");
+  var race108=Pick(start108,"Race",new[]{"Keep current","Jiaoren","Human"},0);
+  var origins108=new[]{Cultivation.Sim.Worlds.Origin.CoralChild,Cultivation.Sim.Worlds.Origin.FarIslander,Cultivation.Sim.Worlds.Origin.SoldYoung};
+  var origin108=Pick(start108,"Origin",new[]{"Keep current","Coral town child","Far islander","Sold young"},0);
+  var vow108=Check(start108,"Vow of Self Reliance",B.Vows.Contains(LifeVow.SelfReliance));
+  Add(start108,Text("Choose a matching world. Native origin rules still apply.")).AutowrapMode=TextServer.AutowrapMode.WordSmart;
   var picks106=new[]{eyes106,bone106,dao106,soul106,fate106};
   for(int k=0;k<picks106.Length;k++)picks106[k].Name="Inborn106"+k;
   var extraLines=Choose(bloodPage,lines.Select(x=>new Gift(x.Species,x.Name,Bloodlines.FullEffects(x))).ToArray(),o.ExtraLines,()=>blood.Selected>0?lines[blood.Selected-1].Species:null,"All active lines share purity. Hover for effects. All and Clear affect visible rows.");
@@ -193,6 +215,10 @@ public sealed partial class Editor {
    if(dormant.Selected>=2&&moreBodies.Contains(bodies[dormant.Selected-2].Id))throw new Exception("An active body cannot also be dormant.");
    o=new Options{Journey=journey,ExtraBodies=moreBodies,ExtraLines=moreLines,Free=free.ButtonPressed,Secrets=secrets.ButtonPressed,Bodies=unlock.ButtonPressed,Vows=vows.ButtonPressed,Traits=traits.ButtonPressed,Exact=exact.ButtonPressed,Foundation=(int)foundation.Value,Dormant=dormant.Selected==0?"":dormant.Selected==1?"-":bodies[dormant.Selected-2].Id,Custom=map};
    B.Attributes=entries.ToDictionary(x=>x.Key,x=>(int)x.Value.Value);
+   if(race108.Selected>0)B.Race=race108.Selected==1?Race.Jiaoren:Race.Human;
+   if(origin108.Selected>0)B.Origin=origins108[origin108.Selected-1];
+   if(vow108.ButtonPressed&&!B.Vows.Contains(LifeVow.SelfReliance))B.Vows.Add(LifeVow.SelfReliance);
+   if(!vow108.ButtonPressed)B.Vows.Remove(LifeVow.SelfReliance);
    B.Eyes=Enum.GetValues<SpecialEyes>()[eyes106.Selected];B.Bone=Enum.GetValues<DaoBone>()[bone106.Selected];
    B.BoneDao=Enum.GetValues<DaoPath>()[dao106.Selected];B.SoulNature=Enum.GetValues<SoulNature>()[soul106.Selected];B.Fate=Enum.GetValues<Fate>()[fate106.Selected];
    B.PhysiqueId=phy.Id;B.Bloodline=blood.Selected==0?null:lines[blood.Selected-1].Species;

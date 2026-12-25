@@ -40,9 +40,9 @@ public sealed class Companion : Mod
 
     static void Change(Action<Character> edit)
     {
-        if (Game.Version != "0.14.11" || Player is not { } c || SaveSystem.WritingOut)
+        if (Game.Version != "0.14.13" || Player is not { } c || SaveSystem.WritingOut)
         {
-            Ui.Toast("Load a living character on 0.14.11 and wait for saving to finish.");
+            Ui.Toast("Load a living character on 0.14.13 and wait for saving to finish.");
             return;
         }
         edit(c);
@@ -51,9 +51,9 @@ public sealed class Companion : Mod
 
     static void Build(PageBuilder page)
     {
-        if (Game.Version != "0.14.11")
+        if (Game.Version != "0.14.13")
         {
-            page.Section("Version check").Text(() => $"Requires 0.14.11. Detected {Game.Version}.");
+            page.Section("Version check").Text(() => $"Requires 0.14.13. Detected {Game.Version}.");
             return;
         }
         page.RequiresJourney();
@@ -113,7 +113,7 @@ public sealed class Companion : Mod
             Rule("No Pill Tolerance", "Ignore stored doses and prevent new counts.");
             Rule("No Pill Toxicity", "Block new toxins and suppress penalties while toxins decay.");
         }
-        else pills.Text(() => "Install the full v1.0.7 editor before Meridian to enable both switches.");
+        else pills.Text(() => "Install the full v1.0.8 editor before Meridian to enable both switches.");
 
         var stats = page.Section("Attributes", "Base values. The game's current caps apply.");
         foreach (var name in Cultivation.Sim.Characters.Attributes.Names)

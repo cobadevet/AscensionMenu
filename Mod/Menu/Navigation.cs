@@ -87,9 +87,9 @@ public sealed partial class Editor {
  }
  sealed partial class Manager {
   static readonly (string label,string pages)[] groups=[
-   ("Favorites",""),("Player","Overview|Character|Identity|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path|Automation"),("Powers","Spirit Flames|Dao Authority|Dao|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
-   ("Inventory","Items|Equipment|Bulk Inventory|Crafting|Skills|Technique Forge|Storage Rings|Economy"),("World","Teleport|World & Time|Events|Inner World|World Editor|Kingdoms|Abodes|Crossings|Calamities|Simulation|Heaven & Abyss|Expeditions|Rumours & Quests|Ambush & Traps|World Conquest|Story Director"),
-   ("People","NPCs|Relationships|Sects|Beasts|Dynasty|Justice|NPC Studio|Sect Empire|Immortal Sects|Beast Ranch|Assassin Guild|Bandit Empire"),("More","Gu|Puppets|Minigames|Rebirth|Other Lives|Totem & Shaman|Estate Management|Town & Business|Advanced Seclusion"),("System","Active Cheats|Profiles|Archives|Builds|Presets|Settings|Save Manager|Interface")];
+   ("Favorites",""),("Player","Overview|Current Form|Character|Identity|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path|Automation"),("Powers","Spirit Flames|Dao Authority|Dao|Fusion Lab|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
+   ("Inventory","Items|Equipment|Gear & Helpers|Bulk Inventory|Crafting|Skills|Technique Forge|Storage Rings|Economy"),("World","Teleport|Realms & Travel|World & Time|Events|Inner World|World Editor|Kingdoms|Abodes|Crossings|Calamities|Simulation|Heaven & Abyss|Expeditions|Rumours & Quests|Ambush & Traps|World Conquest|Story Director"),
+   ("People","NPCs|Relationships|Sects|Beasts|Dynasty|Seats & Bonds|Justice|NPC Studio|Sect Empire|Immortal Sects|Beast Ranch|Assassin Guild|Bandit Empire"),("More","Gu|Puppets|Minigames|Rebirth|Other Lives|Totem & Shaman|Estate Management|Town & Business|Advanced Seclusion"),("System","Active Cheats|Profiles|Archives|Builds|Presets|Settings|Save Manager|Interface")];
   public void Navigation(HBoxContainer category,VBoxContainer nav,LineEdit search,Button gifts){
    var pages=Enumerable.Range(0,tabs.GetTabCount()).ToDictionary(i=>tabs.GetTabTitle(i));
    var categories=new List<Button>();var refs=new Dictionary<string,Button>();
@@ -108,7 +108,7 @@ public sealed partial class Editor {
    var words=new Dictionary<string,string>();
    int active=1;string selected="";
    var fav=Add(homeBar,Btn("★",()=>{}));fav.TooltipText="Favorite pages";
-   var basic="Character|Cultivation|Combat|Items|Teleport|World & Time|NPCs|Active Cheats|Builds|Settings".Split('|');
+   var basic="Current Form|Character|Cultivation|Combat|Items|Teleport|World & Time|NPCs|Active Cheats|Builds|Settings".Split('|');
    fav.Pressed+=()=>{full=true;search.Text="";ChooseGroup(0);};mode.Pressed+=()=>{full=!full;config.Expanded=full;if(!OS.GetCmdlineUserArgs().Contains("--modtest"))Store();search.Text="";ChooseGroup(1,"Overview");};
    void Activate(string name){
     if(!moving&&selected!=""&&selected!=name&&search.Text.Length==0){back10.Push(selected);next10.Clear();}
@@ -175,6 +175,9 @@ public sealed partial class Editor {
     b.CustomMinimumSize=new Vector2(0,42);
 #endif
     var aliases=name switch{
+     "Current Form"=>"spirit king beast evolution ghost vessel jiangshi jiaoren blood water purity human form",
+     "Fusion Lab"=>"pair domain sky ground soul anchor law","Realms & Travel"=>"deep palace gate decay court isle great work",
+     "Seats & Bonds"=>"bounty leadership bondage wanted primary","Gear & Helpers"=>"avatar helper crafting awakening bond",
      "Automation"=>"money stones gold lock auto healing income rates multipliers xp repair", "Profiles"=>"build library presets cheats", "Active Cheats"=>"disable pause resume god mode", "Character"=>"money cash currency stats gold attributes", "Identity"=>"heal health cure restore", "Items"=>"spawn loot weapons armor give",
      "Teleport"=>"travel map move warp", "Combat"=>"invincible kill damage cheats", "Spirit Roots"=>"elements affinity",
      "NPCs"=>"people inspector character finder", "Builds"=>"undo history", "Story Director"=>"scenes events",

@@ -26,6 +26,7 @@ fp.InsertBefore(originalFit,fp.Create(OpCodes.Ldarg_0));
 fp.InsertBefore(originalFit,fp.Create(OpCodes.Call,H("AwaitCanvas")));
 fp.InsertBefore(originalFit,fp.Create(OpCodes.Brfalse,originalFit));
 fp.InsertBefore(originalFit,fp.Create(OpCodes.Ret));
+Hook("BuildBeast","AttachBeast108");
 Hook("BuildBuy","Attach",true);
 Hook("FillBuy","Refresh");
 Hook("Bought","Finish");

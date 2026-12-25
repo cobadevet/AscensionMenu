@@ -2,9 +2,9 @@
   "id": "cobadevet.ascensionmenu",
   "name": "Ascension Menu",
   "author": "cobadevet",
-  "version": "1.0.7.1",
+  "version": "1.0.8",
   "meridian": "0.3.5",
-  "description": "Full character editor and in-game tools for 0.14.11 Windows. Disable Heaven Defier.",
+  "description": "Full character editor and in-game tools for 0.14.13 Windows. Disable Heaven Defier.",
   "assembly": "AscensionMenu.Meridian.dll",
   "conflicts": [
     "meridian.heavendefier"
