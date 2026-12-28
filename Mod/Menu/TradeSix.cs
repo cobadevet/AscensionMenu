@@ -60,7 +60,7 @@ public sealed partial class Editor {
    ActionButton(p,"Escape Prison",()=>{var r=Prisons.RecordOf(world,hero);if(r==null)return "You are already free.";Free(r);return "You are free.";});
   }
   void MarketSix(){
-   var p=Page("Economy");Header(p,"TRADE & AUCTIONS");
+   var p=Page("Economy");Header(p,"TRADE & AUCTIONS");Market110(p);
    Switch(p,"Free Shopping","Free market lots and purchases in local NPC shops.");Switch(p,"Infinite Merchant Money","Refills NPC shop tills when quoting an offer.");
    Switch(p,"Always Win Bids","Rivals relent. You still need to bid and pay.");Switch(p,"No Auction Fees","Waives the consignment house cut.");
    Switch(p,"Unlock Black Market","Allows access to black market lots.");Switch(p,"Free Black Market","Waives black market lot prices.");

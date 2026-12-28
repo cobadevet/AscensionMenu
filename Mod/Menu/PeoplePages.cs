@@ -28,7 +28,7 @@ public sealed partial class Editor {
    var page=Page("Relationships");Header(page,"PERSONAL TIES");
    var fields=new VBoxContainer();
    void Fill(Character c){
-    Empty(fields);if(c==null)return;Bonds104(fields,c);
+    Empty(fields);if(c==null)return;Bonds104(fields,c);Rival110(fields,c);
     void Tie(bool enemy){
      foreach(var r in new[]{hero.RelationTo(c.Id),c.RelationTo(hero.Id)}){
       r.Flags&=~(RelationFlags.Friend|RelationFlags.Enemy|RelationFlags.Rival);
@@ -86,7 +86,7 @@ public sealed partial class Editor {
   }
   IEnumerable<Faction> Houses()=>world.Factions.Values.Where(x=>x.Active&&x.Type==FactionType.Sect);
   void Sects(){
-   var page=Page("Sects");Header(page,"SECT AUTHORITY");
+   var page=Page("Sects");Header(page,"SECT AUTHORITY");War110(page);
    var fields=new VBoxContainer();
    void Fill(Faction f){
     Empty(fields);if(f==null)return;

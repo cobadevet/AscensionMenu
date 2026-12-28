@@ -47,6 +47,25 @@ static class Simulation {
   var strength=T(m,"Bloodlines").Methods.Single(x=>x.Name=="Strength");strength.IsPublic=true;
  }
  public static void Hooks(ModuleDefinition m,ModuleDefinition helper){
+  var editor110=helper.GetType("AscensionMenu.Editor");
+  MethodReference Handler110(string name)=>m.ImportReference(editor110.Methods.Single(x=>x.Name==name));
+  void Scale110(string type,string method,string fn){
+   var target=T(m,type).Methods.Single(x=>x.Name==method);
+   target.Body.SimplifyMacros();
+   var gen=target.Body.GetILProcessor();
+   foreach(var ret in target.Body.Instructions.Where(x=>x.OpCode==OpCodes.Ret).ToArray()){
+    ret.OpCode=OpCodes.Ldarg_0;
+    var arg=gen.Create(OpCodes.Ldarg_1);gen.InsertAfter(ret,arg);
+    var call=gen.Create(OpCodes.Call,Handler110(fn));gen.InsertAfter(arg,call);gen.InsertAfter(call,gen.Create(OpCodes.Ret));
+   }
+   target.Body.OptimizeMacros();
+  }
+  Scale110("Plants","GrowthPerMonth","Growth110");
+  Scale110("PlantHunts","Scent","Scent110");
+  Scale110("PlantHunts","YearlyChance","Hunt110");
+  var hurt110=T(m,"Plants").Methods.Single(x=>x.Name=="Hurt").Body;
+  var protect110=hurt110.GetILProcessor();var first110=hurt110.Instructions.First();
+  foreach(var op in new[]{protect110.Create(OpCodes.Ldarg_0),protect110.Create(OpCodes.Ldarg_1),protect110.Create(OpCodes.Call,Handler110("Shield110")),protect110.Create(OpCodes.Brfalse,first110),protect110.Create(OpCodes.Ret)})protect110.InsertBefore(first110,op);
   var module=m.Types[0];
   var init=new MethodDefinition(".cctor",MethodAttributes.Private|MethodAttributes.Static|MethodAttributes.SpecialName|MethodAttributes.RTSpecialName,m.TypeSystem.Void);
   var previous=module.Methods.SingleOrDefault(x=>x.Name==".cctor");if(previous!=null){previous.Name="InitializeOriginal";previous.IsRuntimeSpecialName=false;previous.IsSpecialName=false;}

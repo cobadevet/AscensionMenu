@@ -41,7 +41,7 @@ public sealed partial class Editor {
     GD.Print(Read<bool>("beastMark")&&Read<int>("beastPurity")==30&&Read<int>("beastBudget")==9999?"PASS beast creation":"FAIL beast creation");}).CallDeferred();
  }
  sealed partial class Manager {
-  bool Special108=>hero.IsBeast||hero.IsGhost||hero.IsJiangshi||hero.IsArtifactSpirit||Jiaoren.Is(hero)||hero.BeastOrigin!=null;
+  bool Special108=>hero.Plant!=null||hero.IsBeast||hero.IsGhost||hero.IsJiangshi||hero.IsArtifactSpirit||Jiaoren.Is(hero)||hero.BeastOrigin!=null;
   public void Pages108(){
    if(Special108)Lazy9("Current Form",Form108);
    Lazy9("Fusion Lab",Fusion108);
@@ -61,7 +61,7 @@ public sealed partial class Editor {
   void Form108(){
    var p=Page("Current Form");Header(p,hero.FullName);
    Note(p,"Changes apply to this body. Save separately before changing form. Other Lives is under More.");
-   if(hero.IsBeast||hero.BeastOrigin!=null){
+   if(hero.Plant!=null)Garden110(p);if(hero.IsBeast||hero.BeastOrigin!=null){
     Header(p,"BEAST LINEAGE");
     Note(p,$"{hero.Species??hero.BeastOrigin} · Owner: {(hero.OwnerId is int id?world.Find(id)?.FullName??"Unknown":"Free")} · Purity {hero.BloodlinePurity:0.#}%");
     if(hero.IsBeast){

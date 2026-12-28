@@ -1,5 +1,22 @@
 # Release history
 
+## Living World · v1.1.0
+
+For Ascension Sandbox **0.14.14**. Open **All Tools** during a journey. The new sections build their controls when you expand them.
+
+| Where | What you can do |
+| --- | --- |
+| Plant creation | Use the game's herb or tree and starting location selectors. Pick your first gift or set starting herb years. Zero keeps the natural starting age. |
+| Player → Current Form | Open Growth & roots or Plant survival to edit age, fruit, feeding, root depth, soil in an existing garden, shape and recovery. Set a rebirth seed or cutting when eligible. |
+| Plant survival | Adjust growth speed, remove age slowdown, keep depth when using the menu's uproot and root actions, suppress scent, block annual hunts or prevent plant injury. These switches reset on reload. Direct felling can still kill a plant. |
+| World → World & Time | Adjust five NPC difficulty settings, load a preset and apply, or restore the values from when the section opened. |
+| Powers → Art Workshop | Select an art first. Edit method traits, purify or convert a method, change named moves, adjust a craft scripture or distribute Dao weights. Each Dao needs at least 10%. Edits affect all holders of the selected record. |
+| People → Sects | Adjust war score and weariness, negotiate terms or force a valid concession. Manage wars between peoples, influence council voters, adjust camp strength and kingdom stability or complete an active mission. |
+| People → Relationships | Select a character to manage rivals, record victories, discuss Dao and invite eligible guests. Hosting depends on the game's requirements. |
+| Inventory → Economy | Reopen annual listings worldwide, change local material quantities or add paper and ink. |
+
+Use a separate save before changing forms, politics or shared arts. **Restore.cmd** restores game files only. It cannot undo changes in a save. The editor respects native checks for human transformation, rebirth, invitations and peace terms. Game events, voting outcomes and character progression still run normally.
+
 ## 1.0.9 · Ascension Sandbox 0.14.14
 
 Updated the world entry hook and exact game checks across all four editions. The Android loaders accept the original 0.14.14 ARM64 APK.

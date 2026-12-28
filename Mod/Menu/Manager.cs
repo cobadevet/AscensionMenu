@@ -260,7 +260,7 @@ public sealed partial class Editor {
    Add(page,fields);
   }
   void WorldPage(){
-   var page=Page("World & Time");Header(page,"WORLD   /   "+world.Date);
+   var page=Page("World & Time");Header(page,"WORLD   /   "+world.Date);Edge110(page);
    var eras=Enum.GetValues<QiEra>();
    var era=Pick(page,"Qi era",eras.Select(x=>Words(x)),(int)world.QiEra);era.Name="Era";
    ActionButton(page,"Apply Qi Era",()=>{world.QiEra=eras[era.Selected];world.EraLevel=(int)world.QiEra;return $"World Qi: {world.QiEra}   /   ×{world.QiMultiplier:0.##}";});

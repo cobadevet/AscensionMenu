@@ -370,6 +370,30 @@ public sealed partial class Editor {
     Press("Essentials");filter.Text="Perfect Expedition Odds";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Expeditions","search hidden tools");
     if(which=="home8"){Press("Home");Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Overview","home button");}
    }
+   if(which=="living110"){
+    Group("World","World & Time");Tick("NPC difficulty");Set("Edge1100",125);Set("Edge1101",2);Set("Edge1102",175);Set("Edge1103",80);Set("Edge1104",50);Press("Apply NPC Difficulty");
+    Assert(world.PeopleEdge is {Cultivation:125,Paths:2,Dao:175,Design:80,Crafting:50},"110 NPC settings");
+    Group("People","Sects");Tick("War score & peace");Tick("Prevent new wars between peoples");Assert(world.NoPeopleWars,"110 people wars");Tick("Council & stability");
+    Group("Inventory","Economy");Tick("Local market stock");
+    Group("Powers","Art Workshop");Tick("Traits, moves & scriptures");
+    foreach(var tree in new[]{false,true}){
+     var mat=PlantPlay.Kinds.First(x=>(x.Kind==MaterialKind.Wood)==tree);
+     PlantPlay.Become(world,c,mat,c.LocationId);
+     ShowLive(game,c);menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
+     tabs=menu.FindChildren("*","TabContainer",true,false).OfType<TabContainer>().First();
+     if(menu.FindChildren("*","Button",true,false).OfType<Button>().Any(x=>x.Text=="All Tools"))Press("All Tools");
+     Group("Player","Current Form");Tick("Growth & roots");Tick("Plant survival");
+     Set("HerbAge110",90);Set("Fruit110",3);Press("Apply Plant Growth");Press("Max Root Depth");
+     Assert(c.Plant.Age==90&&c.Plant.Fruit==3&&PlantPlay.Depth(world,c)==5,"110 growth "+mat.Name);
+     Set("Speed110",1);var rate=Plants.GrowthPerMonth(world,c);Set("Speed110",4);
+     Assert(rate>0&&Math.Abs(Plants.GrowthPerMonth(world,c)-4*rate)<.000001,"110 multiplier");
+     Tick("Prevent plant injury");Tick("Suppress scent");Tick("Prevent annual hunts");Plants.Hurt(world,c,12);
+     Assert(c.Plant.BodyHurt==0&&PlantHunts.Scent(world,c)==0&&PlantHunts.YearlyChance(world,c)==0,"110 plant protection");
+     var loaded=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+     Assert(loaded.Player.Plant?.Age==90&&loaded.PeopleEdge?.Dao==175,"110 plant save "+mat.Name);
+    }
+    return;
+   }
    if(which=="features108"){
     Group("Inventory","Items");Tick("Custom Material Maker");
     var mt=Find<OptionButton>("MaterialType109");var hf=Find<OptionButton>("Family109");

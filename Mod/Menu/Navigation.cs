@@ -175,7 +175,7 @@ public sealed partial class Editor {
     b.CustomMinimumSize=new Vector2(0,42);
 #endif
     var aliases=name switch{
-     "Current Form"=>"spirit king beast evolution ghost vessel jiangshi jiaoren blood water purity human form",
+     "Current Form"=>"plant herb tree growth roots spirit king beast evolution ghost vessel jiangshi jiaoren blood water purity human form",
      "Fusion Lab"=>"pair domain sky ground soul anchor law","Realms & Travel"=>"deep palace gate decay court isle great work",
      "Seats & Bonds"=>"bounty leadership bondage wanted primary","Gear & Helpers"=>"avatar helper crafting awakening bond",
      "Automation"=>"money stones gold lock auto healing income rates multipliers xp repair", "Profiles"=>"build library presets cheats", "Active Cheats"=>"disable pause resume god mode", "Character"=>"money cash currency stats gold attributes", "Identity"=>"heal health cure restore", "Items"=>"spawn loot weapons armor give",

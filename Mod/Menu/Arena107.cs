@@ -48,7 +48,7 @@ public sealed partial class Editor {
    string Report(){
     var assemblies=AppDomain.CurrentDomain.GetAssemblies().Select(x=>x.GetName().Name).ToArray();
     var rows=new[]{("Breakthrough",typeof(CultivationSystem),"Advance"),("Battle resolution",typeof(CombatSession),"CheckEnd"),("Bloodlines",typeof(Bloodlines),"Recompute"),("Rare events",typeof(EventCatalog),"MaybeTrigger")};
-    return "Ascension Menu 1.0.9 · target 0.14.14\n"+string.Join("\n",rows.Select(x=>x.Item1+" · "+(x.Item2.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static).Any(m=>m.Name==x.Item3)?"present":"unavailable")))+
+    return "Ascension Menu 1.1.0 · target 0.14.14\n"+string.Join("\n",rows.Select(x=>x.Item1+" · "+(x.Item2.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static).Any(m=>m.Name==x.Item3)?"present":"unavailable")))+
      "\nMeridian · "+(assemblies.Any(n=>n?.Contains("Meridian")==true)?"loaded":"not detected")+
      "\nHeaven Defier · "+(assemblies.Any(n=>n?.Contains("HeavenDefier",StringComparison.OrdinalIgnoreCase)==true)?"disable to prevent combat conflicts":"not detected");
    }

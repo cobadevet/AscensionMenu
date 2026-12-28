@@ -1,11 +1,15 @@
-# Ascension Menu Mobile • 1.0.9 Beta 1
+# Ascension Menu Mobile • 1.1.0 Beta 1
 
 For the original Ascension Sandbox 0.14.14 ARM64 Android APK from [itch.io](https://ascensionsandbox.itch.io/ascension-sandbox). The loader builds a separate game on your phone with its own saves. It checks the exact file hash. ARM32, split packages and other versions are unsupported.
 
-1. Install the [Loader APK](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.9-beta.1).
+1. Install the [Loader APK](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.1.0-beta.1).
 2. Tap **Build from installed game** or **Choose original APK**. If versions differ, the prompt links to itch.io. Download the supported file manually. You can keep your older game installed.
 3. Tap **Install game copy** and confirm in Android. If prompted, allow installs for the loader and tap again. You can revoke that permission afterward.
 4. Open **Play Ascension Menu**. Choose **Spend the points → Character Editor** during creation. During play, tap **AM** for your editor, hold for Quick Menu or drag to reposition. Use **Tabs** to hide navigation and **Help** to inspect actions.
+
+## Living World
+
+Open **All Tools**. Use **Player → Current Form** on a plant journey, **World → World & Time** for NPC difficulty, **People → Sects** for war and politics, or **Powers → Art Workshop** for techniques. [Feature guide](../README.md)
 
 ## Material Families
 
@@ -17,7 +21,7 @@ Open **Inventory → Items → Custom Material Maker** and set **Type → Herb**
 
 Install the new loader over the existing one, choose the original **0.14.14 ARM64** APK and tap **Install game copy → Update**. Keep both apps installed.
 
-[VirusTotal 0/69](https://www.virustotal.com/gui/file/fcd69f7660f27376a6203ce6587cdaa195a369fd85aa7342a29ad5cc1422c4e1) for the loader. Five engines did not support the file type.
+[VirusTotal 0/69](https://www.virustotal.com/gui/file/1b4df313fd3149a32a341caa1fc4d07c4ca9783326711db64e623547a4ed345e) for the loader. Five engines did not support the file type.
 
 ## Updating
 
@@ -25,7 +29,7 @@ Use **Back up private key** and store the unencrypted file privately offline. Ne
 
 ## Test coverage
 
-On a Galaxy S23 Ultra, both Android editions updated over 1.0.8, loaded an existing journey and displayed the Herb Family picker. No items were added to those saves. Other phones, full save migration, key recovery and simultaneous use with Heaven Defier remain unverified.
+Both Android editions updated in place from 1.0.9 on a Galaxy S23 Ultra. Each loaded a previous journey. Both displayed the NPC difficulty editor. On Bridge the floating Meridian button can overlap the right side of the controls. No save edits were attempted. Other devices, key recovery and combinations with Heaven Defier remain unverified.
 
 ## Build
 

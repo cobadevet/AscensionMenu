@@ -2,13 +2,19 @@
 
 | Ascension Sandbox for Windows x64 | Ascension Menu |
 | --- | --- |
-| 0.14.14 | [1.0.9 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.9) |
+| 0.14.14 | [1.1.0 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.1.0) · [1.0.9 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.9) |
 | 0.14.13 | [1.0.8 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.8) |
 | 0.14.11 | [1.0.7 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.7) |
 | 0.14.9 | [1.0.5 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) |
 | 0.14.8 | [1.0.2 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) |
 
 The installer requires the x64 .NET 10 Runtime. Each version checks the exact game files before patching. Keep the original files and installation records with their own version. Other builds and combinations with DLL mods are unverified.
+
+## 1.1.0 on game 0.14.14
+
+Windows standalone passed 912 checks in seven completed runs at 1280 × 720. The first Jiangshi run timed out before assertions and passed on retry. Restore reproduced both original DLL hashes. Meridian 0.3.5 passed 395 checks in three runs with Heaven Defier disabled. Totals include repeated checks. Tests included NPC settings, growth, injury protection and save round trips for Blood Ginseng and Cloud Bamboo Wood. They did not cover every political outcome, transformation, shared art or old save.
+
+Both Android editions updated in place from 1.0.9 on a Galaxy S23 Ultra. Each loaded a previous journey. Both displayed the NPC difficulty editor. On Bridge the floating Meridian button can overlap the right side of the controls. No save edits were attempted. Other devices, key recovery and combinations with Heaven Defier remain unverified.
 
 ## 1.0.9 on game 0.14.14
 

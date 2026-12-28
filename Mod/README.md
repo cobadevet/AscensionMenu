@@ -1,8 +1,25 @@
-# Ascension Menu 1.0.9
+# Ascension Menu 1.1.0
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.14 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
-## What's new in v1.0.9
+## Living World · v1.1.0
+
+For Ascension Sandbox **0.14.14**. Open **All Tools** during a journey. The new sections build their controls when you expand them.
+
+| Where | What you can do |
+| --- | --- |
+| Plant creation | Use the game's herb or tree and starting location selectors. Pick your first gift or set starting herb years. Zero keeps the natural starting age. |
+| Player → Current Form | Open Growth & roots or Plant survival to edit age, fruit, feeding, root depth, soil in an existing garden, shape and recovery. Set a rebirth seed or cutting when eligible. |
+| Plant survival | Adjust growth speed, remove age slowdown, keep depth when using the menu's uproot and root actions, suppress scent, block annual hunts or prevent plant injury. These switches reset on reload. Direct felling can still kill a plant. |
+| World → World & Time | Adjust five NPC difficulty settings, load a preset and apply, or restore the values from when the section opened. |
+| Powers → Art Workshop | Select an art first. Edit method traits, purify or convert a method, change named moves, adjust a craft scripture or distribute Dao weights. Each Dao needs at least 10%. Edits affect all holders of the selected record. |
+| People → Sects | Adjust war score and weariness, negotiate terms or force a valid concession. Manage wars between peoples, influence council voters, adjust camp strength and kingdom stability or complete an active mission. |
+| People → Relationships | Select a character to manage rivals, record victories, discuss Dao and invite eligible guests. Hosting depends on the game's requirements. |
+| Inventory → Economy | Reopen annual listings worldwide, change local material quantities or add paper and ink. |
+
+Use a separate save before changing forms, politics or shared arts. **Restore.cmd** restores game files only. It cannot undo changes in a save. The editor respects native checks for human transformation, rebirth, invitations and peace terms. Game events, voting outcomes and character progression still run normally.
+
+## Previous features
 
 **Inventory → Items → Custom Material Maker** — choose Herb to reveal Herb Family. Pick one of 16 family names or keep Default. A family adds a suffix to automatic and custom names. It does not change effects or turn a material into a plantable seed. Other material types keep their usual names.
 
@@ -52,9 +69,9 @@ Press **Insert → All Tools** during a journey. Expand a section when you need 
 
 **Coming from an older game build?** Use a clean 0.14.14 folder. Leave the old game DLLs, originals and installation records in the previous directory.
 
-**Using Meridian?** Install the separate [Meridian ZIP](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.9) on a clean copy with Heaven Defier disabled. Do not stack this standalone installer with Meridian.
+**Using Meridian?** Install the separate [Meridian ZIP](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.1.0) on a clean copy with Heaven Defier disabled. Do not stack this standalone installer with Meridian.
 
-## 1.0.9 for Ascension Sandbox 0.14.14 (Windows x64)
+## 1.1.0 for Ascension Sandbox 0.14.14 (Windows x64)
 
 - **Insert → Inventory → Items → Custom Material Maker** combines nine aspects with a grade, element, quality, amount and optional name.
 - **Insert → Player → Cultivation → Martial Arts & Joining** covers both paths, drills, deeds, rivals, manifestations and the road to a root.
@@ -114,7 +131,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
-## Pill Management in 1.0.9
+## Pill Management in 1.1.0
 
 Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.
 
@@ -169,7 +186,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Earlier releases
 
-The following notes describe earlier versions. Use the controls above for 1.0.9.
+The following notes describe earlier versions. Use the controls above for 1.1.0.
 
 ## New in 1.0.1
 

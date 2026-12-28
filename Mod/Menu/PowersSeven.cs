@@ -62,7 +62,7 @@ public sealed partial class Editor {
    var kinds=Enum.GetValues<TechniqueTrait>();var trait=Pick(p,"Effect",kinds.Select(x=>Words(x)),0);
    void Fill(Technique t){if(t==null)return;title.Text=t.Name;grade.Value=t.Grade;power.Value=t.Power;cost.Value=t.QiCost;el.Selected=Array.IndexOf(els,t.Element);trait.Selected=Array.IndexOf(kinds,t.Trait);}
    var pick=Search(p,"Art7","Search world arts…",world.Techniques.Values,x=>x.Name+"   /   "+Words(x.Kind)+" #"+x.Id,Fill);
-   var weave108=Fold102(p,"Method Dao");
+   Art110(p,pick);var weave108=Fold102(p,"Method Dao");
    var dao108=EnumField(weave108,"Add Dao",DaoPath.Metal);
    Risk(weave108,"Add Dao to Selected Method",()=>{var t=Require(pick());var d=dao108();return MethodDaos.CannotAdd(world,hero,t,d)??MethodDaos.Add(world,hero,t,d);});
    var clean=Check(p,"Remove forbidden cost and comprehension requirement",false);

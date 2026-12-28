@@ -113,7 +113,7 @@ public sealed class Companion : Mod
             Rule("No Pill Tolerance", "Ignore stored doses and prevent new counts.");
             Rule("No Pill Toxicity", "Block new toxins and suppress penalties while toxins decay.");
         }
-        else pills.Text(() => "Install the full v1.0.9 editor before Meridian to enable both switches.");
+        else pills.Text(() => "Install the full v1.1.0 editor before Meridian to enable both switches.");
 
         var stats = page.Section("Attributes", "Base values. The game's current caps apply.");
         foreach (var name in Cultivation.Sim.Characters.Attributes.Names)

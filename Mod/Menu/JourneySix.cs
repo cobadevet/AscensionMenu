@@ -52,7 +52,7 @@ public sealed partial class Editor {
  static void PerfectSix(Character c,IEnumerable<DaoPath> paths){
   c.ModNoLimit=true;foreach(var d in paths){DaoConcepts.OpenEvery(c,d);c.SetDao(d,100);for(int i=0;i<5;i++)c.SetConcept(d,i,100);}
  }
- public static void StartSix(object screen){
+ public static void StartSix(object screen){Begin110(screen);
   if(!screens.TryGetValue(screen,out var e)||e.o.Journey is not {Enabled:true} l)return;
   var w=e.Field<World>("world");var c=w.Player;if(c==null||c.IsBeast||c!=e.Field<Character>("current"))return;
   int N(string name,int max)=>Math.Clamp(l.Numbers.GetValueOrDefault(name),0,max);
