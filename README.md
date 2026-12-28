@@ -4,9 +4,9 @@
 
 **An English-language character editor and in-game toolkit for Ascension Sandbox**
 
-![Release](https://img.shields.io/badge/Stable-v1.0.8-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.13-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
+![Release](https://img.shields.io/badge/Stable-v1.0.9-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.14-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
 
-**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.8/AscensionMenu-1.0.8-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.8) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/2937a8af1177e0fc5ac3ea73392c07824de7d10e7a4cc26e5bec76cf22862c2b)
+**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.0.9/AscensionMenu-1.0.9-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.9) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/0047b72e4446b28eafdaf6003b7ff4eeec2b4fc13fc9967a2c8d5ddd592a0d2e)
 
 </div>
 
@@ -14,24 +14,34 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 [Install or update](#install-or-update-windows-standalone) · [Controls](#controls-and-navigation) · [First edit](#your-first-edit) · [Features](#what-you-can-do) · [Screenshots](#screenshots) · [Verification](#download-verification) · [Help](#help-and-recovery)
 
-**[Android ARM64 • Mobile v1.0.8 Beta 1](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.8-beta.1)** · [Install and update](Mobile/README.md) · [VirusTotal 0/66](https://www.virustotal.com/gui/file/c9c3f3949b3827d4b82cb2f39cd227aabeb91bf2ec2979bdfe7c2198a424f0c2)
+**[Android ARM64 • Mobile v1.0.9 Beta 1](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.9-beta.1)** · [Install and update](Mobile/README.md) · [VirusTotal 0/69](https://www.virustotal.com/gui/file/fcd69f7660f27376a6203ce6587cdaa195a369fd85aa7342a29ad5cc1422c4e1)
 
-## Meridian Preview · PC 1.0.8 and Android Bridge 1.0.8
+## Meridian Preview · PC 1.0.9 and Android Bridge 1.0.9
 
-For Ascension Sandbox **0.14.13** and Meridian **0.3.5**. Both standalone editions remain available. [Setup, upgrades and removal](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md)
+For Ascension Sandbox **0.14.14** and Meridian **0.3.5**. Both standalone editions remain available. [Setup, upgrades and removal](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md)
 
 | Platform | Download | VirusTotal at upload |
 | --- | --- | --- |
-| Windows x64 | [Full editor ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.8/AscensionMenu-Meridian-1.0.8.zip) | [0/68](https://www.virustotal.com/gui/file/dec1735a2dec72dd707a74c5d1d4e59cefe12472482c1f718662644c50fee028) |
-| Android ARM64 | [Bridge 1.0.8 APK](https://github.com/cobadevet/AscensionMenu/releases/download/bridge-v1.0.8/AscensionMenu-Bridge-1.0.8.apk) | [0/69](https://www.virustotal.com/gui/file/e2f2572fa77b98f4acc2efe88a4ae364a21f80da4210fc877b4b84a1ae1ba98f) |
+| Windows x64 | [Full editor ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.0.9/AscensionMenu-Meridian-1.0.9.zip) | [0/68](https://www.virustotal.com/gui/file/273694bd7ce76c8379ae1e1ba2c18e9e62bbe6cd6ea87b22d14c6f7660879b07) |
+| Android ARM64 | [Bridge 1.0.9 APK](https://github.com/cobadevet/AscensionMenu/releases/download/bridge-v1.0.9/AscensionMenu-Bridge-1.0.9.apk) | [0/69](https://www.virustotal.com/gui/file/540e9bf9fffa235a0e95fffed0953664b3d0055b5a5b337f07212053cf1a72f7) |
 
 **PC** · Back up saves. Use a clean game copy with Heaven Defier disabled. Import the ZIP in Meridian Manager to replace Companion. The original F1 and Insert menus are included. Do not stack with standalone.
 
 **Android** · Bridge builds a separate game using the official MeridianLoader.apk and original game APK. Both Android editions have larger sidebar labels and taller tap targets. Rebuild and update the game copy after updating your loader. Android Browse and additional mods are unsupported.
 
-## What's new in v1.0.8
+## What's new in v1.0.9
 
-For Ascension Sandbox **0.14.13**. Back up saves before changing game versions. Use a clean game copy and a separate save slot. Existing 0.14.11 packages are still available on GitHub.
+**Game compatibility** — updated all four editions for the new world entry flow in Ascension Sandbox 0.14.14.
+
+### Material Families
+
+Open **Inventory → Items → Custom Material Maker** and set **Type → Herb**. Choose **Herb Family** to add a family name to your material. For example, naming a herb *Moonrise* and choosing *Moss* gives *Moonrise Moss*. Leave it on **Default** to keep the old naming rules. The family is part of the saved name. It does not change the grade or aspects, and choosing Seed does not make a plantable seed.
+
+**16 choices** · Flower, Ginseng, Grass, Heart, Kelp, Lily, Lingzhi, Lotus, Moss, Mushroom, Orchid, Peach, Pod, Root, Seed and Vine. The picker stays hidden for other material types.
+
+### Other Lives and tools carried over from 1.0.8
+
+For Ascension Sandbox **0.14.14**. Back up saves before changing game versions. Use a clean game copy and a separate save slot. Existing 0.14.11 packages are still available on GitHub.
 
 | Location | Changes |
 | --- | --- |
@@ -48,7 +58,11 @@ For Ascension Sandbox **0.14.13**. Back up saves before changing game versions. 
 
 Open **All Tools** to see every page. Current Form appears for supported special lives. Some actions require a compatible body, location or item. Native eligibility checks still apply. Reopen the menu after a form change. Save before switching characters. The editor does not convert existing worlds to multi-world saves.
 
-**Testing and limits** · Tested in isolated 0.14.13 Windows games and on one ARM64 phone. Windows checks included Beast, Ghost, Artifact Spirit and Jiangshi transitions, returning to the previous character and serializing these journeys. Not every action or old save was tested. Human-only operations may be unavailable or behave differently in special forms. Use a separate slot. This release does not support 0.14.12, arbitrary species replacement, automatic travel between saves, or editing every heavenly event. The floating Meridian button can cover controls on narrow screens.
+**Testing and limits** · Windows standalone passed 781 checks in six in-game runs at 1280 × 720, including separate journeys as a Beast, Ghost, Artifact Spirit and Jiangshi. Restoring the installation reproduced both original DLL hashes. Meridian 0.3.5 passed another 264 checks across two runs with Heaven Defier disabled. Counts include repeated checks. Flower, Moss, Pod and Seed remained distinct after a save round trip.
+
+On a Galaxy S23 Ultra, both Android editions updated over 1.0.8, loaded an existing journey and displayed the Herb Family picker. No items were added to those saves. Other phones, full save migration, key recovery and simultaneous use with Heaven Defier remain unverified.
+
+Not every action or old save was tested. Human-only operations may be unavailable or behave differently in special forms. Use a separate slot. This release does not support 0.14.12, arbitrary species replacement, automatic travel between saves, or editing every heavenly event. The floating Meridian button can cover controls on narrow screens.
 
 ## More tools
 
@@ -121,6 +135,8 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 </details>
 
+[Still on 0.14.13? Use v1.0.8](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.8).
+
 [Still on 0.14.11? Use v1.0.7](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.7).
 
 **Still playing 0.14.9?** Use [v1.0.5](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) for that build.
@@ -128,19 +144,19 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Install or update Windows standalone
 
-**Updating on 0.14.13?** Close the game and back up your saves and Mod folder. If Meridian is installed, uninstall it first. Merge the new Mod folder into the game directory and replace matching files. Keep Mod/Original, installed.txt, simulation.txt, settings.json, saved builds and snapshots. Run Mod/Install.cmd again.
+**Updating on 0.14.14?** Close the game and back up your saves and Mod folder. If Meridian is installed, uninstall it first. Merge the new Mod folder into the game directory and replace matching files. Keep Mod/Original, installed.txt, simulation.txt, settings.json, saved builds and snapshots. Run Mod/Install.cmd again.
 
-**Coming from an older game build?** Use a clean 0.14.13 folder. Leave the old game DLLs, originals and installation records in the previous directory.
+**Coming from an older game build?** Use a clean 0.14.14 folder. Leave the old game DLLs, originals and installation records in the previous directory.
 
 **Using Meridian?** Follow the [dedicated guide](Meridian/README.md) before changing installations.
 
 ### Fresh installation
 
-**Supported build** · Ascension Sandbox **0.14.13** on **Windows x64**. The installer uses the [Microsoft .NET 10 Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). No SDK is needed to play.
+**Supported build** · Ascension Sandbox **0.14.14** on **Windows x64**. The installer uses the [Microsoft .NET 10 Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). No SDK is needed to play.
 
 1. Close the game and back up your saves. If you are moving from a previous game version, keep the old game directory and its entire `Mod` folder together as a backup.
-2. Extract [Ascension Sandbox 0.14.13 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.13 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
-3. Download **AscensionMenu-1.0.8-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
+2. Extract [Ascension Sandbox 0.14.14 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.14 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
+3. Download **AscensionMenu-1.0.9-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
 4. Run `Mod/Install.cmd` and wait for **Installed** followed by a hash. Launch the game normally. When opening an older save, keep the original and save to a separate slot.
 
 ## Controls and navigation
@@ -210,7 +226,7 @@ Earlier builds are shown for navigation. Version labels and available tools may 
 
 The installer uses Mono.Cecil to patch two local game assemblies. The release contains the mod, its source, the installer and a file manifest. Game assemblies and player saves are excluded.
 
-**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/2937a8af1177e0fc5ac3ea73392c07824de7d10e7a4cc26e5bec76cf22862c2b)** · At the time of verification, **0 of 67** reporting vendors flagged the standalone ZIP. See the attached JSON for unsupported engines and incomplete results. Results can change. Extracted files have separate hashes.
+**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/0047b72e4446b28eafdaf6003b7ff4eeec2b4fc13fc9967a2c8d5ddd592a0d2e)** · At the time of verification, **0 of 66** reporting vendors flagged the standalone ZIP. See the attached JSON for unsupported engines and incomplete results. Results can change. Extracted files have separate hashes.
 
 <details>
 <summary><strong>Compare your ZIP with the scanned file</strong></summary>
@@ -218,13 +234,13 @@ The installer uses Mono.Cecil to patch two local game assemblies. The release co
 Run this command in PowerShell from your download folder.
 
 ```powershell
-Get-FileHash .\AscensionMenu-1.0.8-win-x64.zip -Algorithm SHA256
+Get-FileHash .\AscensionMenu-1.0.9-win-x64.zip -Algorithm SHA256
 ```
 
 Expected SHA-256
 
 ```text
-2937a8af1177e0fc5ac3ea73392c07824de7d10e7a4cc26e5bec76cf22862c2b
+0047b72e4446b28eafdaf6003b7ff4eeec2b4fc13fc9967a2c8d5ddd592a0d2e
 ```
 
 </details>

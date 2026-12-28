@@ -16,5 +16,14 @@ if(args.Length==2){
  return;
 }
 using var key=SigningKey.Generate("Ascension QA");
+if(args.Length==6){
+ Console.WriteLine(ApkPatcher.Patch(new(){InputApk=args[0],OutputApk=args[2],Editor=File.ReadAllBytes(args[1]),Key=key,
+ MeridianSource=args[3],Bridge=File.ReadAllBytes(args[4]),BridgeManifest=File.ReadAllBytes(args[5]),
+ PackageSuffix=".ascensionbridge",Label="Ascension Sandbox (AM + Meridian)"}));
+ var result=ApkInfo.Read(args[2]);
+ if(!result.HasMeridian||result.Package!=info.Package+".ascensionbridge"||result.VersionCode!=info.VersionCode)throw new InvalidDataException("Bridge metadata mismatch");
+ Console.WriteLine(result);
+ return;
+}
 Console.WriteLine(ApkPatcher.Patch(new(){InputApk=args[0],OutputApk=args[2],Editor=File.ReadAllBytes(args[1]),Key=key}));
 Console.WriteLine(ApkInfo.Read(args[2]));

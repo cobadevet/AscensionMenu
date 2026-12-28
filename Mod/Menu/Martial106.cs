@@ -9,7 +9,17 @@ public sealed partial class Editor {
  sealed partial class Manager {
   void Materials106(Node page){
    More104(page,"Custom Material Maker",p=>{
-    var kind=EnumField(p,"Type",MaterialKind.Ore);
+    var kinds=Enum.GetValues<MaterialKind>();
+    var type=Pick(p,"Type",kinds.Select(k=>Words(k)),Array.IndexOf(kinds,MaterialKind.Ore));
+    type.Name="MaterialType109";
+    MaterialKind kind()=>kinds[type.Selected];
+    string[] families=["Default","Flower","Ginseng","Grass","Heart","Kelp","Lily","Lingzhi","Lotus","Moss","Mushroom","Orchid","Peach","Pod","Root","Seed","Vine"];
+    var family=Pick(p,"Herb Family",families,0);
+    family.Name="Family109";
+    family.TooltipText="Adds the herb family to the material name. Seed is a herb name, not a plantable seed. Aspects and grade are unchanged.";
+    var familyRow=(Control)family.GetParent();
+    familyRow.Visible=false;
+    type.ItemSelected+=_=>familyRow.Visible=kind()==MaterialKind.Herb;
     var element=EnumField(p,"Element",Element.Metal);
     var grade=Pick(p,"Grade",Enumerable.Range(1,Item.TopGrade).Select(Item.GradeName),0);
     grade.Name="Grade106";
@@ -22,7 +32,9 @@ public sealed partial class Editor {
     MaterialDef Draft(){
      var aspects=values.Where(x=>x.Value.Value>0).ToDictionary(x=>x.Key,x=>(int)x.Value.Value);
      var title=name.Text.Trim();
-     if(title.Length==0)title=$"{element()} {aspects.OrderByDescending(k=>k.Value).FirstOrDefault().Key} {kind()}";
+     var suffix=kind()==MaterialKind.Herb&&family.Selected>0?families[family.Selected]:null;
+     if(title.Length==0)title=$"{element()} {aspects.OrderByDescending(k=>k.Value).FirstOrDefault().Key} {suffix??kind().ToString()}";
+     else if(suffix!=null&&!title.Equals(suffix,StringComparison.OrdinalIgnoreCase)&&!title.EndsWith(" "+suffix,StringComparison.OrdinalIgnoreCase))title+=" "+suffix;
      return new MaterialDef{Name=title,Grade=grade.Selected+1,Kind=kind(),Element=element(),Aspects=aspects};
     }
     void Draw(){var m=Draft();preview.Text=m.Aspects.Count==0?"Choose at least one aspect.":m.GradedName+"   •   "+m.AspectSummary;}

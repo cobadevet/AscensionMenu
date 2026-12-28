@@ -24,11 +24,11 @@ public static partial class Weave {
  }
 }
 public static class MobileGame {
- public const long PackageBytes=149607861;
- public const string Digest="2DF0AB21929E905A6ABB5C5791A7BD3A973D8D93F77EAA8BA6FF5DF3CDECC8A9";
+ public const long PackageBytes=149981937;
+ public const string Digest="B5DC84CEC89AB3DE82099B2D904BFD969EAA51B5D6B1739F126E24C7E32C9226";
  public static ApkInfo Check(string path){
   using var input=File.OpenRead(path);
-  if(Convert.ToHexString(SHA256.HashData(input))!=Digest)throw new InvalidDataException("Choose the original 0.14.13 ARM64 APK from itch.io. This file is a different build.");
+  if(Convert.ToHexString(SHA256.HashData(input))!=Digest)throw new InvalidDataException("Choose the original 0.14.14 ARM64 APK from itch.io. This file is a different build.");
   return ApkInfo.Read(path);
  }
 }

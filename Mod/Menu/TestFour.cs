@@ -371,6 +371,21 @@ public sealed partial class Editor {
     if(which=="home8"){Press("Home");Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Overview","home button");}
    }
    if(which=="features108"){
+    Group("Inventory","Items");Tick("Custom Material Maker");
+    var mt=Find<OptionButton>("MaterialType109");var hf=Find<OptionButton>("Family109");
+    Assert(!((Control)hf.GetParent()).Visible,"109 hidden for ore");
+    mt.Selected=Array.IndexOf(Enum.GetValues<MaterialKind>(),MaterialKind.Herb);
+    mt.EmitSignal(OptionButton.SignalName.ItemSelected,mt.Selected);
+    Assert(((Control)hf.GetParent()).Visible&&hf.ItemCount==17,"109 herb families");
+    Set("Aspect106"+Enum.GetValues<Aspect>()[0],5);
+    Find<LineEdit>("Name106").Text="Moonrise";
+    foreach(var ix in new[]{1,9,13,15}){
+     hf.Selected=ix;Press("Create Material");
+     var title="Moonrise "+hf.GetItemText(ix);
+     Assert(c.Inventory.Any(i=>i.Name.Contains(title)),"109 created "+title);
+    }
+    var familySave=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+    Assert(familySave.FixedStrains.Values.Count(m=>m.Kind==MaterialKind.Herb&&m.Name.StartsWith("Moonrise "))==4,"109 four herb families survive reload");
     Group("Powers","Art Workshop");Group("Player","Character");
     var oldRace=c.Race;c.Race=Race.Jiaoren;c.AwayFromWater=24;
     ShowLive(game,c);menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);

@@ -1,5 +1,15 @@
 # Release history
 
+## 1.0.9 · Ascension Sandbox 0.14.14
+
+Updated the world entry hook and exact game checks across all four editions. The Android loaders accept the original 0.14.14 ARM64 APK.
+
+Open **Inventory → Items → Custom Material Maker** and set **Type → Herb**. Choose **Herb Family** to add a family name to your material. For example, naming a herb *Moonrise* and choosing *Moss* gives *Moonrise Moss*. Leave it on **Default** to keep the old naming rules. The family is part of the saved name. It does not change the grade or aspects, and choosing Seed does not make a plantable seed.
+
+## 1.0.8 · Ascension Sandbox 0.14.13
+
+Opened the full editor for other lives and added Current Form, Beast creation, Fusion Lab, Realms & Travel and tools for helpers, seats and bonds.
+
 ## What's new in v1.0.7
 
 Press **Insert → All Tools** during a journey. Expand a section when you need it. Hover over an option to see what it changes. The main tabs and F1 editor are in their usual places.

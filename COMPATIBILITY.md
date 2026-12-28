@@ -2,11 +2,19 @@
 
 | Ascension Sandbox for Windows x64 | Ascension Menu |
 | --- | --- |
+| 0.14.14 | [1.0.9 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.9) |
+| 0.14.13 | [1.0.8 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.8) |
 | 0.14.11 | [1.0.7 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.7) |
 | 0.14.9 | [1.0.5 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) |
 | 0.14.8 | [1.0.2 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) |
 
 The installer requires the x64 .NET 10 Runtime. Each version checks the exact game files before patching. Keep the original files and installation records with their own version. Other builds and combinations with DLL mods are unverified.
+
+## 1.0.9 on game 0.14.14
+
+Windows standalone passed 781 checks in six in-game runs at 1280 × 720, including separate journeys as a Beast, Ghost, Artifact Spirit and Jiangshi. Restoring the installation reproduced both original DLL hashes. Meridian 0.3.5 passed another 264 checks across two runs with Heaven Defier disabled. Counts include repeated checks. Flower, Moss, Pod and Seed remained distinct after a save round trip.
+
+On a Galaxy S23 Ultra, both Android editions updated over 1.0.8, loaded an existing journey and displayed the Herb Family picker. No items were added to those saves. Other phones, full save migration, key recovery and simultaneous use with Heaven Defier remain unverified.
 
 ## 1.0.7 on game 0.14.11
 

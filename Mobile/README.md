@@ -1,19 +1,23 @@
-# Ascension Menu Mobile • 1.0.8 Beta 1
+# Ascension Menu Mobile • 1.0.9 Beta 1
 
-For the original Ascension Sandbox 0.14.13 ARM64 Android APK from [itch.io](https://ascensionsandbox.itch.io/ascension-sandbox). The loader builds a separate game on your phone with its own saves. It checks the exact file hash. ARM32, split packages and other versions are unsupported.
+For the original Ascension Sandbox 0.14.14 ARM64 Android APK from [itch.io](https://ascensionsandbox.itch.io/ascension-sandbox). The loader builds a separate game on your phone with its own saves. It checks the exact file hash. ARM32, split packages and other versions are unsupported.
 
-1. Install the [Loader APK](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.8-beta.1).
+1. Install the [Loader APK](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.0.9-beta.1).
 2. Tap **Build from installed game** or **Choose original APK**. If versions differ, the prompt links to itch.io. Download the supported file manually. You can keep your older game installed.
 3. Tap **Install game copy** and confirm in Android. If prompted, allow installs for the loader and tap again. You can revoke that permission afterward.
 4. Open **Play Ascension Menu**. Choose **Spend the points → Character Editor** during creation. During play, tap **AM** for your editor, hold for Quick Menu or drag to reposition. Use **Tabs** to hide navigation and **Help** to inspect actions.
 
-## Other Lives update
+## Material Families
+
+Open **Inventory → Items → Custom Material Maker** and set **Type → Herb**. Choose **Herb Family** to add a family name to your material. For example, naming a herb *Moonrise* and choosing *Moss* gives *Moonrise Moss*. Leave it on **Default** to keep the old naming rules. The family is part of the saved name. It does not change the grade or aspects, and choosing Seed does not make a plantable seed.
+
+## Other Lives
 
 **AM → All Tools → Player → Current Form** opens controls for special lives. Try **Powers → Fusion Lab** for combinations or **World → Realms & Travel** for the Deep. [Feature guide](../README.md)
 
-Install the new loader over the existing one, choose the original **0.14.13 ARM64** APK and tap **Install game copy → Update**. Keep both apps installed.
+Install the new loader over the existing one, choose the original **0.14.14 ARM64** APK and tap **Install game copy → Update**. Keep both apps installed.
 
-[VirusTotal 0/66](https://www.virustotal.com/gui/file/c9c3f3949b3827d4b82cb2f39cd227aabeb91bf2ec2979bdfe7c2198a424f0c2) for the loader. One timeout, two failures and five unsupported engines.
+[VirusTotal 0/69](https://www.virustotal.com/gui/file/fcd69f7660f27376a6203ce6587cdaa195a369fd85aa7342a29ad5cc1422c4e1) for the loader. Five engines did not support the file type.
 
 ## Updating
 
@@ -21,7 +25,7 @@ Use **Back up private key** and store the unencrypted file privately offline. Ne
 
 ## Test coverage
 
-Installed over 1.0.7 Beta 3 on one ARM64 phone, rebuilt the game, loaded an existing journey and opened Fusion Lab. Other devices, key recovery and every gameplay combination remain unverified.
+On a Galaxy S23 Ultra, both Android editions updated over 1.0.8, loaded an existing journey and displayed the Herb Family picker. No items were added to those saves. Other phones, full save migration, key recovery and simultaneous use with Heaven Defier remain unverified.
 
 ## Build
 

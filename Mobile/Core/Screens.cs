@@ -11,7 +11,7 @@ void Hook(string method,string handler,bool first=false){
  foreach(var i in body.Instructions.Where(x=>first?x==body.Instructions.First():x.OpCode==OpCodes.Ret).ToArray()){
  p.InsertBefore(i,p.Create(OpCodes.Ldarg_0));p.InsertBefore(i,p.Create(OpCodes.Call,H(handler)));}
 }
-var creation=M("Begin").Body;var place=creation.Instructions.Last(x=>x.Operand is MethodReference mr&&mr.Name=="set_World"&&mr.DeclaringType.Name=="GameSession");
+var creation=M("EnterWorld").Body;var place=creation.Instructions.Last(x=>x.Operand is MethodReference mr&&mr.Name=="set_World"&&mr.DeclaringType.Name=="GameSession");
 var ci=creation.GetILProcessor();var screenLoad=ci.Create(OpCodes.Ldarg_0);ci.InsertAfter(place,screenLoad);ci.InsertAfter(screenLoad,ci.Create(OpCodes.Call,H("StartSix")));
 var mini=m.Types.Single(t=>t.Name=="GameScreen").Methods.Single(x=>x.Name=="StartMinigame").Body;
 var mp=mini.GetILProcessor();var beginMini=mini.Instructions.First();

@@ -1,10 +1,14 @@
-# Ascension Menu 1.0.8
+# Ascension Menu 1.0.9
 
-Unofficial English single-player mod for Ascension Sandbox **0.14.13 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
+Unofficial English single-player mod for Ascension Sandbox **0.14.14 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
 
-## What's new in v1.0.8
+## What's new in v1.0.9
 
-For Ascension Sandbox **0.14.13**. Back up saves before changing game versions. Use a clean game copy and a separate save slot. Existing 0.14.11 packages are still available on GitHub.
+**Inventory → Items → Custom Material Maker** — choose Herb to reveal Herb Family. Pick one of 16 family names or keep Default. A family adds a suffix to automatic and custom names. It does not change effects or turn a material into a plantable seed. Other material types keep their usual names.
+
+This version supports the 0.14.14 world entry flow. For 0.14.13 use [v1.0.8](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.8).
+
+For Ascension Sandbox **0.14.14**. Back up saves before changing game versions. Use a clean game copy and a separate save slot. Existing 0.14.11 packages are still available on GitHub.
 
 | Location | Changes |
 | --- | --- |
@@ -44,13 +48,13 @@ Press **Insert → All Tools** during a journey. Expand a section when you need 
 
 ### Upgrading
 
-**Updating on 0.14.13?** Close the game and back up your saves and Mod folder. If Meridian is installed, uninstall it first. Merge the new Mod folder into the game directory and replace matching files. Keep Mod/Original, installed.txt, simulation.txt, settings.json, saved builds and snapshots. Run Mod/Install.cmd again.
+**Updating on 0.14.14?** Close the game and back up your saves and Mod folder. If Meridian is installed, uninstall it first. Merge the new Mod folder into the game directory and replace matching files. Keep Mod/Original, installed.txt, simulation.txt, settings.json, saved builds and snapshots. Run Mod/Install.cmd again.
 
-**Coming from an older game build?** Use a clean 0.14.13 folder. Leave the old game DLLs, originals and installation records in the previous directory.
+**Coming from an older game build?** Use a clean 0.14.14 folder. Leave the old game DLLs, originals and installation records in the previous directory.
 
-**Using Meridian?** Install the separate [Meridian ZIP](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.8) on a clean copy with Heaven Defier disabled. Do not stack this standalone installer with Meridian.
+**Using Meridian?** Install the separate [Meridian ZIP](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.0.9) on a clean copy with Heaven Defier disabled. Do not stack this standalone installer with Meridian.
 
-## 1.0.8 for Ascension Sandbox 0.14.13 (Windows x64)
+## 1.0.9 for Ascension Sandbox 0.14.14 (Windows x64)
 
 - **Insert → Inventory → Items → Custom Material Maker** combines nine aspects with a grade, element, quality, amount and optional name.
 - **Insert → Player → Cultivation → Martial Arts & Joining** covers both paths, drills, deeds, rivals, manifestations and the road to a root.
@@ -61,7 +65,7 @@ Press **Insert → All Tools** during a journey. Expand a section when you need 
 
 1. Close the game. Verify the downloaded archive against the SHA-256 published separately by the author. Review the source and scan the extracted files before running anything.
 2. Install Microsoft's .NET 10 Runtime for Windows x64 if missing. The installer runs through dotnet. No administrator access is requested.
-3. For a game update, use a fresh 0.14.13 game directory. Keep the old game and its Mod/Original together in a separate backup. Extract the new Mod folder beside AscensionSandbox.exe. Never mix Original folders or installation records between game versions.
+3. For a game update, use a fresh 0.14.14 game directory. Keep the old game and its Mod/Original together in a separate backup. Extract the new Mod folder beside AscensionSandbox.exe. Never mix Original folders or installation records between game versions.
 4. Run Mod/Install.cmd. A successful install prints Installed followed by a hash. Start the game normally.
 5. To uninstall, close the game and run Mod/Restore.cmd. Wait for confirmation before moving the Mod folder. Preserve any settings, builds and snapshots you want to keep.
 
@@ -110,7 +114,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
-## Pill Management in 1.0.8
+## Pill Management in 1.0.9
 
 Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.
 
@@ -149,7 +153,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Changes in 1.0.3
 
-- Supports the Windows x64 ReadyToRun release of Ascension Sandbox 0.14.13. The local installer writes managed copies of the two verified assemblies. First use may require more compilation time. Restore.cmd returns the original optimized files.
+- Supports the Windows x64 ReadyToRun release of Ascension Sandbox 0.14.14. The local installer writes managed copies of the two verified assemblies. First use may require more compilation time. Restore.cmd returns the original optimized files.
 - Avatar realm changes apply to the shared calculation. The game retains its individual avatar realm rule.
 - Archives lists the newest snapshots first and refreshes when opened. Use Refresh Archives to update it manually.
 
@@ -165,7 +169,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Earlier releases
 
-The following notes describe earlier versions. Use the controls above for 1.0.8.
+The following notes describe earlier versions. Use the controls above for 1.0.9.
 
 ## New in 1.0.1
 

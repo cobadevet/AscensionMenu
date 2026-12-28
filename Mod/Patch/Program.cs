@@ -10,12 +10,12 @@ string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(
 var vanillaPath=Path.Combine(root,"Original","Cultivation.Sim.dll");
 var gameSim=Path.Combine(dir,"Cultivation.Sim.dll");
 if(!File.Exists(original)||!File.Exists(vanillaPath)){
- if(Hash(target)!="7582D8B44C391AF106013BA5AFCFA8EC0025F69C6EBF8463C606C9047B31CF37"||Hash(gameSim)!="0E3A65AF1978B8C2992F212E3A06932DAB122DE39002386E8ACDF4A9C27930B7")throw new Exception("Expected unmodified Ascension Sandbox 0.14.13 Windows x64. No changes made.");
+ if(Hash(target)!="CC8CE76D9835566E651A685C72AC4B19D91215D9245C6B7D06B9448813386803"||Hash(gameSim)!="16BF2671FAACEDF2D75D982BE87CBCF29C04BD035CBCDB02EE5E1BDA02D41CCD")throw new Exception("Expected unmodified Ascension Sandbox 0.14.14 Windows x64. No changes made.");
  Directory.CreateDirectory(Path.GetDirectoryName(original)!);
  if(!File.Exists(original))File.Copy(target,original);
  if(!File.Exists(vanillaPath))File.Copy(gameSim,vanillaPath);
 }
-if(Hash(original)!="7582D8B44C391AF106013BA5AFCFA8EC0025F69C6EBF8463C606C9047B31CF37" || Hash(Path.Combine(root,"Original","Cultivation.Sim.dll"))!="0E3A65AF1978B8C2992F212E3A06932DAB122DE39002386E8ACDF4A9C27930B7") throw new Exception("Unsupported game build");
+if(Hash(original)!="CC8CE76D9835566E651A685C72AC4B19D91215D9245C6B7D06B9448813386803" || Hash(Path.Combine(root,"Original","Cultivation.Sim.dll"))!="16BF2671FAACEDF2D75D982BE87CBCF29C04BD035CBCDB02EE5E1BDA02D41CCD") throw new Exception("Unsupported game build");
 var stamp=Path.Combine(root,"installed.txt");
 if(Hash(target)!=Hash(original)&&(!File.Exists(stamp)||Hash(target)!=File.ReadAllText(stamp)))throw new Exception("Unknown game file");
 var vanilla=Path.Combine(root,"Original/Cultivation.Sim.dll");
@@ -38,7 +38,7 @@ if(args.Contains("restore")){Deploy((original,target),(vanilla,live));Console.Wr
 var resolver=new DefaultAssemblyResolver();resolver.AddSearchDirectory(dir);
 using var m=ModuleDefinition.ReadModule(original,new ReaderParameters{AssemblyResolver=resolver});
 using var sim=ModuleDefinition.ReadModule(vanilla,new ReaderParameters{AssemblyResolver=resolver});
-// The verified 0.14.13 x64 files include ReadyToRun images alongside their IL.
+// The verified 0.14.14 x64 files include ReadyToRun images alongside their IL.
 // Re-emit only the IL. Native code compiled before editing would be stale.
 void PrepareManagedCopy(string path,ModuleDefinition module){
  using var pe=new System.Reflection.PortableExecutable.PEReader(File.OpenRead(path));
@@ -73,7 +73,7 @@ void Hook(string method,string handler,bool first=false){
  foreach(var i in body.Instructions.Where(x=>first?x==body.Instructions.First():x.OpCode==OpCodes.Ret).ToArray()){
  p.InsertBefore(i,p.Create(OpCodes.Ldarg_0));p.InsertBefore(i,p.Create(OpCodes.Call,H(handler)));}
 }
-var creation=M("Begin").Body;var place=creation.Instructions.Last(x=>x.Operand is MethodReference mr&&mr.Name=="set_World"&&mr.DeclaringType.Name=="GameSession");
+var creation=M("EnterWorld").Body;var place=creation.Instructions.Last(x=>x.Operand is MethodReference mr&&mr.Name=="set_World"&&mr.DeclaringType.Name=="GameSession");
 var ci=creation.GetILProcessor();var screenLoad=ci.Create(OpCodes.Ldarg_0);ci.InsertAfter(place,screenLoad);ci.InsertAfter(screenLoad,ci.Create(OpCodes.Call,H("StartSix")));
 var mini=m.Types.Single(t=>t.Name=="GameScreen").Methods.Single(x=>x.Name=="StartMinigame").Body;
 var mp=mini.GetILProcessor();var beginMini=mini.Instructions.First();
