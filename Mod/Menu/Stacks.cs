@@ -35,7 +35,7 @@ public static partial class Stacks {
   }
   return v;
  }
- static BloodlineDef[] Lines(Character c)=>c.AscensionLines==null||c.IsBeast?Array.Empty<BloodlineDef>():Read(c).Lines;
+ static BloodlineDef[] Lines(Character c)=>c.AscensionLines==null?Array.Empty<BloodlineDef>():Read(c).Lines;
  internal static int[] Stats(PhysiqueDef p)=>[p.Strength,p.Agility,p.Constitution,p.Spirit,p.Comprehension,p.Luck,p.Charm];
  public static void Apply(Character c,CharacterBuild b,string[] extraBodies,string[] extraLines){
   c.AscensionBodies=extraBodies.Length>0?extraBodies:null;
@@ -57,7 +57,7 @@ public static partial class Stacks {
    var values=Stats(p);
    for(int i=0;i<7;i++)a[i]+=Math.Max(0,values[i]);
   }
-  double scale=Bloodlines.Strength(c);
+  double scale=LineScale111(c);
   foreach(var line in Lines(c))for(int i=0;i<7;i++)a[i]+=(int)Math.Round(line.Attributes.GetValueOrDefault(Attributes.Names[i])*scale);
   c.Attributes.AscensionBonus=a;
  }
@@ -99,21 +99,21 @@ public static partial class Stacks {
   return result*(1+0.15*matching);
  }
  public static PhysiqueDef RetributionBody(Character c)=>c.AscensionBodies==null?c.BornPhysique:c.Physique;
- public static double Healing(double result,Character c){
-  if(c.AscensionLines!=null){double scale=Bloodlines.Strength(c);foreach(var d in Lines(c))result+=Math.Max(0,d.Healing-1)*scale;}return result;
+ public static double Healing(double result,Character c){result*=Option111(c,16,1);
+  if(c.AscensionLines!=null){double scale=LineScale111(c);foreach(var d in Lines(c))result+=Math.Max(0,d.Healing-1)*scale;}return result;
  }
- public static double Travel(double result,Character c){
-  if(c.AscensionLines!=null){double scale=Bloodlines.Strength(c);foreach(var d in Lines(c))result+=Math.Max(0,d.Travel-1)*scale;}return result;
+ public static double Travel(double result,Character c){if(Option111(c,15)==1&&!MadePeoples.Has(c,"wings"))result*=1.3;
+  if(c.AscensionLines!=null){double scale=LineScale111(c);foreach(var d in Lines(c))result+=Math.Max(0,d.Travel-1)*scale;}return result;
  }
- public static int Lifespan(int result,Character c){
-  if(c.AscensionLines!=null&&c.BeastOrigin==null){double scale=Bloodlines.Strength(c);foreach(var d in Lines(c))result+=(int)(d.Lifespan*scale);}return result;
+ public static int Lifespan(int result,Character c){result+=(int)Option111(c,17);
+  if(c.AscensionLines!=null&&c.BeastOrigin==null){double scale=LineScale111(c);foreach(var d in Lines(c))result+=(int)(d.Lifespan*scale);}return result;
  }
  public static double ArtPower(double result,Character c,Element element){
-  if(c.AscensionLines!=null)foreach(var d in Lines(c))if(d.ArtElement is Element e&&FiveElements.Base(e)==FiveElements.Base(element))result+=d.ArtPower*Bloodlines.Strength(c);
+  if(c.AscensionLines!=null)foreach(var d in Lines(c))if(d.ArtElement is Element e&&FiveElements.Base(e)==FiveElements.Base(element))result+=d.ArtPower*LineScale111(c);
   return result;
  }
  public static double DaoInsight(double result,Character c,DaoPath path){
-  if(c.AscensionLines!=null)foreach(var d in Lines(c))if(d.Dao==path)result+=d.DaoInsight*Bloodlines.Strength(c);
+  if(c.AscensionLines!=null)foreach(var d in Lines(c))if(d.Dao==path)result+=d.DaoInsight*LineScale111(c);
   return result;
  }
  public static bool ResistsVenom(bool result,Character c)=>result||c.AscensionLines!=null&&c.BloodlinePurity>=30&&Lines(c).Any(x=>x.Species=="Frost Spider");

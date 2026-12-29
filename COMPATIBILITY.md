@@ -2,13 +2,19 @@
 
 | Ascension Sandbox for Windows x64 | Ascension Menu |
 | --- | --- |
-| 0.14.14 | [1.1.0 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.1.0) · [1.0.9 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.9) |
+| 0.14.14 | [1.1.1 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.1.1) · [1.1.0 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.1.0) · [1.0.9 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.9) |
 | 0.14.13 | [1.0.8 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.8) |
 | 0.14.11 | [1.0.7 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.7) |
 | 0.14.9 | [1.0.5 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.5) |
 | 0.14.8 | [1.0.2 Stable](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.0.2) |
 
 The installer requires the x64 .NET 10 Runtime. Each version checks the exact game files before patching. Keep the original files and installation records with their own version. Other builds and combinations with DLL mods are unverified.
+
+## 1.1.1 on game 0.14.14
+
+Windows standalone passed 1,052 checks across eight scenarios at 1280 × 720. Restore reproduced both original DLL hashes. Meridian 0.3.5 passed 523 checks across four scenarios with Heaven Defier disabled. Counts include repeated checks. Coverage includes template round trips, all 13 intent categories, weapon slots, spawning a four-arm character and reloading world and personal changes. Not every combination of traits, old saves or combat outcomes was tested.
+
+Both Android editions updated in place from 1.1.0 on a Galaxy S23 Ultra. Each loaded an existing journey and opened Hybrid Lab and Weapon Mastery. Mobile testing covered navigation only. The Meridian button can overlap controls. Other devices and combinations with Heaven Defier remain unverified.
 
 ## 1.1.0 on game 0.14.14
 

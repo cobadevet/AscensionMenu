@@ -42,7 +42,7 @@ public sealed partial class Editor {
  }
  sealed partial class Manager {
   bool Special108=>hero.Plant!=null||hero.IsBeast||hero.IsGhost||hero.IsJiangshi||hero.IsArtifactSpirit||Jiaoren.Is(hero)||hero.BeastOrigin!=null;
-  public void Pages108(){
+  public void Pages108(){Lazy9("Hybrid Lab",HybridLab111);Lazy9("Weapon Mastery",Weapons111);
    if(Special108)Lazy9("Current Form",Form108);
    Lazy9("Fusion Lab",Fusion108);
    Lazy9("Realms & Travel",Travel108);

@@ -1,5 +1,11 @@
 # Release history
 
+## Hybrid Evolution · v1.1.1
+
+Open **Player → Hybrid Lab** for personal traits, reusable templates, compatible four-arm anatomy and world peoples. **Powers → Weapon Mastery** covers 13 intent categories, hand mastery, secondary and flying weapons. Other Lives can access extra bloodlines and physiques.
+
+Save separately before changing anatomy or creating a people. Personal undo excludes gear, world races and anatomy. Changing anatomy resets injuries. A form with no usable hands keeps that restriction.
+
 ## Living World · v1.1.0
 
 For Ascension Sandbox **0.14.14**. Open **All Tools** during a journey. The new sections build their controls when you expand them.

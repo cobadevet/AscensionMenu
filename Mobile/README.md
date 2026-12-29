@@ -1,11 +1,17 @@
-# Ascension Menu Mobile • 1.1.0 Beta 1
+# Ascension Menu Mobile • 1.1.1 Beta 1
 
 For the original Ascension Sandbox 0.14.14 ARM64 Android APK from [itch.io](https://ascensionsandbox.itch.io/ascension-sandbox). The loader builds a separate game on your phone with its own saves. It checks the exact file hash. ARM32, split packages and other versions are unsupported.
 
-1. Install the [Loader APK](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.1.0-beta.1).
+1. Install the [Loader APK](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.1.1-beta.1).
 2. Tap **Build from installed game** or **Choose original APK**. If versions differ, the prompt links to itch.io. Download the supported file manually. You can keep your older game installed.
 3. Tap **Install game copy** and confirm in Android. If prompted, allow installs for the loader and tap again. You can revoke that permission afterward.
 4. Open **Play Ascension Menu**. Choose **Spend the points → Character Editor** during creation. During play, tap **AM** for your editor, hold for Quick Menu or drag to reposition. Use **Tabs** to hide navigation and **Help** to inspect actions.
+
+## Hybrid Evolution · v1.1.1
+
+Open **Player → Hybrid Lab** for personal traits, reusable templates, compatible four-arm anatomy and world peoples. **Powers → Weapon Mastery** covers 13 intent categories, hand mastery, secondary and flying weapons. Other Lives can access extra bloodlines and physiques.
+
+Save separately before changing anatomy or creating a people. Personal undo excludes gear, world races and anatomy. Changing anatomy resets injuries. A form with no usable hands keeps that restriction.
 
 ## Living World
 
@@ -21,7 +27,7 @@ Open **Inventory → Items → Custom Material Maker** and set **Type → Herb**
 
 Install the new loader over the existing one, choose the original **0.14.14 ARM64** APK and tap **Install game copy → Update**. Keep both apps installed.
 
-[VirusTotal 0/69](https://www.virustotal.com/gui/file/1b4df313fd3149a32a341caa1fc4d07c4ca9783326711db64e623547a4ed345e) for the loader. Five engines did not support the file type.
+[VirusTotal 0/69](https://www.virustotal.com/gui/file/bf8c6483b45dcfe0e75d98c72f13544a69447db87b693e62cf3c7b9ecd97e5b5) for the loader. See the JSON report for unsupported engines.
 
 ## Updating
 
@@ -29,7 +35,7 @@ Use **Back up private key** and store the unencrypted file privately offline. Ne
 
 ## Test coverage
 
-Both Android editions updated in place from 1.0.9 on a Galaxy S23 Ultra. Each loaded a previous journey. Both displayed the NPC difficulty editor. On Bridge the floating Meridian button can overlap the right side of the controls. No save edits were attempted. Other devices, key recovery and combinations with Heaven Defier remain unverified.
+Both Android editions updated in place from 1.1.0 on a Galaxy S23 Ultra. Each loaded an existing journey and opened Hybrid Lab and Weapon Mastery. Mobile testing covered navigation only. The Meridian button can overlap controls. Other devices and combinations with Heaven Defier remain unverified.
 
 ## Build
 

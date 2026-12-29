@@ -60,7 +60,7 @@ public sealed partial class Editor {
   var top=Row(panel);top.AddThemeConstantOverride("separation",9);
   var title=Add(top,new Label{Text="Ascension",ThemeTypeVariation="HeaderLabel"});
   title.AddThemeFontSizeOverride("font_size",31);
-  Add(top,Text("v1.1.0","d0aa63")).AddThemeFontSizeOverride("font_size",15);
+  Add(top,Text("v1.1.1","d0aa63")).AddThemeFontSizeOverride("font_size",15);
   var identity=Add(top,new Label{Text=c.FullName+"    •    "+c.RealmTitle,ClipText=true,HorizontalAlignment=HorizontalAlignment.Center});Grow(identity);
   var search=Add(top,new LineEdit{PlaceholderText="Search tools…  Ctrl+F",CustomMinimumSize=new Vector2(200,0),ClearButtonEnabled=true});
 #if ASCENSION_MOBILE
@@ -96,17 +96,11 @@ public sealed partial class Editor {
   var surface=new StyleBoxFlat{BgColor=new Color(new[]{"1d1a22","102624","2c191f","141e31"}[palette]),BorderColor=new Color(title.Modulate,.46f),BorderWidthTop=2,ContentMarginLeft=12,ContentMarginRight=12,ContentMarginTop=7,ContentMarginBottom=5};
   tabs.AddThemeStyleboxOverride("panel",surface);
   manager.Build();manager.Pages108();
-  if(c.IsBeast||c.IsGhost||c.IsArtifactSpirit){
-   var bar108=Row(panel);var info108=Add(bar108,Text("Editing "+c.FullName,"94c9ba"));Grow(info108);
-   manager.HeroTitle=identity;manager.Status=info108;manager.Footer(bar108);
-   manager.Navigation(category,nav,search,Add(bar108,new Button{Visible=false}));
-   type.GetMethod("OpenOverlay").Invoke(game,new object[]{modal});return;
-  }
   var summaryScroll=Add(tabs,new ScrollContainer{Name="Bonuses",HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled});var summary=Add(summaryScroll,new VBoxContainer());Grow(summary);
   var blood=Add(tabs,new VBoxContainer{Name="Bloodlines"});
   var body=Add(tabs,new VBoxContainer{Name="Physiques"});
   var p=c.Physique;
-  Add(summary,Text("ACTIVE GIFTS","ffda89"));
+  Add(summary,Text("ACTIVE GIFTS","ffda89"));if(c.IsBeast||c.IsGhost||c.IsArtifactSpirit||c.Plant!=null)Add(summary,Text("Partially active · Native form restrictions still apply.")).AutowrapMode=TextServer.AutowrapMode.WordSmart;
   void Metric(string key,string value){var line=Row(summary);Name(line,key);Add(line,Text(value,"94c9ba"));}
   var bonus101=c.Attributes.AscensionBonus;
   if(bonus101!=null)for(int n=0;n<Math.Min(bonus101.Length,Cultivation.Sim.Characters.Attributes.Names.Length);n++){
@@ -134,9 +128,9 @@ public sealed partial class Editor {
   var applyGifts=Add(bottom,Btn("Apply",()=>{
    if(SaveSystem.WritingOut){status.Text="Wait for saving to finish.";return;}
    if(type.GetProperty("Player").GetValue(game)!=c){Cancel();return;}
-   manager.BeforeEdit();var main=primary??lines.Picked.FirstOrDefault();
+   manager.BeforeEdit();var main=primary??(c.IsBeast?null:lines.Picked.FirstOrDefault());
    if(primary==null&&main!=null){c.Bloodline=main;c.BloodlinePurity=purity.Value>0?purity.Value:100;}
-   else if(editPurity&&primary!=null)c.BloodlinePurity=purity.Value;
+   else if(editPurity&&(primary!=null||c.IsBeast))c.BloodlinePurity=purity.Value;
    string[] activeLines=lines.Picked.Where(id=>id!=main).ToArray();
    string[] activeBodies=extras.Picked.Where(id=>id!=c.PhysiqueId).ToArray();
    c.AscensionLines=activeLines.Length==0?null:activeLines;

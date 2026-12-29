@@ -87,7 +87,7 @@ public sealed partial class Editor {
  }
  sealed partial class Manager {
   static readonly (string label,string pages)[] groups=[
-   ("Favorites",""),("Player","Overview|Current Form|Character|Identity|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path|Automation"),("Powers","Spirit Flames|Dao Authority|Dao|Fusion Lab|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
+   ("Favorites",""),("Player","Overview|Current Form|Character|Identity|Hybrid Lab|Spirit Roots|Cultivation|Paths|Combat|Bonuses|Bloodlines|Physiques|Anatomy|Advanced Path|Automation"),("Powers","Spirit Flames|Dao Authority|Dao|Fusion Lab|Weapon Mastery|Golden Core|Avatars|Natal Treasures|Souls|Formations|Custom Dao|Art Workshop|Martial Arts"),
    ("Inventory","Items|Equipment|Gear & Helpers|Bulk Inventory|Crafting|Skills|Technique Forge|Storage Rings|Economy"),("World","Teleport|Realms & Travel|World & Time|Events|Inner World|World Editor|Kingdoms|Abodes|Crossings|Calamities|Simulation|Heaven & Abyss|Expeditions|Rumours & Quests|Ambush & Traps|World Conquest|Story Director"),
    ("People","NPCs|Relationships|Sects|Beasts|Dynasty|Seats & Bonds|Justice|NPC Studio|Sect Empire|Immortal Sects|Beast Ranch|Assassin Guild|Bandit Empire"),("More","Gu|Puppets|Minigames|Rebirth|Other Lives|Totem & Shaman|Estate Management|Town & Business|Advanced Seclusion"),("System","Active Cheats|Profiles|Archives|Builds|Presets|Settings|Save Manager|Interface")];
   public void Navigation(HBoxContainer category,VBoxContainer nav,LineEdit search,Button gifts){

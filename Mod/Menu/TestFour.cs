@@ -370,6 +370,28 @@ public sealed partial class Editor {
     Press("Essentials");filter.Text="Perfect Expedition Odds";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Expeditions","search hidden tools");
     if(which=="home8"){Press("Home");Assert(tabs.GetTabTitle(tabs.CurrentTab)=="Overview","home button");}
    }
+   if(which=="hybrid111"){
+    Group("Player","Hybrid Lab");Tick("Personal traits");Set("Hybrid1117",2);Set("Hybrid11117",140);Press("Apply Personal Traits");
+    Assert(c.Hybrid111 is {Length:20}&&c.Hybrid111[7]==2&&c.Hybrid111[17]==140,"111 personal traits");
+    Tick("Templates & sharing");Tick("Race creator");
+    var template=JsonSerializer.Deserialize<Build111>(JsonSerializer.Serialize(Snapshot111(c)));
+    Assert(Valid111(template),"111 template round trip");
+    Group("Powers","Weapon Mastery");Tick("Weapon intent");Tick("Ignore natural intent cap");
+    Press("Max All Weapon Intents");Press("Max All Weapon Intents");
+    Assert(WeaponIntent.Kinds.All(k=>WeaponIntent.Of(c,k)==100),"111 all 13 intent categories");
+    Tick("Hands & mastery");Set("Hands111",95);Set("Slots111",6);Tick("Full secondary weapon efficiency");Press("Apply Weapon Hands");
+    Assert(WeaponHands.Hands(c)==6&&WeaponHands.Share(c,1)==1&&c.HandMastery==95,"111 six hands and efficiency");
+    Tick("Equipped & flying weapons");
+    var oldCount=world.Characters.Count;var oldRace=c.Race;
+    var group111=Register111(world,c,"Cloudkin","Cloudkin",Beasts.Kinds.First().Name,MadePeoples.Gifts);
+    Assert(MadePeoples.Of(world,group111.Race)==group111&&group111.Gifts.Count==5,"111 world registration");
+    Spawn111(world,c,group111,2);
+    Assert(world.Characters.Count==oldCount+2&&c.Race==oldRace&&world.Characters.Values.Any(n=>n.Race==group111.Race&&WeaponHands.Hands(n)>=4),"111 spawned four-arm race");
+    var save111=SaveSystem.Deserialize(SaveSystem.Serialize(world));
+    Assert(save111.Player.Hybrid111?[0]==6&&WeaponHands.Hands(save111.Player)==6&&save111.MadePeoples.Any(x=>x.Name=="Cloudkin"),"111 personal and world save");
+    return;
+   }
+
    if(which=="living110"){
     Group("World","World & Time");Tick("NPC difficulty");Set("Edge1100",125);Set("Edge1101",2);Set("Edge1102",175);Set("Edge1103",80);Set("Edge1104",50);Press("Apply NPC Difficulty");
     Assert(world.PeopleEdge is {Cultivation:125,Paths:2,Dao:175,Design:80,Crafting:50},"110 NPC settings");
@@ -434,6 +456,13 @@ public sealed partial class Editor {
       ShowLive(game,actor108);menu=(Control)game.GetType().GetField("overlay",Flags).GetValue(game);
       tabs=menu.FindChildren("*","TabContainer",true,false).OfType<TabContainer>().First();
       if(menu.FindChildren("*","Button",true,false).OfType<Button>().Any(x=>x.Text=="All Tools"))Press("All Tools");
+      Group("Player","Bloodlines");Group("Player","Physiques");Group("Player","Bonuses");
+      var species111=actor108.Species;var blood111=actor108.Bloodline;
+      actor108.AscensionLines=[Bloodlines.All.First(x=>x.Species!=Bloodlines.Of(actor108)?.Species&&x.Attributes.Count>0).Species];
+      actor108.AscensionBodies=[GameData.Physiques.First(x=>x.Id!="ordinary"&&x.Id!=actor108.PhysiqueId&&Stacks.Stats(x).Any(i=>i>0)).Id];
+      actor108.BloodlinePurity=100;Stacks.Recompute(actor108);
+      Assert(actor108.Species==species111&&actor108.Bloodline==blood111&&actor108.Attributes.AscensionBonus.Any(x=>x>0),"111 extras preserve form");
+
       Group("Player","Current Form");if(actor108.IsBeast){Press("Grant King's Mark");Assert(actor108.KingMark,"beast mark");}
       Group("Player","Character");Group("System","Active Cheats");Group("Inventory","Items");
       Assert(SaveSystem.Deserialize(SaveSystem.Serialize(world)).Player.Id==actor108.Id,"form roundtrip");

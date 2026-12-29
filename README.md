@@ -4,9 +4,9 @@
 
 **An English-language character editor and in-game toolkit for Ascension Sandbox**
 
-![Release](https://img.shields.io/badge/Stable-v1.1.0-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.14-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
+![Release](https://img.shields.io/badge/Stable-v1.1.1-b9904e?style=flat-square) ![Game](https://img.shields.io/badge/Ascension_Sandbox-0.14.14-436857?style=flat-square) ![Platform](https://img.shields.io/badge/Windows-x64-395575?style=flat-square)
 
-**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.1.0/AscensionMenu-1.1.0-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.1.0) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/78bfadd5d560f5d5d16ac58de61b1abc0f1c71bedd2369801b7c3541efc8b2db)
+**[Download the Windows ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/v1.1.1/AscensionMenu-1.1.1-win-x64.zip)** &nbsp; · &nbsp; [Release notes](https://github.com/cobadevet/AscensionMenu/releases/tag/v1.1.1) &nbsp; · &nbsp; [VirusTotal report](https://www.virustotal.com/gui/file/c76b40308eddbe205a692636a78cf3d587428f01a3e63b3288dc81628e85e828)
 
 </div>
 
@@ -14,20 +14,26 @@ Build a character without the usual point budget, combine gifts or adjust a runn
 
 [Install or update](#install-or-update-windows-standalone) · [Controls](#controls-and-navigation) · [First edit](#your-first-edit) · [Features](#what-you-can-do) · [Screenshots](#screenshots) · [Verification](#download-verification) · [Help](#help-and-recovery)
 
-**[Android ARM64 • Mobile v1.1.0 Beta 1](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.1.0-beta.1)** · [Install and update](Mobile/README.md) · [VirusTotal 0/69](https://www.virustotal.com/gui/file/1b4df313fd3149a32a341caa1fc4d07c4ca9783326711db64e623547a4ed345e)
+**[Android ARM64 • Mobile v1.1.1 Beta 1](https://github.com/cobadevet/AscensionMenu/releases/tag/mobile-v1.1.1-beta.1)** · [Install and update](Mobile/README.md) · [VirusTotal 0/69](https://www.virustotal.com/gui/file/bf8c6483b45dcfe0e75d98c72f13544a69447db87b693e62cf3c7b9ecd97e5b5)
 
-## Meridian Preview · PC 1.1.0 and Android Bridge 1.1.0
+## Meridian Preview · PC 1.1.1 and Android Bridge 1.1.1
 
 For Ascension Sandbox **0.14.14** and Meridian **0.3.5**. Both standalone editions remain available. [Setup, upgrades and removal](https://github.com/cobadevet/AscensionMenu/blob/main/Meridian/README.md)
 
 | Platform | Download | VirusTotal at upload |
 | --- | --- | --- |
-| Windows x64 | [Full editor ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.1.0/AscensionMenu-Meridian-1.1.0.zip) | [0/67](https://www.virustotal.com/gui/file/12a8bf753889ba516ce4f0aba2e9891543ec158f754bd23e62618f03bb594ff7) |
-| Android ARM64 | [Bridge 1.1.0 APK](https://github.com/cobadevet/AscensionMenu/releases/download/bridge-v1.1.0/AscensionMenu-Bridge-1.1.0.apk) | [0/69](https://www.virustotal.com/gui/file/a4f8fc486c66b3318b2f678805a76abaa4c7577d2425663c56d5f13bc293af14) |
+| Windows x64 | [Full editor ZIP](https://github.com/cobadevet/AscensionMenu/releases/download/meridian-v1.1.1/AscensionMenu-Meridian-1.1.1.zip) | [0/68](https://www.virustotal.com/gui/file/7dd3e10de5ba8d2cac457a660443567ab7652a915f4abc76a5b53d81a81bd2b0) |
+| Android ARM64 | [Bridge 1.1.1 APK](https://github.com/cobadevet/AscensionMenu/releases/download/bridge-v1.1.1/AscensionMenu-Bridge-1.1.1.apk) | [0/68](https://www.virustotal.com/gui/file/b49866378f9b347f445b3fcd75db7ec08273dad9139cf261f6e7ec6d148898cb) |
 
 **PC** · Back up saves. Use a clean game copy with Heaven Defier disabled. Import the ZIP in Meridian Manager to replace Companion. The original F1 and Insert menus are included. Do not stack with standalone.
 
 **Android** · Bridge builds a separate game using the official MeridianLoader.apk and original game APK. Both Android editions have larger sidebar labels and taller tap targets. Rebuild and update the game copy after updating your loader. Android Browse and additional mods are unsupported.
+
+## Hybrid Evolution · v1.1.1
+
+Open **Player → Hybrid Lab** for personal traits, reusable templates, compatible four-arm anatomy and world peoples. **Powers → Weapon Mastery** covers 13 intent categories, hand mastery, secondary and flying weapons. Other Lives can access extra bloodlines and physiques.
+
+Save separately before changing anatomy or creating a people. Personal undo excludes gear, world races and anatomy. Changing anatomy resets injuries. A form with no usable hands keeps that restriction.
 
 ## Living World · v1.1.0
 
@@ -75,9 +81,9 @@ For Ascension Sandbox **0.14.14**. Back up saves before changing game versions. 
 
 Open **All Tools** to see every page. Current Form appears for supported special lives. Some actions require a compatible body, location or item. Native eligibility checks still apply. Reopen the menu after a form change. Save before switching characters. The editor does not convert existing worlds to multi-world saves.
 
-**Testing and limits** · Windows standalone passed 912 checks in seven completed runs at 1280 × 720. The first Jiangshi run timed out before assertions and passed on retry. Restore reproduced both original DLL hashes. Meridian 0.3.5 passed 395 checks in three runs with Heaven Defier disabled. Totals include repeated checks. Tests included NPC settings, growth, injury protection and save round trips for Blood Ginseng and Cloud Bamboo Wood. They did not cover every political outcome, transformation, shared art or old save.
+**Testing and limits** · Windows standalone passed 1,052 checks across eight scenarios at 1280 × 720. Restore reproduced both original DLL hashes. Meridian 0.3.5 passed 523 checks across four scenarios with Heaven Defier disabled. Counts include repeated checks. Coverage includes template round trips, all 13 intent categories, weapon slots, spawning a four-arm character and reloading world and personal changes. Not every combination of traits, old saves or combat outcomes was tested.
 
-Both Android editions updated in place from 1.0.9 on a Galaxy S23 Ultra. Each loaded a previous journey. Both displayed the NPC difficulty editor. On Bridge the floating Meridian button can overlap the right side of the controls. No save edits were attempted. Other devices, key recovery and combinations with Heaven Defier remain unverified.
+Both Android editions updated in place from 1.1.0 on a Galaxy S23 Ultra. Each loaded an existing journey and opened Hybrid Lab and Weapon Mastery. Mobile testing covered navigation only. The Meridian button can overlap controls. Other devices and combinations with Heaven Defier remain unverified.
 
 Not every action or old save was tested. Human-only operations may be unavailable or behave differently in special forms. Use a separate slot. This release does not support 0.14.12, arbitrary species replacement, automatic travel between saves, or editing every heavenly event. The floating Meridian button can cover controls on narrow screens.
 
@@ -175,7 +181,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 1. Close the game and back up your saves. If you are moving from a previous game version, keep the old game directory and its entire `Mod` folder together as a backup.
 2. Extract [Ascension Sandbox 0.14.14 for Windows](https://ascensionsandbox.itch.io/ascension-sandbox) into a fresh folder. If you already have a clean 0.14.14 installation, use it. Leave the old `Mod/Original`, DLLs and installation records in the old folder.
-3. Download **AscensionMenu-1.1.0-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
+3. Download **AscensionMenu-1.1.1-win-x64.zip** above. Extract it so `Mod` sits beside `AscensionSandbox.exe`. GitHub's automatic source archives are for developers.
 4. Run `Mod/Install.cmd` and wait for **Installed** followed by a hash. Launch the game normally. When opening an older save, keep the original and save to a separate slot.
 
 ## Controls and navigation
@@ -245,7 +251,7 @@ Earlier builds are shown for navigation. Version labels and available tools may 
 
 The installer uses Mono.Cecil to patch two local game assemblies. The release contains the mod, its source, the installer and a file manifest. Game assemblies and player saves are excluded.
 
-**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/78bfadd5d560f5d5d16ac58de61b1abc0f1c71bedd2369801b7c3541efc8b2db)** · At the time of verification, **0 of 68** reporting vendors flagged the standalone ZIP. See the attached JSON for unsupported engines and incomplete results. Results can change. Extracted files have separate hashes.
+**[VirusTotal analysis of the release ZIP](https://www.virustotal.com/gui/file/c76b40308eddbe205a692636a78cf3d587428f01a3e63b3288dc81628e85e828)** · At the time of verification, **0 of 67** reporting vendors flagged the standalone ZIP. See the attached JSON for unsupported engines and incomplete results. Results can change. Extracted files have separate hashes.
 
 <details>
 <summary><strong>Compare your ZIP with the scanned file</strong></summary>
@@ -253,13 +259,13 @@ The installer uses Mono.Cecil to patch two local game assemblies. The release co
 Run this command in PowerShell from your download folder.
 
 ```powershell
-Get-FileHash .\AscensionMenu-1.1.0-win-x64.zip -Algorithm SHA256
+Get-FileHash .\AscensionMenu-1.1.1-win-x64.zip -Algorithm SHA256
 ```
 
 Expected SHA-256
 
 ```text
-78bfadd5d560f5d5d16ac58de61b1abc0f1c71bedd2369801b7c3541efc8b2db
+c76b40308eddbe205a692636a78cf3d587428f01a3e63b3288dc81628e85e828
 ```
 
 </details>

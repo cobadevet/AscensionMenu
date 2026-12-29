@@ -40,7 +40,7 @@ public sealed partial class Editor {
   }
   void Flag(Node row,string name)=>flags[name]=Check(row,name,l.Flags.Contains(name));
   Number("Age",9999);Number("Lifespan",999999);Number("Spirit stones",1000000000);Number("Avatars",100);
-  Choice("Location",w.Map.Locations.Where(x=>!x.Upper&&x.Type is not (LocationType.InnerWorld or LocationType.RealmChamber)).Select(x=>x.Name));
+  try{Choice("Hybrid template",Library111().Keys);}catch(System.Exception){Godot.GD.PrintErr("Hybrid templates unavailable.");}Choice("Location",w.Map.Locations.Where(x=>!x.Upper&&x.Type is not (LocationType.InnerWorld or LocationType.RealmChamber)).Select(x=>x.Name));
   Choice("House",w.Factions.Values.Where(x=>x.Active&&!x.Above).Select(x=>x.Name));Choice("Rank",Enum.GetNames<FactionRank>());
   var line=Row(p);foreach(var key in new[]{"Qi","Body","Soul"})Flag(line,key);
   Choice("Perfect Dao",Enum.GetNames<DaoPath>().Append("All"));Choice("Golden Core",Enum.GetNames<CoreKind>().Except(new[]{"Fused"}));
@@ -60,7 +60,7 @@ public sealed partial class Editor {
   if(N("Spirit stones",1000000000)>0)c.SpiritStones=N("Spirit stones",1000000000);
   if(N("Age",9999)>0)c.BirthDate=w.Date.AddYears(-N("Age",9999));
   if(N("Lifespan",999999)>0||c.AgeYears(w.Date)>=c.Lifespan)c.BonusLifespan+=Math.Max(c.AgeYears(w.Date)+1,N("Lifespan",999999)>0?N("Lifespan",999999):c.Lifespan)-c.Lifespan;
-  var f=w.Factions.Values.FirstOrDefault(x=>x.Name==P("House")&&x.Active&&!x.Above);
+  StartHybrid111(c,P("Hybrid template"));var f=w.Factions.Values.FirstOrDefault(x=>x.Name==P("House")&&x.Active&&!x.Above);
   if(f!=null){
    if(c.FactionId!=f.Id){if(c.FactionId!=null)FactionSystem.Leave(w,c,true);FactionSystem.Join(w,c,f,true);}
    if(c.FactionId==f.Id&&Enum.TryParse<FactionRank>(P("Rank"),out var rank)&&Enum.IsDefined(rank)){

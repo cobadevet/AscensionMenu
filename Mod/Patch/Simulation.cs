@@ -14,7 +14,7 @@ static class Simulation {
   type.Properties.Add(new PropertyDefinition(name,PropertyAttributes.None,value){GetMethod=get,SetMethod=set});return f;
  }
  public static void Contract(ModuleDefinition m){
-  var c=T(m,"Character");var a=T(m,"Attributes");
+  var c=T(m,"Character");var a=T(m,"Attributes");Property(c,"Hybrid111",new ArrayType(m.TypeSystem.Double));
   foreach(var name in new[]{"AscensionBodies","AscensionLines"})Property(c,name,new ArrayType(m.TypeSystem.String));
   foreach(var flag in "Recipes Slay Crit Dodge Recharge Win Unlimited NoNeck NoLimit Survive FreezeAge Quiet".Split(' '))Property(c,"Mod"+flag,m.TypeSystem.Boolean);
   foreach(var key in "Damage Defense Speed".Split(' '))Property(c,"Mod"+key,m.TypeSystem.Double);
@@ -86,6 +86,23 @@ static class Simulation {
    }
    body.OptimizeMacros();
   }
+  var training=T(m,"WeaponHands").Methods.Single(x=>x.Name=="AfterFight").Body;
+  training.SimplifyMacros();
+  var gain=training.Instructions.Single(x=>x.OpCode==OpCodes.Ldc_R8&&Equals(x.Operand,0.3)&&x.Next.OpCode==OpCodes.Mul);
+  var trainer=training.GetILProcessor();
+  var learner=trainer.Create(OpCodes.Ldarg_1);trainer.InsertAfter(gain,learner);
+  trainer.InsertAfter(learner,trainer.Create(OpCodes.Call,m.ImportReference(helper.GetType("AscensionMenu.Stacks").Methods.Single(x=>x.Name=="Mastery111"))));
+  training.OptimizeMacros();
+  After("WeaponHands","Hands","Hands111");
+  After("WeaponHands","Share","Share111");
+  After("WeaponIntent","Learning","Learn111");
+  After("WeaponIntent","Cap","Cap111");
+  After("WeaponForms","FlyingSlots","Flying111");
+  After("Races","PathFactor","Path111");
+  After("Races","DaoFactor","Dao111");
+  After("Races","AttackFactor","Attack111");
+  After("Races","DefenceFactor","Guard111");
+  After("Races","PowerFactor","Power111");
   void Redirect(IEnumerable<MethodDefinition> methods,string owner,string name,string hook){
    var hits=methods.Where(x=>x.HasBody).SelectMany(x=>x.Body.Instructions).Where(x=>x.Operand is MethodReference r&&r.DeclaringType.Name==owner&&r.Name==name).ToArray();
    if(hits.Length!=1)throw new Exception("Game code changed near "+hook);

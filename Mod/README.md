@@ -1,6 +1,12 @@
-# Ascension Menu 1.1.0
+# Ascension Menu 1.1.1
 
 Unofficial English single-player mod for Ascension Sandbox **0.14.14 Windows x64**. This mod changes game code and save data. Keep an independent backup of your saves and use a separate slot. Updates to the game or other DLL mods may be incompatible.
+
+## Hybrid Evolution · v1.1.1
+
+Open **Player → Hybrid Lab** for personal traits, reusable templates, compatible four-arm anatomy and world peoples. **Powers → Weapon Mastery** covers 13 intent categories, hand mastery, secondary and flying weapons. Other Lives can access extra bloodlines and physiques.
+
+Save separately before changing anatomy or creating a people. Personal undo excludes gear, world races and anatomy. A form with no usable hands keeps that restriction.
 
 ## Living World · v1.1.0
 
@@ -69,9 +75,9 @@ Press **Insert → All Tools** during a journey. Expand a section when you need 
 
 **Coming from an older game build?** Use a clean 0.14.14 folder. Leave the old game DLLs, originals and installation records in the previous directory.
 
-**Using Meridian?** Install the separate [Meridian ZIP](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.1.0) on a clean copy with Heaven Defier disabled. Do not stack this standalone installer with Meridian.
+**Using Meridian?** Install the separate [Meridian ZIP](https://github.com/cobadevet/AscensionMenu/releases/tag/meridian-v1.1.1) on a clean copy with Heaven Defier disabled. Do not stack this standalone installer with Meridian.
 
-## 1.1.0 for Ascension Sandbox 0.14.14 (Windows x64)
+## 1.1.1 for Ascension Sandbox 0.14.14 (Windows x64)
 
 - **Insert → Inventory → Items → Custom Material Maker** combines nine aspects with a grade, element, quality, amount and optional name.
 - **Insert → Player → Cultivation → Martial Arts & Joining** covers both paths, drills, deeds, rivals, manifestations and the road to a root.
@@ -131,7 +137,7 @@ Use **All Tools** to browse categories. Star a page to find it under **Favorites
 | Recovery | Create a snapshot, verify it and restore compatible data to an empty slot. |
 | Interface | Choose a theme, remap supported actions and arrange 4, 6, 8 or 12 Quick Menu buttons. |
 
-## Pill Management in 1.1.0
+## Pill Management in 1.1.1
 
 Open **Insert → Player → Character → Pill Management** or press **Ctrl + F** and search for `pill`. The section starts collapsed. Both switches start off.
 
@@ -186,7 +192,7 @@ Game eligibility checks still apply to social actions. Reopen a section to refre
 
 ## Earlier releases
 
-The following notes describe earlier versions. Use the controls above for 1.1.0.
+The following notes describe earlier versions. Use the controls above for 1.1.1.
 
 ## New in 1.0.1
 
